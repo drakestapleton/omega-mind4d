@@ -1,0 +1,8 @@
+build/
+data/*.om4d
+data/*.tmp
+data/*.om
+*.bin
+*.err
+*.log
+/tmp/

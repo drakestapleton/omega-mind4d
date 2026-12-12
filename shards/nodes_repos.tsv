@@ -1,0 +1,74 @@
+slug	kind	title	x_topic	y_mech	z_evid	t_causal	source
+repo:cortex-rs	repo	cortex-rs: archived Rust SQLite Cortex 0.1.0 memory server (live on :18080)	120	120	1	18	git:/home/drakestapleton/git/cortex-rs.git@3edc3a459d21
+repo:atlas	repo	atlas: 1480-byte AArch64 Stage-0 SHA-256 boot verifier	-420	-920	2	24	git:/home/drakestapleton/git/atlas.git@040afe99465b
+note:plan-authority	note	PLAN_AUTHORITY: PHYSICS->FORGE rename and canonical AIEN responsibility chain	640	880	2	27	git:/home/drakestapleton/git/aien-architecture-mv.git@27d505a7:PLAN_AUTHORITY.md
+adr:0022	repo	ADR 0022: Canonical Cortex owner is omega rx_cortex; retire cortex-rs and aienos-cortex	220	720	2	30	git:/home/drakestapleton/git/aien-architecture-mv.git@27d505a7:docs/adr/0022-canonical-cortex-owner.md
+repo:physics-mv	repo	physics-mv: FORGE machine realization layer and legacy C nvrm GB10 client	-560	-480	2	35	git:/home/drakestapleton/git/physics-mv.git@ca163b85fdbc
+repo:omega-mv	repo	omega-mv: Pure seeded Omega compiler omc, NG multi-target IR, and unified SI stack	-320	-220	3	40	git:/home/drakestapleton/git/omega-mv.git@ecb9ee4c694c
+repo:aienix	repo	aienix: Retired AienOS submodule front-door repo (README still claims entry point)	620	640	1	45	git:/home/drakestapleton/git/aienix.git@99e71c0d9589
+adr:0038	repo	ADR 0038: Aienux is the kernel, AienOS is the system, Aienix name retired	660	760	2	50	git:/home/drakestapleton/git/aien-architecture-mv.git@27d505a7:docs/adr/0038-names-aienux-kernel-aienos-system.md
+repo:CUDApp	repo	CUDApp: SM121 GPU machine-code toolchain, cubin packer, and runtime without CUDA toolkit	-240	-660	2	51	git:/home/drakestapleton/git/CUDApp.git@a53e4a39fb07
+repo:cuda-crack	repo	cuda-crack: GB10 sm_121 SASS instruction breaking and encoder tables without CUDA	-340	-840	2	52	git:/home/drakestapleton/git/cuda-crack.git@bdece4e8fca1
+adr:0041	repo	ADR 0041: Aienux kernel written in Omega; legacy C kernel sunset	-380	680	2	54	git:/home/drakestapleton/git/aien-architecture-mv.git@27d505a7:docs/adr/0041-aienux-written-in-omega-c-kernel-sunset.md
+repo:omega-bridge	repo	omega-bridge: Omega interoperability, native ABI bindings, and GPU artifact adapter	40	-160	2	56	git:/home/drakestapleton/git/omega-bridge.git@2175a47e0d73
+adr:0042	repo	ADR 0042: Omega owns computation, CUDApp owns GPU execution, Bridge owns compatibility	-180	740	2	60	git:/home/drakestapleton/git/aien-architecture-mv.git@27d505a7:docs/adr/0042-omega-cudapp-bridge-ownership.md
+adr:0045	repo	ADR 0045: Aienix retired; sovereign-intelligence is center; AienOS is OS layer only	680	800	2	61	git:/home/drakestapleton/git/aien-architecture-mv.git@27d505a7:docs/adr/0045-aienix-retired-sovereign-intelligence-center.md
+drift:cudapp-lock	note	Source Drift: CUDApp docs cited cudapp.lock while omega-mv pins physics.lock with diverged GPU C	-210	-340	1	62	file:/home/drakestapleton/.gemini/config/skills/aien-repositories/SKILL.md#L120
+drift:github-aien-dev-freeze	note	GitHub org aien-dev frozen and aien-spark retired on 2026-11-07; history only	740	560	1	68	file:/home/drakestapleton/.gemini/config/skills/aien-repositories/SKILL.md#L19
+adr:0046	repo	ADR 0046: Omega NG one seeded compiler for CPU and GPU unified via Omega-IR	-280	760	2	69	git:/home/drakestapleton/git/aien-architecture-mv.git@27d505a7:docs/adr/0046-omega-ng-one-seeded-compiler-cpu-gpu.md
+note:forge-radicle-only	note	2026-11-11 Forge Policy: Radicle canonical on Interplane, zero GitHub pushes	760	660	1	72	file:/home/drakestapleton/.gemini/config/skills/aien-repositories/SKILL.md#L16-L17
+repo:cortex	repo	cortex: Pure seeded OM-2 Cortex memory server and Company Brain (DEPLOYED: NOT_RUN)	160	180	2	73	git:/home/drakestapleton/git/cortex.git@a2b447d0e05f
+pin:omc-26540e6d	receipt	Compiler Pin: cortex.git PIN omega-mv 2ee0a70d / omc sha256 26540e6d	-250	-120	2	74	git:/home/drakestapleton/git/cortex.git@a2b447d0:PIN
+pin:omc-34d611ca	receipt	Compiler Pin: omega-harness PIN omega-mv 6c562dd1 / omc sha256 34d611ca	-230	-110	2	76	file:/home/drakestapleton/workspace/omega-harness/PIN#L1-L2
+pin:omc-708fdc0f	receipt	Compiler Pin: yang-gb10 PIN omega-mv 3f2c70dc5 / omc sha256 708fdc0f	-270	-130	2	83	file:/home/drakestapleton/workspace/yang-gb10/PIN#L1-L4
+repo:omega-gpu-driver	repo	omega-gpu-driver: Verified NVIDIA 580.173.02 GB20B SM121 driver map and pure-OM policy	-280	-740	2	85	git:/home/drakestapleton/git/omega-gpu-driver.git@6e3af055a691
+repo:aien-sovereign-core-mv	repo	aien-sovereign-core-mv: Host runtime, scheduler, CLI, and 131 attested Flash-Next shards	80	60	2	86	git:/home/drakestapleton/git/aien-sovereign-core-mv.git@7d49e65ab773
+repo:aegis-runtime-mv	repo	aegis-runtime-mv: Agent gateway, heartbeat scheduler, and policy verification runtime	110	140	2	87	git:/home/drakestapleton/git/aegis-runtime-mv.git@63e1d60ff0f5
+repo:omega-mcp	repo	omega-mcp: Sandboxed pure-Omega MCP server with pincheck enforcement	210	190	2	88	git:/home/drakestapleton/git/omega-mcp.git@e56605298e4d
+repo:omega-dnn	repo	omega-dnn: Pure seeded OM-2 deep-learning primitives with ONNX operator semantics	90	-120	2	88	git:/home/drakestapleton/git/omega-dnn.git@09cca5950cc8
+repo:aien-train	repo	aien-train: Omega LLM training programme and GB10 training loop	150	-90	2	88	git:/home/drakestapleton/git/aien-train.git@5edf350e0e66
+repo:aien-protocols-mv	repo	aien-protocols-mv: Canonical AIEN wire protocols and binary schemas	260	220	2	88	git:/home/drakestapleton/git/aien-protocols-mv.git@c2fbd6efd17b
+repo:aien-receipts	repo	aien-receipts: Append-only commit-pinned AIEN verification receipts	560	280	2	88	git:/home/drakestapleton/git/aien-receipts.git@cb238d050fa6
+repo:spark-rsi-mv	repo	spark-rsi-mv: Recursive self-improvement evaluator and cryptographic ledger	240	260	2	88	git:/home/drakestapleton/git/spark-rsi-mv.git@5508b43f65cd
+repo:spark-supervisor	repo	spark-supervisor: Pure-Omega daemon process supervisor on DGX Spark	-90	100	2	88	git:/home/drakestapleton/git/spark-supervisor.git@b64c1c888b74
+repo:synapse	repo	synapse: Agent-native changeset, DAG, lease, and SHA-256 coordination ledger	320	240	2	88	git:/home/drakestapleton/git/synapse.git@cd4776d979eb
+repo:omega-rosetta	repo	omega-rosetta: 216 Rosetta Code and 47 Exercism tasks compiled in pure Omegese	580	480	2	88	git:/home/drakestapleton/git/omega-rosetta.git@0abb949375cf
+repo:omega-seed-challenge	repo	omega-seed-challenge: Independent 408-byte seed0.hex compiler rebuild challenge	600	520	2	88	git:/home/drakestapleton/git/omega-seed-challenge.git@bdf43853129a
+repo:omega-arm9-silicon	repo	omega-arm9-silicon: ARMv9 Grace X925/A725 silicon characterization and tuning	-460	-780	2	88	git:/home/drakestapleton/git/omega-arm9-silicon.git@e58628a8c020
+repo:omega-shield	repo	omega-shield: Pure-Omega Hive Shield security boundary and containment plane	290	310	2	88	git:/home/drakestapleton/git/omega-shield.git@f086fdf9eae3
+repo:aien	repo	aien: Persistent subject repository and agent entrypoint	630	460	1	88	git:/home/drakestapleton/git/aien.git@15aedd104525
+repo:hive-view	repo	hive-view: Read-only hive status service on Spark port 18190	650	420	1	88	git:/home/drakestapleton/git/hive-view.git@ca5dc9efabda
+repo:omega-mission	repo	omega-mission: Seeded-Omega hash-chained mission orchestrator	670	440	1	88	git:/home/drakestapleton/git/omega-mission.git@1f8afb2c9424
+repo:open-humanity	repo	open-humanity: Top constitutional governance layer and proof-first peer network	460	820	2	89	git:/home/drakestapleton/git/open-humanity.git@035e3ab155fa
+repo:omega-verdant	repo	omega-verdant: 20-core Omega NG resident OMZ-T2 27B engine (4.68s/tok, 35.6ms lm_head)	190	-40	3	91	git:/home/drakestapleton/git/omega-verdant.git@fd32bdff1109
+repo:omtensor-os	repo	OMTENSOR-OS: v1.2 live 48-SM GB10 (989.175 TFLOP/s), ARM64 W^X, 28/28 Lean 4 proofs	-300	-620	3	93	git:/home/drakestapleton/git/OMTENSOR-OS.git@34a0bbc3442c
+note:forge-interplane-git-first	note	Current Forge Policy: Interplane plain-Git on Spark canonical first, then GitHub drakestapleton sync	780	700	2	95	file:/home/drakestapleton/work/helix-cortex-m1/interplane.io/README.md#L10
+repo:omtls	repo	omtls: Standalone pure seeded OM-2 TLS 1.3 stack with Lean 4 negative controls	60	-260	3	97	git:/home/drakestapleton/git/omtls.git@37095fc4895f
+repo:omega-gpu-vfio	repo	omega-gpu-vfio: Pure-OM-2 GB20B VFIO driver, GSP-RM boot, 1000.16 TFLOP/s receipt, ACPI IORT audit	-360	-820	3	98	git:/home/drakestapleton/git/omega-gpu-vfio.git@fc6277332e07
+repo:omega-whole-stack-proofs	repo	omega-whole-stack-proofs: Live GB10 Zero-CUDA VFIO GPU qualification (0 bit errors, XID_DELTA=0)	-540	360	3	100	git:/home/drakestapleton/git/omega-whole-stack-proofs.git@42d1706717ae
+repo:sovereign-intelligence	repo	sovereign-intelligence: SI 2.0 (v2.0.0) canonical center, 5-pillar spine, and one-command front door	700	720	3	101	git:/home/drakestapleton/git/sovereign-intelligence.git@728e921091a8
+repo:aienux	repo	aienux: Pure-OM Aienux kernel and si2_runtime Pillar 1 W^X memfd behind Ed25519 OMRC01 gate	-400	-720	3	101	git:/home/drakestapleton/git/aienux.git@71a521f3be13
+repo:omega-proof-ai	repo	omega-proof-ai: Gen3 sft_v2 live GB10 Lean 4.36.0 prover (3/12 sealed, 16/165 compile, XID_DELTA=0)	-580	220	3	102	git:/home/drakestapleton/git/omega-proof-ai.git@4671171189e5
+repo:omega-exit	repo	omega-exit: Pure-Omega multi-VPS egress router with 2-tier express/bulk pacing	420	280	3	102	git:/home/drakestapleton/git/omega-exit.git@31a2c7a88327
+repo:omega-telepathy	repo	omega-telepathy: Zero-copy pure-OM UDP telemetry and physical RDMA/fabric audit	400	240	2	102	git:/home/drakestapleton/git/omega-telepathy.git@55dcfdb42d2d
+repo:benchmarks-mv	repo	benchmarks-mv: Verified GB10 TinyLlama-1.1B BF16 VFIO canonical benchmark bundle	540	220	3	102	git:/home/drakestapleton/git/benchmarks-mv.git@c8dd81ad4e31
+pin:omc-6ac2b1e7	receipt	Compiler Pin: active omega-mv/seed/out/omc sha256 6ac2b1e7 (used by SI 2.0 and interplane.io)	-290	-100	3	102	file:/home/drakestapleton/work/helix-cortex-m1/interplane.io/native/omc.sha256#L1-L2
+repo:omega-helix	repo	omega-helix: Pure-OM-2 Zero-CUDA 1-PFLOP SM121 sparse NVFP4 (941.17 TFLOPS), RLVR, and Cortex M1	260	-60	3	103	git:/home/drakestapleton/git/omega-helix.git@fb4f4222447d
+repo:yang-gb10	repo	yang-gb10: Pure-OM-2 GB10 SM121 4D SU(3) lattice gauge and UFBI mass-gap proof suite	-760	-680	3	103	git:/home/drakestapleton/git/yang.git@b297625
+repo:omega-kernel-forge	repo	omega-kernel-forge: Post-reset B200 kernel leaderboard receipts (grayscale 593.705 us)	-200	-720	3	103	git:/home/drakestapleton/git/omega-kernel-forge.git@40c3dd533c6f
+repo:turing-verify	repo	turing-verify: Track 3 and V3 H5 isolated wall-UPS Turing verification suite	-620	280	3	103	git:/home/drakestapleton/git/turing-verify.git@cadd58103e77
+repo:omega-inspector	repo	omega-inspector: Pure-OM-2 causal auditor, fail-closed OSC1IR v2->Lean4 lifter, 672B OMSC01 verifier	520	360	3	103	git:/home/drakestapleton/git/omega-inspector.git@904ef25bee42
+repo:omega-harness	repo	omega-harness: Agent skills, rules, jflat parser, and receipt-lint CLI (PIN 6c562dd1)	720	540	2	103	git:/home/drakestapleton/git/omega-harness.git@66f829b491fb
+repo:bazinga	repo	bazinga: Conflict-free OMZA01 proof lattice with Ed25519 OMQT01 quarantine and Lean 4 proofs	380	340	3	103	git:/home/drakestapleton/git/bazinga.git@495a3e5e7e10
+repo:omega-halo	repo	omega-halo: Global access perimeter with OMEN01, OMSD01, OMHLV1, 192B OMPR01, 59/59 Lean 4	440	320	3	103	git:/home/drakestapleton/git/omega-halo.git@b2999fb3e932
+repo:synapse-claims	repo	synapse-claims: OMFB01 broker with signer pinning, max_fd_delta, per-resource BOARD.md, 8192 archival	350	290	3	103	git:/home/drakestapleton/git/synapse-claims.git@e3732ff9b612
+repo:omega-droid-net	repo	omega-droid-net: Multi-continent encrypted peer mesh, OMTN01 tunnel, and W^X memfd gene bridge	410	300	3	103	git:/home/drakestapleton/git/omega-droid-net.git@86f53dc9aabb
+repo:omega-fleet	repo	omega-fleet: Multi-node fleet RSI coordination wired to live Bazinga OMZA01 API	390	260	3	103	git:/home/drakestapleton/git/omega-fleet.git@54bc7dfa30f2
+repo:interplane-forge	repo	interplane-forge: Sealed pure-OM-2 forged appliance with 651-idea dynamic pages and OMSC01 verifier	820	600	3	103	git:/home/drakestapleton/git/interplane-forge.git@e8c74795a748
+repo:interplane.io	repo	interplane.io: Pure-OM-2 static forge portal, HopBot site, signed seeds.omsd, /halo/ M2 portal	840	640	3	103	git:/home/drakestapleton/git/interplane.io.git@ec88ac0e2cdc
+repo:aienos.com	repo	aienos.com: Pure-OM-2 public site served from Pi 5 hub with 589 Library paper idea links	860	620	3	103	git:/home/drakestapleton/git/aienos.com.git@9907eb6bdfe9
+repo:omega-principia	repo	omega-principia: Owl Library 589 papers, OMSC01 collider, Zenodo auto-publisher, Dynamic Idea autosync	-720	620	3	103	git:/home/drakestapleton/git/omega-principia.git@68e9f78b55b5
+repo:aien-architecture-mv	repo	aien-architecture-mv: Canonical AIEN doctrine, ADRs 0001-0047, roadmap, and capability register	660	900	3	104	git:/home/drakestapleton/git/aien-architecture-mv.git@27d505a70388
+adr:0047	repo	ADR 0047: OpenHumanity constitutional layer, proof-first T>0 entry, and Dec 2026 Track A closure	480	920	3	105	git:/home/drakestapleton/git/aien-architecture-mv.git@27d505a7:docs/adr/0047-open-humanity-constitutional-layer.md
+receipt:omega-mv-stack-tsv	receipt	STACK.tsv Ledger: 50+ SI repos integrated into omega-mv plus Dec 2026 fabric spokes	-160	460	2	105	file:/home/drakestapleton/omega-mv/si/STACK.tsv#L1-L116
+receipt:c2om-closure-685	receipt	C-to-OM Migration Inventory: tracked C/H cut to 685 (487 .c + 198 .h) with 5421+ .om paths	-310	-40	2	105	file:/home/drakestapleton/omega-mv/docs/migration/C-TO-OM-INVENTORY.md#L1-L60

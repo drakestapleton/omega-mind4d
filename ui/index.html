@@ -1,0 +1,1777 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OM4D — Local 4D Causal &amp; Holonomy Explorer</title>
+<style>
+:root {
+  --bg: #080c14;
+  --panel: #0f1623;
+  --panel-alt: #141e30;
+  --border: #233149;
+  --border-hi: #385075;
+  --text: #e6edf7;
+  --muted: #8ea1bd;
+  --dim: #5d708c;
+  --accent: #38bdf8;
+  --gold: #f5b841;
+  --emerald: #34d399;
+  --violet: #a78bfa;
+  --teal: #2dd4bf;
+  --rose: #fb7185;
+  --crimson: #ef4444;
+  --magenta: #e879f9;
+  --amber: #f59e0b;
+  --mono: ui-monospace, "SFMono-Regular", Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+  --sans: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body {
+  width: 100%; height: 100%; overflow: hidden;
+  background: var(--bg); color: var(--text);
+  font-family: var(--sans); font-size: 13px; line-height: 1.4;
+  user-select: none;
+}
+button, input, select {
+  font-family: inherit; font-size: 12px; color: var(--text);
+  background: var(--panel-alt); border: 1px solid var(--border);
+  border-radius: 6px; outline: none;
+}
+button {
+  cursor: pointer; padding: 5px 10px;
+  transition: background 120ms ease, border-color 120ms ease, color 120ms ease;
+}
+button:hover { background: #1c2a42; border-color: var(--border-hi); }
+button.active {
+  background: rgba(56, 189, 248, 0.16);
+  border-color: var(--accent);
+  color: #e0f2fe;
+}
+button.danger.active, button.danger:hover {
+  background: rgba(239, 68, 68, 0.18);
+  border-color: var(--crimson);
+  color: #fecaca;
+}
+button.impact-btn {
+  background: rgba(245, 158, 11, 0.16);
+  border-color: rgba(245, 158, 11, 0.55);
+  color: #fde68a;
+  font-weight: 600;
+}
+button.impact-btn:hover { background: rgba(245, 158, 11, 0.28); border-color: var(--amber); }
+
+/* App shell */
+#app {
+  display: grid;
+  grid-template-rows: 50px 1fr;
+  grid-template-columns: 252px 1fr 356px;
+  width: 100vw; height: 100vh;
+}
+
+/* Topbar */
+#topbar {
+  grid-column: 1 / 4;
+  display: flex; align-items: center; gap: 12px;
+  padding: 0 14px;
+  background: var(--panel);
+  border-bottom: 1px solid var(--border);
+  z-index: 20;
+}
+.brand {
+  display: flex; align-items: center; gap: 8px;
+  font-weight: 700; letter-spacing: 0.04em; white-space: nowrap;
+}
+.brand-dot {
+  width: 10px; height: 10px; border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 10px rgba(56, 189, 248, 0.8);
+}
+.brand-sub { color: var(--muted); font-weight: 400; font-size: 12px; }
+.stat-pill {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 3px 9px; border-radius: 999px;
+  background: var(--panel-alt); border: 1px solid var(--border);
+  font-family: var(--mono); font-size: 11px; color: var(--muted);
+  white-space: nowrap;
+}
+.stat-pill.ok { border-color: rgba(52, 211, 153, 0.45); color: #a7f3d0; }
+.stat-pill.warn { border-color: rgba(239, 68, 68, 0.55); color: #fecaca; }
+
+.search-wrap {
+  position: relative; flex: 1; max-width: 380px; margin-left: auto;
+}
+#search-input {
+  width: 100%; padding: 6px 28px 6px 10px;
+  background: #0a101b; border: 1px solid var(--border);
+}
+#search-input:focus { border-color: var(--accent); }
+#search-clear {
+  position: absolute; right: 5px; top: 4px;
+  padding: 1px 6px; border: none; background: transparent;
+  color: var(--muted); font-size: 13px; display: none;
+}
+#search-results {
+  position: absolute; top: 34px; left: 0; right: 0;
+  max-height: 320px; overflow-y: auto;
+  background: #0d1421; border: 1px solid var(--border-hi);
+  border-radius: 8px; box-shadow: 0 12px 32px rgba(0,0,0,0.65);
+  display: none; z-index: 50;
+}
+.sr-item {
+  padding: 7px 10px; cursor: pointer;
+  border-bottom: 1px solid rgba(35, 49, 73, 0.5);
+  display: flex; flex-direction: column; gap: 2px;
+}
+.sr-item:hover { background: #172338; }
+.sr-title { font-weight: 600; color: var(--text); font-size: 12px; }
+.sr-meta { font-family: var(--mono); font-size: 10.5px; color: var(--muted); }
+
+/* Left rail */
+#left-rail {
+  background: var(--panel);
+  border-right: 1px solid var(--border);
+  overflow-y: auto;
+  padding: 12px;
+  display: flex; flex-direction: column; gap: 14px;
+}
+.sec-title {
+  font-size: 10.5px; font-weight: 700; text-transform: uppercase;
+  letter-spacing: 0.08em; color: var(--muted); margin-bottom: 6px;
+  display: flex; align-items: center; justify-content: space-between;
+}
+.lens-list { display: flex; flex-direction: column; gap: 6px; }
+.lens-btn {
+  text-align: left; padding: 8px 9px;
+  display: flex; flex-direction: column; gap: 2px;
+  background: #101929; border: 1px solid var(--border);
+}
+.lens-btn .l-name { font-weight: 600; font-size: 12px; display: flex; justify-content: space-between; gap: 6px; }
+.lens-btn .l-desc { font-size: 10.5px; color: var(--muted); line-height: 1.3; }
+.lens-btn .l-cnt {
+  font-family: var(--mono); font-size: 10px; color: var(--accent);
+  background: rgba(56, 189, 248, 0.12); padding: 1px 5px; border-radius: 4px;
+}
+.lens-btn.active { background: rgba(56, 189, 248, 0.14); border-color: var(--accent); }
+.lens-btn.lens-holo.active { background: rgba(239, 68, 68, 0.14); border-color: var(--crimson); }
+.lens-btn.lens-holo .l-cnt { color: #fca5a5; background: rgba(239, 68, 68, 0.16); }
+
+.chip-grid { display: flex; flex-wrap: wrap; gap: 5px; }
+.kind-chip, .rel-chip {
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 4px 7px; font-size: 11px; border-radius: 5px;
+  background: #101929; border: 1px solid var(--border);
+}
+.kind-chip.off, .rel-chip.off { opacity: 0.36; }
+.swatch { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+.edge-swatch { width: 16px; height: 0; border-top: 2px solid; flex-shrink: 0; }
+.chip-cnt { font-family: var(--mono); font-size: 10px; color: var(--muted); }
+
+.toggle-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; }
+
+/* Center stage */
+#stage-wrap {
+  position: relative; width: 100%; height: 100%; overflow: hidden;
+  background: radial-gradient(circle at 50% 45%, #0f172a 0%, #080c14 75%);
+}
+#stage { width: 100%; height: 100%; display: block; cursor: grab; }
+#stage.dragging { cursor: grabbing; }
+#stage.picking { cursor: crosshair; }
+
+#canvas-hud-top {
+  position: absolute; top: 10px; left: 12px; right: 12px;
+  display: flex; justify-content: space-between; align-items: flex-start;
+  pointer-events: none;
+}
+.hud-badge {
+  pointer-events: auto;
+  background: rgba(15, 22, 35, 0.85);
+  border: 1px solid var(--border);
+  border-radius: 7px; padding: 6px 10px;
+  font-family: var(--mono); font-size: 11px; color: var(--muted);
+  backdrop-filter: blur(6px);
+}
+.hud-badge strong { color: var(--text); }
+
+#pick-banner {
+  position: absolute; top: 52px; left: 50%; transform: translateX(-50%);
+  background: rgba(56, 189, 248, 0.2); border: 1px solid var(--accent);
+  color: #e0f2fe; padding: 6px 14px; border-radius: 999px;
+  font-size: 12px; font-weight: 600; display: none; z-index: 15;
+}
+
+/* Time-slice scrubber */
+#time-dock {
+  position: absolute; left: 14px; right: 14px; bottom: 12px;
+  background: rgba(15, 22, 35, 0.92);
+  border: 1px solid var(--border-hi);
+  border-radius: 10px; padding: 9px 12px;
+  display: flex; flex-direction: column; gap: 7px;
+  backdrop-filter: blur(8px);
+}
+.td-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.td-label {
+  font-family: var(--mono); font-size: 11px; color: var(--muted);
+  white-space: nowrap;
+}
+.td-label strong { color: var(--gold); }
+.td-modes { display: inline-flex; gap: 4px; }
+.td-modes button { padding: 3px 8px; font-size: 11px; }
+input[type="range"] {
+  -webkit-appearance: none; appearance: none;
+  height: 5px; background: #1e2d45; border: none; border-radius: 999px;
+  flex: 1; min-width: 110px; cursor: pointer;
+}
+input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none; appearance: none;
+  width: 14px; height: 14px; border-radius: 50%;
+  background: var(--gold); border: 2px solid #080c14;
+  box-shadow: 0 0 8px rgba(245, 184, 65, 0.6);
+}
+.td-win-wrap { display: flex; align-items: center; gap: 6px; width: 170px; }
+.td-hint { font-size: 10.5px; color: var(--dim); margin-left: auto; }
+
+/* Tooltip */
+#tooltip {
+  position: absolute; pointer-events: none; display: none; z-index: 30;
+  max-width: 310px;
+  background: rgba(10, 15, 25, 0.96);
+  border: 1px solid var(--border-hi);
+  border-radius: 8px; padding: 8px 10px;
+  box-shadow: 0 10px 28px rgba(0,0,0,0.7);
+}
+#tooltip .tt-title { font-weight: 700; font-size: 12.5px; color: var(--text); margin-bottom: 3px; }
+#tooltip .tt-slug { font-family: var(--mono); font-size: 11px; color: var(--accent); margin-bottom: 4px; word-break: break-all; }
+#tooltip .tt-coords { font-family: var(--mono); font-size: 10.5px; color: var(--muted); }
+#tooltip .tt-holo { margin-top: 4px; font-size: 10.5px; color: #fca5a5; font-weight: 600; }
+
+/* Right inspector */
+#inspector {
+  background: var(--panel);
+  border-left: 1px solid var(--border);
+  display: flex; flex-direction: column;
+  overflow: hidden;
+}
+.tabs {
+  display: grid; grid-template-columns: 1fr 1fr 1fr;
+  border-bottom: 1px solid var(--border);
+  background: #0b111d;
+}
+.tab-btn {
+  border: none; border-radius: 0; padding: 10px 6px;
+  background: transparent; color: var(--muted); font-weight: 600;
+  border-bottom: 2px solid transparent;
+}
+.tab-btn:hover { background: rgba(56, 189, 248, 0.06); color: var(--text); }
+.tab-btn.active { color: var(--accent); border-bottom-color: var(--accent); background: rgba(56, 189, 248, 0.08); }
+.tab-panel {
+  flex: 1; overflow-y: auto; padding: 12px; display: none;
+  flex-direction: column; gap: 11px; user-select: text;
+}
+.tab-panel.active { display: flex; }
+
+.card {
+  background: var(--panel-alt);
+  border: 1px solid var(--border);
+  border-radius: 8px; padding: 10px;
+  display: flex; flex-direction: column; gap: 7px;
+}
+.card-title { font-weight: 700; font-size: 14px; color: var(--text); line-height: 1.3; }
+.badge-row { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; }
+.pill {
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 2px 7px; border-radius: 4px;
+  font-family: var(--mono); font-size: 10.5px;
+  background: #0b1220; border: 1px solid var(--border); color: var(--muted);
+}
+.prov-box {
+  font-family: var(--mono); font-size: 11px; color: #cbd5e1;
+  background: #0a101b; border: 1px solid var(--border);
+  border-radius: 6px; padding: 6px 8px; word-break: break-all;
+  display: flex; justify-content: space-between; align-items: flex-start; gap: 8px;
+}
+.prov-box button { white-space: nowrap; flex-shrink: 0; word-break: normal; }
+.action-row { display: flex; gap: 6px; flex-wrap: wrap; }
+.list-sec { display: flex; flex-direction: column; gap: 5px; }
+.list-item {
+  padding: 6px 8px; border-radius: 6px;
+  background: #0c1322; border: 1px solid rgba(35, 49, 73, 0.8);
+  cursor: pointer; display: flex; flex-direction: column; gap: 2px;
+}
+.list-item:hover { border-color: var(--accent); background: #142036; }
+.list-item.tension { border-color: rgba(239, 68, 68, 0.55); background: rgba(239, 68, 68, 0.08); }
+.li-head { display: flex; justify-content: space-between; align-items: center; gap: 6px; font-weight: 600; font-size: 12px; }
+.li-sub { font-family: var(--mono); font-size: 10.5px; color: var(--muted); word-break: break-all; }
+.empty-msg { color: var(--dim); font-size: 12px; padding: 8px 2px; }
+
+.path-form { display: flex; flex-direction: column; gap: 7px; }
+.path-row { display: flex; gap: 6px; }
+.path-row input { flex: 1; padding: 6px 8px; background: #0a101b; }
+</style>
+</head>
+<body>
+<div id="app">
+  <!-- TOP BAR -->
+  <header id="topbar">
+    <div class="brand">
+      <span class="brand-dot" id="srv-dot"></span>
+      <span>OM4D</span>
+      <span class="brand-sub">4D Causal Cone &amp; Holonomy Explorer</span>
+    </div>
+    <span class="stat-pill ok" id="pill-crc">OM4D01 Loading...</span>
+    <span class="stat-pill" id="pill-counts">0 nodes / 0 edges</span>
+    <span class="stat-pill warn" id="pill-loops">0 holonomy loops</span>
+
+    <div class="search-wrap">
+      <input id="search-input" type="text" placeholder="Search title, slug, paper #, repo, or provenance..." autocomplete="off">
+      <button id="search-clear" title="Clear search">&times;</button>
+      <div id="search-results"></div>
+    </div>
+
+    <button id="btn-fit" title="Fit visible nodes to camera">Fit View</button>
+    <button id="btn-reset" title="Reset camera and selections">Reset</button>
+  </header>
+
+  <!-- LEFT RAIL -->
+  <aside id="left-rail">
+    <div>
+      <div class="sec-title"><span>1-Click Preset Lenses</span></div>
+      <div class="lens-list" id="lens-list">
+        <button class="lens-btn active" data-lens="all">
+          <span class="l-name"><span>All 4D Knowledge Graph</span><span class="l-cnt" id="lc-all">0</span></span>
+          <span class="l-desc">Complete causal manifold across mindmap, Principia, repos &amp; Cortex.</span>
+        </button>
+        <button class="lens-btn" data-lens="cortex-xor">
+          <span class="l-name"><span>Cortex XOR Interference</span><span class="l-cnt" id="lc-cortex-xor">0</span></span>
+          <span class="l-desc">M1 mechanism, L11 down-proj, RNS (#300), Welch bound (#64) &amp; surgical decoupling.</span>
+        </button>
+        <button class="lens-btn" data-lens="timeless-4d">
+          <span class="l-name"><span>4D &amp; Timeless Research</span><span class="l-cnt" id="lc-timeless-4d">0</span></span>
+          <span class="l-desc">Principia #20, #57-#66, #80, #103, #140, #520, holographic cones &amp; Yang-Mills.</span>
+        </button>
+        <button class="lens-btn" data-lens="cross-repo">
+          <span class="l-name"><span>Cross-Repo Architecture &amp; Drift</span><span class="l-cnt" id="lc-cross-repo">0</span></span>
+          <span class="l-desc">Omega / AIEN repos, ADRs, supersedes chains &amp; drift contradictions.</span>
+        </button>
+        <button class="lens-btn lens-holo" data-lens="holonomy-loops">
+          <span class="l-name"><span>All Contradictions &amp; Holonomy Loops</span><span class="l-cnt" id="lc-holonomy-loops">0</span></span>
+          <span class="l-desc">Nonzero-holonomy closed cycles, active contradictions &amp; interference edges.</span>
+        </button>
+      </div>
+    </div>
+
+    <div>
+      <div class="sec-title"><span>Node Kinds</span><button id="btn-all-kinds" style="padding:1px 6px;font-size:10px;">All</button></div>
+      <div class="chip-grid" id="kind-chips"></div>
+    </div>
+
+    <div>
+      <div class="sec-title"><span>Edge Styles</span><button id="btn-all-rels" style="padding:1px 6px;font-size:10px;">All</button></div>
+      <div class="chip-grid" id="rel-chips"></div>
+    </div>
+
+    <div>
+      <div class="sec-title"><span>Projection &amp; Visuals</span></div>
+      <div class="toggle-grid">
+        <button id="tog-labels" class="active">Labels</button>
+        <button id="tog-axes" class="active">Axes &amp; Grid</button>
+        <button id="tog-pulse" class="active">Pulse Loops</button>
+        <button id="tog-orbit">Auto-Orbit</button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- CENTER 4D STAGE -->
+  <main id="stage-wrap">
+    <canvas id="stage"></canvas>
+
+    <div id="canvas-hud-top">
+      <div class="hud-badge" id="hud-lens">Lens: <strong>All 4D Knowledge Graph</strong></div>
+      <div class="hud-badge" id="hud-axes">X: Topic &middot; Y: Mechanism &middot; Z: Evidence &middot; T: Causal Depth</div>
+    </div>
+
+    <div id="pick-banner">Click any destination node on canvas to compute live shortest logic path (Esc to cancel)</div>
+
+    <div id="tooltip">
+      <div class="tt-title"></div>
+      <div class="tt-slug"></div>
+      <div class="tt-coords"></div>
+      <div class="tt-holo"></div>
+    </div>
+
+    <div id="time-dock">
+      <div class="td-row">
+        <span class="td-label">4D Time Slice <strong id="t-readout">t: ALL</strong></span>
+        <div class="td-modes">
+          <button data-tmode="all" class="active">All t</button>
+          <button data-tmode="upto">Causal &le; t</button>
+          <button data-tmode="window">Window t &plusmn; &Delta;t</button>
+        </div>
+        <button id="btn-play" style="padding:3px 10px;font-size:11px;">&#9654; Sweep t</button>
+        <span class="td-hint">Drag: Orbit &middot; Shift+Drag: Pan &middot; Wheel: Zoom &middot; Click: Cone</span>
+      </div>
+      <div class="td-row">
+        <span class="td-label" id="t-min-lbl">0</span>
+        <input type="range" id="t-slider" min="0" max="100" value="100" step="1">
+        <span class="td-label" id="t-max-lbl">100</span>
+        <div class="td-win-wrap">
+          <span class="td-label">&Delta;t=<strong id="tw-readout">15</strong></span>
+          <input type="range" id="tw-slider" min="1" max="100" value="15" step="1">
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- RIGHT INSPECTOR -->
+  <aside id="inspector">
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="node">Node &amp; Cone</button>
+      <button class="tab-btn" data-tab="holonomy">Holonomy (<span id="tab-holo-cnt">0</span>)</button>
+      <button class="tab-btn" data-tab="path">Logic Path</button>
+    </div>
+
+    <section class="tab-panel active" id="panel-node">
+      <div class="empty-msg" id="node-empty">
+        Click any node in the 4D manifold to inspect its exact provenance, forward/backward causal lightcone closure, discrete gauge edges, and run live What-If Impact cascades.
+      </div>
+      <div id="node-detail" style="display:none;flex-direction:column;gap:10px;">
+        <div class="card">
+          <div class="badge-row" id="nd-badges"></div>
+          <div class="card-title" id="nd-title"></div>
+          <div class="prov-box">
+            <span id="nd-source"></span>
+            <button id="btn-copy-prov" style="padding:2px 6px;font-size:10px;">Copy</button>
+          </div>
+          <div class="action-row">
+            <button class="impact-btn" id="btn-impact">What-If Impact</button>
+            <button id="btn-path-from">Path From Here</button>
+            <button id="btn-focus-node">Focus</button>
+          </div>
+        </div>
+
+        <div id="impact-box" class="card" style="display:none;border-color:rgba(245,158,11,0.55);">
+          <div class="sec-title" style="margin-bottom:2px;color:#fde68a;">
+            <span>What-If Causal Impact Cascade</span>
+            <button id="btn-clear-impact" style="padding:1px 6px;font-size:10px;">Clear</button>
+          </div>
+          <div class="badge-row" id="impact-summary"></div>
+          <div class="list-sec" id="impact-list"></div>
+        </div>
+
+        <div class="card">
+          <div class="sec-title" style="margin-bottom:2px;">
+            <span>Backward Causal Cone (Ancestors)</span>
+            <span class="chip-cnt" id="cone-back-cnt">0</span>
+          </div>
+          <div class="list-sec" id="cone-back-list"></div>
+        </div>
+
+        <div class="card">
+          <div class="sec-title" style="margin-bottom:2px;">
+            <span>Forward Causal Cone (Descendants)</span>
+            <span class="chip-cnt" id="cone-fwd-cnt">0</span>
+          </div>
+          <div class="list-sec" id="cone-fwd-list"></div>
+        </div>
+
+        <div class="card">
+          <div class="sec-title" style="margin-bottom:2px;">
+            <span>Direct Edges &amp; Provenance</span>
+            <span class="chip-cnt" id="nd-edge-cnt">0</span>
+          </div>
+          <div class="list-sec" id="nd-edge-list"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="tab-panel" id="panel-holonomy">
+      <div class="card">
+        <div class="sec-title" style="margin-bottom:2px;color:#fca5a5;">
+          <span>Nonzero-Holonomy Contradiction Loops</span>
+          <button id="btn-clear-loop" style="padding:1px 6px;font-size:10px;">Show All</button>
+        </div>
+        <div style="font-size:11.5px;color:var(--muted);">
+          Closed triangles &amp; 4-cycles where discrete gauge holonomy &ne; 0 (mod 4) witness a topological obstruction that cannot be resolved locally without breaking or flagging an edge.
+        </div>
+      </div>
+      <div class="list-sec" id="holo-loops-list"></div>
+      <div class="sec-title" style="margin-top:6px;color:#f0abfc;">
+        <span>Active Contradiction &amp; Interference Edges</span>
+        <span class="chip-cnt" id="holo-tensions-cnt">0</span>
+      </div>
+      <div class="list-sec" id="holo-tensions-list"></div>
+    </section>
+
+    <section class="tab-panel" id="panel-path">
+      <div class="card">
+        <div class="sec-title" style="margin-bottom:2px;"><span>Shortest Logic Chain (/api/path)</span></div>
+        <div class="path-form">
+          <div class="path-row">
+            <input id="path-src" placeholder="Source ID or slug">
+          </div>
+          <div class="path-row">
+            <input id="path-dst" placeholder="Target ID or slug">
+          </div>
+          <div class="action-row">
+            <button id="btn-run-path" class="active">Find Logic Path</button>
+            <button id="btn-clear-path">Clear</button>
+          </div>
+        </div>
+      </div>
+      <div id="path-result-box" class="list-sec"></div>
+    </section>
+  </aside>
+</div>
+
+<script>
+(function() {
+  'use strict';
+
+  const KIND_META = {
+    'idea':           { color: '#f5b841', label: 'idea' },
+    'note':           { color: '#d98a4e', label: 'note' },
+    'paper':          { color: '#38bdf8', label: 'paper' },
+    'repo':           { color: '#34d399', label: 'repo' },
+    'cortex-circuit': { color: '#a78bfa', label: 'cortex-circuit' },
+    'receipt':        { color: '#2dd4bf', label: 'receipt' },
+    'discovery':      { color: '#fb7185', label: 'discovery' },
+    'session':        { color: '#94a3b8', label: 'session' }
+  };
+
+  const REL_META = {
+    'supports':        { color: '#34d399', dash: [],       width: 1.35, label: 'supports' },
+    'proves':          { color: '#38bdf8', dash: [],       width: 1.55, label: 'proves' },
+    'depends-on':      { color: '#60a5fa', dash: [6, 4],   width: 1.30, label: 'depends-on' },
+    'supersedes':      { color: '#f5b841', dash: [2, 3],   width: 1.50, label: 'supersedes' },
+    'contradicts':     { color: '#ef4444', dash: [7, 3],   width: 2.20, label: 'contradicts' },
+    'interferes-with': { color: '#e879f9', dash: [4, 2, 1, 2], width: 2.20, label: 'interferes-with' }
+  };
+
+  const LENS_TITLES = {
+    'all': 'All 4D Knowledge Graph',
+    'cortex-xor': 'Cortex XOR Interference',
+    'timeless-4d': '4D & Timeless Research',
+    'cross-repo': 'Cross-Repo Architecture & Drift',
+    'holonomy-loops': 'All Contradictions & Holonomy Loops'
+  };
+
+  const state = {
+    nodes: [],
+    edges: [],
+    nodeById: new Map(),
+    nodeBySlug: new Map(),
+    adjOut: new Map(),
+    adjIn: new Map(),
+    holonomy: { loops: [], tensions: [] },
+    holoNodeSet: new Set(),
+    holoEdgeKeys: new Set(),
+    activeLens: 'all',
+    lensSets: {},
+    enabledKinds: new Set(Object.keys(KIND_META)),
+    enabledRels: new Set(Object.keys(REL_META)),
+    showLabels: true,
+    showAxes: true,
+    pulseLoops: true,
+    autoOrbit: false,
+    tMin: 0,
+    tMax: 100,
+    tMode: 'all',
+    tCursor: 100,
+    tWindow: 15,
+    playing: false,
+    selectedId: null,
+    hoveredId: null,
+    cone: null,
+    impact: null,
+    pathRes: null,
+    focusedLoopIdx: null,
+    pickingPathDst: false,
+    cam: { yaw: 0.62, pitch: 0.36, dist: 3.3, panX: 0, panY: 0, targetYaw: 0.62, targetPitch: 0.36, targetDist: 3.3, targetPanX: 0, targetPanY: 0 },
+    bounds: { cx: 0, cy: 0, cz: 0, scale: 1 },
+    projected: new Map(),
+    visibleIds: new Set()
+  };
+
+  const canvas = document.getElementById('stage');
+  const ctx = canvas.getContext('2d');
+  const tooltip = document.getElementById('tooltip');
+
+  function edgeKey(a, b) {
+    return a < b ? `${a}:${b}` : `${b}:${a}`;
+  }
+
+  function kindColor(kind) {
+    return (KIND_META[kind] && KIND_META[kind].color) || '#94a3b8';
+  }
+
+  function relStyle(rel) {
+    return REL_META[rel] || { color: '#64748b', dash: [], width: 1.1, label: rel || 'link' };
+  }
+
+  function escHtml(s) {
+    return String(s == null ? '' : s)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+
+  async function apiJson(url) {
+    const res = await fetch(url, { cache: 'no-store' });
+    if (!res.ok) throw new Error(`HTTP ${res.status} on ${url}`);
+    return res.json();
+  }
+
+  function computeLensSets() {
+    const allIds = new Set(state.nodes.map(n => n.id));
+    const cortexIds = new Set();
+    const timelessIds = new Set();
+    const repoIds = new Set();
+    const holoIds = new Set(state.holoNodeSet);
+
+    const timelessNums = new Set([20, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 80, 103, 140, 520]);
+
+    for (const n of state.nodes) {
+      const hay = `${n.slug} ${n.title} ${n.source} ${n.kind}`.toLowerCase();
+
+      // 1. Cortex XOR Interference
+      const slugL = (n.slug || '').toLowerCase();
+      if (
+        n.kind === 'cortex-circuit' ||
+        slugL.startsWith('cortex:m1-') ||
+        slugL === 'paper:paper300' || slugL === 'paper:paper64' || slugL === 'paper:paper588' ||
+        hay.includes('xor') || hay.includes('interfer') ||
+        hay.includes('welch') || hay.includes('rns') || hay.includes('t_rv50') ||
+        hay.includes('p1_rr1') || hay.includes('down-proj') || hay.includes('l11') ||
+        hay.includes('decoupl') || hay.includes('c5-baseline') || hay.includes('ret-prefix')
+      ) {
+        cortexIds.add(n.id);
+      }
+
+      // 2. 4D & Timeless Research
+      let isTimelessNum = false;
+      const numMatches = hay.match(/(?:paper:paper|paper0*|#)(\d{2,3})\b/g);
+      if (numMatches) {
+        for (const m of numMatches) {
+          const v = parseInt(m.replace(/\D/g, ''), 10);
+          if (timelessNums.has(v)) { isTimelessNum = true; break; }
+        }
+      }
+      if (
+        isTimelessNum ||
+        slugL.startsWith('principia:') ||
+        hay.includes('timeless') || hay.includes('holographic') || hay.includes('4d') ||
+        hay.includes('lightcone') || hay.includes('holonomy') || hay.includes('yang-mills') ||
+        hay.includes('mass-gap') || hay.includes('mass gap') || hay.includes('entropy cone') ||
+        hay.includes('poset')
+      ) {
+        timelessIds.add(n.id);
+      }
+
+      // 3. Cross-Repo Architecture & Drift
+      if (
+        n.kind === 'repo' || n.kind === 'receipt' || n.kind === 'session' ||
+        slugL.startsWith('repo:') || slugL.startsWith('adr:') || slugL === 'cortex:schema-drift' ||
+        hay.includes('adr:') || hay.includes('drift') || hay.includes('supersede') ||
+        hay.includes('architecture') || hay.includes('interplane') || hay.includes('aien')
+      ) {
+        repoIds.add(n.id);
+      }
+    }
+
+    // Expand lenses with direct incident tension/relevant edges
+    for (const e of state.edges) {
+      if (e.rel === 'contradicts' || e.rel === 'interferes-with' || e.holonomy !== 0) {
+        holoIds.add(e.src);
+        holoIds.add(e.dst);
+      }
+      if (e.rel === 'interferes-with') {
+        cortexIds.add(e.src);
+        cortexIds.add(e.dst);
+      }
+      if (e.rel === 'supersedes' || e.rel === 'contradicts') {
+        if (repoIds.has(e.src) || repoIds.has(e.dst)) {
+          repoIds.add(e.src);
+          repoIds.add(e.dst);
+        }
+      }
+    }
+
+    state.lensSets = {
+      'all': allIds,
+      'cortex-xor': cortexIds,
+      'timeless-4d': timelessIds,
+      'cross-repo': repoIds,
+      'holonomy-loops': holoIds
+    };
+
+    for (const [k, s] of Object.entries(state.lensSets)) {
+      const el = document.getElementById(`lc-${k}`);
+      if (el) el.textContent = s.size;
+    }
+  }
+
+  function normalizeCoords(subsetIds) {
+    const pts = [];
+    for (const n of state.nodes) {
+      if (!subsetIds || subsetIds.size === 0 || subsetIds.has(n.id)) pts.push(n);
+    }
+    if (pts.length === 0) return;
+    let minX = Infinity, maxX = -Infinity;
+    let minY = Infinity, maxY = -Infinity;
+    let minZ = Infinity, maxZ = -Infinity;
+    for (const n of pts) {
+      if (n.x < minX) minX = n.x; if (n.x > maxX) maxX = n.x;
+      if (n.y < minY) minY = n.y; if (n.y > maxY) maxY = n.y;
+      if (n.z < minZ) minZ = n.z; if (n.z > maxZ) maxZ = n.z;
+    }
+    const cx = (minX + maxX) * 0.5;
+    const cy = (minY + maxY) * 0.5;
+    const cz = (minZ + maxZ) * 0.5;
+    const sx = Math.max(maxX - minX, 1);
+    const sy = Math.max(maxY - minY, 1);
+    const sz = Math.max(maxZ - minZ, 1);
+
+    // Normalize each axis independently so z_evid (0..3) stratifies cleanly alongside x/y (-1000..1000)
+    const cellSeen = new Map();
+    for (const n of state.nodes) {
+      const k = `${n.x},${n.y},${n.z}`;
+      const idx = cellSeen.get(k) || 0;
+      cellSeen.set(k, idx + 1);
+      const angle = idx * 2.399963229728653;
+      const rad = idx === 0 ? 0 : 0.042 * Math.sqrt(idx);
+      const jx = Math.cos(angle) * rad;
+      const jy = Math.sin(angle) * rad;
+      const jz = ((idx % 5) - 2) * 0.018;
+      n._nx = ((n.x - cx) / sx) * 2.25 + jx;
+      n._ny = ((n.y - cy) / sy) * 1.95 + jy;
+      n._nz = ((n.z - cz) / sz) * 1.65 + jz;
+    }
+    state.bounds = { cx, cy, cz, sx, sy, sz };
+  }
+
+  function isNodeInTime(n) {
+    if (state.tMode === 'all') return true;
+    if (state.tMode === 'upto') return n.t <= state.tCursor;
+    return Math.abs(n.t - state.tCursor) <= state.tWindow;
+  }
+
+  function recomputeVisible() {
+    const lensSet = state.lensSets[state.activeLens] || new Set();
+    const vis = new Set();
+    for (const n of state.nodes) {
+      if (!lensSet.has(n.id)) continue;
+      if (!state.enabledKinds.has(n.kind) && Object.prototype.hasOwnProperty.call(KIND_META, n.kind)) continue;
+      vis.add(n.id);
+    }
+    state.visibleIds = vis;
+    let inTimeCount = 0;
+    for (const id of vis) {
+      const n = state.nodeById.get(id);
+      if (n && isNodeInTime(n)) inTimeCount++;
+    }
+    document.getElementById('pill-counts').textContent =
+      `${inTimeCount}/${state.nodes.length} nodes · ${state.edges.length} edges`;
+  }
+
+  function buildFilterChips() {
+    const kindCounts = {};
+    for (const n of state.nodes) {
+      kindCounts[n.kind] = (kindCounts[n.kind] || 0) + 1;
+      if (!KIND_META[n.kind]) {
+        KIND_META[n.kind] = { color: '#94a3b8', label: n.kind };
+        state.enabledKinds.add(n.kind);
+      }
+    }
+    const kc = document.getElementById('kind-chips');
+    kc.innerHTML = '';
+    for (const [k, meta] of Object.entries(KIND_META)) {
+      const cnt = kindCounts[k] || 0;
+      if (cnt === 0 && !['idea','paper','repo','cortex-circuit','receipt'].includes(k)) continue;
+      const btn = document.createElement('button');
+      btn.className = 'kind-chip' + (state.enabledKinds.has(k) ? '' : ' off');
+      btn.innerHTML = `<span class="swatch" style="background:${meta.color}"></span><span>${escHtml(meta.label)}</span><span class="chip-cnt">${cnt}</span>`;
+      btn.onclick = () => {
+        if (state.enabledKinds.has(k)) state.enabledKinds.delete(k);
+        else state.enabledKinds.add(k);
+        btn.classList.toggle('off', !state.enabledKinds.has(k));
+        recomputeVisible();
+      };
+      kc.appendChild(btn);
+    }
+
+    const relCounts = {};
+    for (const e of state.edges) relCounts[e.rel] = (relCounts[e.rel] || 0) + 1;
+    const rc = document.getElementById('rel-chips');
+    rc.innerHTML = '';
+    for (const [r, meta] of Object.entries(REL_META)) {
+      const cnt = relCounts[r] || 0;
+      const btn = document.createElement('button');
+      btn.className = 'rel-chip' + (state.enabledRels.has(r) ? '' : ' off');
+      const styleStr = meta.dash.length ? 'dashed' : 'solid';
+      btn.innerHTML = `<span class="edge-swatch" style="border-color:${meta.color};border-top-style:${styleStr}"></span><span>${escHtml(meta.label)}</span><span class="chip-cnt">${cnt}</span>`;
+      btn.onclick = () => {
+        if (state.enabledRels.has(r)) state.enabledRels.delete(r);
+        else state.enabledRels.add(r);
+        btn.classList.toggle('off', !state.enabledRels.has(r));
+      };
+      rc.appendChild(btn);
+    }
+  }
+
+  function renderHolonomyTab() {
+    const loops = state.holonomy.loops || [];
+    const tensions = state.holonomy.tensions || [];
+    document.getElementById('tab-holo-cnt').textContent = loops.length;
+    document.getElementById('pill-loops').textContent = `${loops.length} holonomy loops · ${tensions.length} tensions`;
+    document.getElementById('holo-tensions-cnt').textContent = tensions.length;
+
+    const ll = document.getElementById('holo-loops-list');
+    ll.innerHTML = '';
+    if (loops.length === 0) {
+      ll.innerHTML = '<div class="empty-msg">No nonzero-holonomy closed cycles detected in this slab.</div>';
+    } else {
+      loops.forEach((lp, idx) => {
+        const div = document.createElement('div');
+        div.className = 'list-item tension';
+        const names = (lp.nodes || []).map(id => {
+          const nd = state.nodeById.get(id);
+          return nd ? nd.slug : `#${id}`;
+        }).join(' -> ');
+        div.innerHTML = `
+          <div class="li-head">
+            <span>${escHtml((lp.kind || 'cycle').toUpperCase())} #${idx + 1}</span>
+            <span class="pill" style="border-color:#ef4444;color:#fecaca;">H = ${lp.holonomy} mod 4</span>
+          </div>
+          <div class="li-sub">${escHtml(names)}</div>
+        `;
+        div.onclick = () => focusLoop(idx);
+        ll.appendChild(div);
+      });
+    }
+
+    const tl = document.getElementById('holo-tensions-list');
+    tl.innerHTML = '';
+    if (tensions.length === 0) {
+      tl.innerHTML = '<div class="empty-msg">No contradiction or interference edges found.</div>';
+    } else {
+      tensions.forEach(e => {
+        const s = state.nodeById.get(e.src);
+        const d = state.nodeById.get(e.dst);
+        const div = document.createElement('div');
+        div.className = 'list-item tension';
+        div.innerHTML = `
+          <div class="li-head">
+            <span>${escHtml(s ? s.slug : '#' + e.src)} &rarr; ${escHtml(d ? d.slug : '#' + e.dst)}</span>
+            <span class="pill" style="color:${relStyle(e.rel).color}">${escHtml(e.rel)}</span>
+          </div>
+          <div class="li-sub">holonomy=${e.holonomy} w=${e.weight} &middot; ${escHtml(e.prov || '')}</div>
+        `;
+        div.onclick = () => selectNode(e.src, true);
+        tl.appendChild(div);
+      });
+    }
+  }
+
+  function focusLoop(idx) {
+    state.focusedLoopIdx = idx;
+    const lp = state.holonomy.loops[idx];
+    if (!lp || !lp.nodes || lp.nodes.length === 0) return;
+    let sx = 0, sy = 0, sz = 0, c = 0;
+    for (const id of lp.nodes) {
+      const n = state.nodeById.get(id);
+      if (n) { sx += n._nx; sy += n._ny; sz += n._nz; c++; }
+    }
+    if (c > 0) {
+      state.cam.targetDist = 2.0;
+      selectNode(lp.nodes[0], false);
+    }
+  }
+
+  async function selectNode(id, switchTab = true) {
+    const n = state.nodeById.get(id);
+    if (!n) return;
+    state.selectedId = id;
+    state.impact = null;
+    document.getElementById('impact-box').style.display = 'none';
+    document.getElementById('node-empty').style.display = 'none';
+    document.getElementById('node-detail').style.display = 'flex';
+    if (switchTab) activateTab('node');
+
+    const badges = document.getElementById('nd-badges');
+    const inHolo = state.holoNodeSet.has(n.id);
+    badges.innerHTML = `
+      <span class="pill" style="border-color:${kindColor(n.kind)};color:${kindColor(n.kind)};">${escHtml(n.kind)}</span>
+      <span class="pill">#${n.id}</span>
+      <span class="pill">(${n.x}, ${n.y}, ${n.z}, t=${n.t})</span>
+      ${inHolo ? '<span class="pill" style="border-color:#ef4444;color:#fecaca;">HOLONOMY LOOP</span>' : ''}
+    `;
+    document.getElementById('nd-title').textContent = `${n.title} (${n.slug})`;
+    document.getElementById('nd-source').textContent = n.source || '(no provenance path)';
+
+    // Direct edges
+    const inc = state.edges.filter(e => e.src === id || e.dst === id);
+    document.getElementById('nd-edge-cnt').textContent = inc.length;
+    const elist = document.getElementById('nd-edge-list');
+    elist.innerHTML = '';
+    if (inc.length === 0) {
+      elist.innerHTML = '<div class="empty-msg">No incident edges.</div>';
+    } else {
+      inc.forEach(e => {
+        const otherId = e.src === id ? e.dst : e.src;
+        const other = state.nodeById.get(otherId);
+        const dir = e.src === id ? '&rarr;' : '&larr;';
+        const div = document.createElement('div');
+        div.className = 'list-item' + ((e.rel === 'contradicts' || e.rel === 'interferes-with' || e.holonomy !== 0) ? ' tension' : '');
+        div.innerHTML = `
+          <div class="li-head">
+            <span>${dir} ${escHtml(other ? other.title : '#' + otherId)}</span>
+            <span class="pill" style="color:${relStyle(e.rel).color}">${escHtml(e.rel)} (h=${e.holonomy})</span>
+          </div>
+          <div class="li-sub">w=${e.weight} &middot; ${escHtml(e.prov || '')}</div>
+        `;
+        div.onclick = () => selectNode(otherId, true);
+        elist.appendChild(div);
+      });
+    }
+
+    // Fetch live causal cone from server
+    try {
+      const cone = await apiJson(`/api/cone?id=${encodeURIComponent(id)}`);
+      state.cone = {
+        id: cone.id,
+        fwdSet: new Set(cone.forward_nodes || []),
+        backSet: new Set(cone.backward_nodes || []),
+        fwdEdges: new Set((cone.forward_edges || []).map(e => `${e.src}->${e.dst}`)),
+        backEdges: new Set((cone.backward_edges || []).map(e => `${e.src}->${e.dst}`)),
+        raw: cone
+      };
+      renderConeList('cone-back-list', 'cone-back-cnt', cone.backward_nodes || []);
+      renderConeList('cone-fwd-list', 'cone-fwd-cnt', cone.forward_nodes || []);
+    } catch (err) {
+      console.error('cone fetch failed', err);
+    }
+  }
+
+  function renderConeList(listId, cntId, ids) {
+    document.getElementById(cntId).textContent = ids.length;
+    const ul = document.getElementById(listId);
+    ul.innerHTML = '';
+    if (ids.length === 0) {
+      ul.innerHTML = '<div class="empty-msg">Empty cone in this direction.</div>';
+      return;
+    }
+    ids.slice(0, 60).forEach(nid => {
+      const nd = state.nodeById.get(nid);
+      const div = document.createElement('div');
+      div.className = 'list-item';
+      div.innerHTML = `
+        <div class="li-head">
+          <span>${escHtml(nd ? nd.title : '#' + nid)}</span>
+          <span class="pill" style="color:${nd ? kindColor(nd.kind) : '#94a3b8'}">t=${nd ? nd.t : '?'}</span>
+        </div>
+        <div class="li-sub">${escHtml(nd ? nd.slug : '')}</div>
+      `;
+      div.onclick = () => selectNode(nid, true);
+      ul.appendChild(div);
+    });
+    if (ids.length > 60) {
+      const more = document.createElement('div');
+      more.className = 'empty-msg';
+      more.textContent = `+ ${ids.length - 60} more nodes in cone`;
+      ul.appendChild(more);
+    }
+  }
+
+  async function runWhatIfImpact(id) {
+    try {
+      const imp = await apiJson(`/api/impact?id=${encodeURIComponent(id)}`);
+      const depthMap = new Map();
+      const effectMap = new Map();
+      for (const item of (imp.affected || [])) {
+        depthMap.set(item.id, item.depth);
+        effectMap.set(item.id, item.effect);
+      }
+      state.impact = { id: imp.id, depthMap, effectMap, raw: imp };
+
+      document.getElementById('impact-box').style.display = 'flex';
+      document.getElementById('impact-summary').innerHTML = `
+        <span class="pill">Affected: ${imp.total_affected}</span>
+        <span class="pill" style="color:#a7f3d0;">Unlocks: ${imp.unlocks_count}</span>
+        <span class="pill" style="color:#fecaca;border-color:#ef4444;">Breaks/Tension: ${imp.breaks_count}</span>
+        <span class="pill">Max Depth: ${imp.max_depth}</span>
+      `;
+      const il = document.getElementById('impact-list');
+      il.innerHTML = '';
+      if (!imp.affected || imp.affected.length === 0) {
+        il.innerHTML = '<div class="empty-msg">No downstream causal nodes affected.</div>';
+      } else {
+        imp.affected.slice(0, 60).forEach(item => {
+          const nd = state.nodeById.get(item.id);
+          const isBreak = item.effect === 'breaks' || item.effect === 'tension';
+          const div = document.createElement('div');
+          div.className = 'list-item' + (isBreak ? ' tension' : '');
+          div.innerHTML = `
+            <div class="li-head">
+              <span>d=${item.depth} &middot; ${escHtml(nd ? nd.title : '#' + item.id)}</span>
+              <span class="pill" style="color:${isBreak ? '#fca5a5' : '#67e8f9'}">${escHtml(item.effect)} (${escHtml(item.rel)})</span>
+            </div>
+            <div class="li-sub">${escHtml(nd ? nd.slug : '')}</div>
+          `;
+          div.onclick = () => selectNode(item.id, true);
+          il.appendChild(div);
+        });
+      }
+    } catch (err) {
+      console.error('impact error', err);
+    }
+  }
+
+  async function runShortestPath(srcRaw, dstRaw) {
+    const box = document.getElementById('path-result-box');
+    box.innerHTML = '<div class="empty-msg">Computing shortest logic path...</div>';
+    try {
+      const res = await apiJson(`/api/path?src=${encodeURIComponent(srcRaw)}&dst=${encodeURIComponent(dstRaw)}`);
+      const nodeSet = new Set(res.nodes || []);
+      const edgeSet = new Set((res.edges || []).map(e => edgeKey(e.src, e.dst)));
+      state.pathRes = { raw: res, nodeSet, edgeSet };
+
+      box.innerHTML = '';
+      if (!res.found) {
+        box.innerHTML = `<div class="card"><div class="empty-msg">No logic chain connects ${escHtml(srcRaw)} and ${escHtml(dstRaw)}.</div></div>`;
+        return;
+      }
+      const head = document.createElement('div');
+      head.className = 'card';
+      head.innerHTML = `
+        <div class="badge-row">
+          <span class="pill" style="color:#a7f3d0;">FOUND</span>
+          <span class="pill">${res.hops} hops</span>
+          <span class="pill">${res.directed ? 'Directed Causal' : 'Undirected Bridge'}</span>
+        </div>
+      `;
+      box.appendChild(head);
+
+      (res.nodes || []).forEach((nid, i) => {
+        const nd = state.nodeById.get(nid);
+        const div = document.createElement('div');
+        div.className = 'list-item';
+        div.innerHTML = `
+          <div class="li-head">
+            <span>Step ${i}: ${escHtml(nd ? nd.title : '#' + nid)}</span>
+            <span class="pill">t=${nd ? nd.t : '?'}</span>
+          </div>
+          <div class="li-sub">${escHtml(nd ? nd.slug : '')}</div>
+        `;
+        div.onclick = () => selectNode(nid, true);
+        box.appendChild(div);
+        if (res.edges && res.edges[i]) {
+          const e = res.edges[i];
+          const ediv = document.createElement('div');
+          ediv.style.cssText = 'padding:2px 10px;font-family:var(--mono);font-size:10.5px;color:' + relStyle(e.rel).color;
+          ediv.textContent = `  ↓ [${e.rel}, h=${e.holonomy}, w=${e.weight}] ${e.prov || ''}`;
+          box.appendChild(ediv);
+        }
+      });
+    } catch (err) {
+      box.innerHTML = `<div class="empty-msg">Path query failed: ${escHtml(err.message)}</div>`;
+    }
+  }
+
+  function activateTab(tabName) {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tabName));
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.toggle('active', p.id === `panel-${tabName}`));
+  }
+
+  function applyLens(lensKey) {
+    state.activeLens = lensKey;
+    state.focusedLoopIdx = null;
+    document.querySelectorAll('.lens-btn').forEach(b => b.classList.toggle('active', b.dataset.lens === lensKey));
+    document.getElementById('hud-lens').innerHTML = `Lens: <strong>${escHtml(LENS_TITLES[lensKey] || lensKey)}</strong>`;
+    recomputeVisible();
+    normalizeCoords(state.visibleIds);
+    state.cam.targetPanX = 0;
+    state.cam.targetPanY = 0;
+    state.cam.targetDist = lensKey === 'all' ? 3.35 : 2.55;
+    if (lensKey === 'holonomy-loops') activateTab('holonomy');
+  }
+
+  function projectPoint(x, y, z, w, h) {
+    const cy = Math.cos(state.cam.yaw), sy = Math.sin(state.cam.yaw);
+    const cp = Math.cos(state.cam.pitch), sp = Math.sin(state.cam.pitch);
+    // Rotate around Y (yaw) then X (pitch)
+    const x1 = x * cy - z * sy;
+    const z1 = x * sy + z * cy;
+    const y2 = y * cp - z1 * sp;
+    const z2 = y * sp + z1 * cp;
+    const depth = state.cam.dist - z2;
+    const fov = Math.min(w, h) * 0.72;
+    const persp = fov / Math.max(depth, 0.25);
+    return {
+      sx: w * 0.5 + state.cam.panX + x1 * persp,
+      sy: h * 0.5 + state.cam.panY - y2 * persp,
+      depth,
+      scale: persp / fov
+    };
+  }
+
+  function drawAxes(w, h) {
+    if (!state.showAxes) return;
+    const origin = projectPoint(0, 0, 0, w, h);
+    const axes = [
+      { pt: [1.25, 0, 0], color: 'rgba(245, 184, 65, 0.45)', lbl: 'X (Topic)' },
+      { pt: [0, 1.25, 0], color: 'rgba(52, 211, 153, 0.45)', lbl: 'Y (Mechanism)' },
+      { pt: [0, 0, 1.25], color: 'rgba(56, 189, 248, 0.45)', lbl: 'Z (Evidence)' }
+    ];
+    // Subtle ground ring on y = -1.05
+    ctx.save();
+    ctx.strokeStyle = 'rgba(56, 80, 117, 0.22)';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    for (let i = 0; i <= 48; i++) {
+      const a = (i / 48) * Math.PI * 2;
+      const p = projectPoint(Math.cos(a) * 1.35, -1.05, Math.sin(a) * 1.35, w, h);
+      if (i === 0) ctx.moveTo(p.sx, p.sy); else ctx.lineTo(p.sx, p.sy);
+    }
+    ctx.stroke();
+
+    ctx.font = '10.5px ' + getComputedStyle(document.documentElement).getPropertyValue('--mono');
+    for (const ax of axes) {
+      const p = projectPoint(ax.pt[0], ax.pt[1], ax.pt[2], w, h);
+      ctx.strokeStyle = ax.color;
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.moveTo(origin.sx, origin.sy);
+      ctx.lineTo(p.sx, p.sy);
+      ctx.stroke();
+      ctx.fillStyle = ax.color;
+      ctx.fillText(ax.lbl, p.sx + 5, p.sy + 3);
+    }
+    ctx.restore();
+  }
+
+  function drawArrow(x1, y1, x2, y2, rDst, color, width, dash, alpha) {
+    const dx = x2 - x1, dy = y2 - y1;
+    const dist = Math.hypot(dx, dy);
+    if (dist < 4) return;
+    const ux = dx / dist, uy = dy / dist;
+    const ex = x2 - ux * (rDst + 3);
+    const ey = y2 - uy * (rDst + 3);
+
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    ctx.strokeStyle = color;
+    ctx.fillStyle = color;
+    ctx.lineWidth = width;
+    ctx.setLineDash(dash);
+    ctx.beginPath();
+    ctx.moveTo(x1, y1);
+    ctx.lineTo(ex, ey);
+    ctx.stroke();
+
+    // Crisp arrowhead
+    ctx.setLineDash([]);
+    const hl = Math.min(8, Math.max(4.5, width * 3.2));
+    ctx.beginPath();
+    ctx.moveTo(ex, ey);
+    ctx.lineTo(ex - ux * hl - uy * hl * 0.48, ey - uy * hl + ux * hl * 0.48);
+    ctx.lineTo(ex - ux * hl + uy * hl * 0.48, ey - uy * hl - ux * hl * 0.48);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function renderFrame(ts) {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const rect = canvas.getBoundingClientRect();
+    const w = Math.max(rect.width, 1), h = Math.max(rect.height, 1);
+    if (canvas.width !== Math.floor(w * dpr) || canvas.height !== Math.floor(h * dpr)) {
+      canvas.width = Math.floor(w * dpr);
+      canvas.height = Math.floor(h * dpr);
+    }
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, w, h);
+
+    // Smooth camera interpolation & optional auto-orbit
+    if (state.autoOrbit) state.cam.targetYaw += 0.0035;
+    state.cam.yaw += (state.cam.targetYaw - state.cam.yaw) * 0.16;
+    state.cam.pitch += (state.cam.targetPitch - state.cam.pitch) * 0.16;
+    state.cam.dist += (state.cam.targetDist - state.cam.dist) * 0.16;
+    state.cam.panX += (state.cam.targetPanX - state.cam.panX) * 0.16;
+    state.cam.panY += (state.cam.targetPanY - state.cam.panY) * 0.16;
+
+    // Temporal animation sweep
+    if (state.playing) {
+      if (state.tMode === 'all') setTimeMode('window');
+      state.tCursor += Math.max(0.25, (state.tMax - state.tMin) * 0.004);
+      if (state.tCursor > state.tMax) state.tCursor = state.tMin;
+      document.getElementById('t-slider').value = Math.round(state.tCursor);
+      updateTimeReadout();
+    }
+
+    drawAxes(w, h);
+
+    const pulse = 0.5 + 0.5 * Math.sin(ts * 0.0055);
+    const proj = state.projected;
+    proj.clear();
+
+    const drawList = [];
+    for (const n of state.nodes) {
+      if (!state.visibleIds.has(n.id)) continue;
+      const p = projectPoint(n._nx, n._ny, n._nz, w, h);
+      const deg = (state.adjOut.get(n.id)?.length || 0) + (state.adjIn.get(n.id)?.length || 0);
+      const baseR = Math.min(11, Math.max(3.6, 3.6 + Math.sqrt(deg) * 1.15)) * Math.max(0.55, Math.min(1.5, p.scale * 1.9));
+      p.r = baseR;
+      p.inTime = isNodeInTime(n);
+      p.node = n;
+      proj.set(n.id, p);
+      drawList.push(p);
+    }
+
+    const focusedLoopNodes = new Set();
+    const focusedLoopEdges = new Set();
+    if (state.focusedLoopIdx != null && state.holonomy.loops[state.focusedLoopIdx]) {
+      const lp = state.holonomy.loops[state.focusedLoopIdx];
+      (lp.nodes || []).forEach(id => focusedLoopNodes.add(id));
+      (lp.edges || []).forEach(e => focusedLoopEdges.add(edgeKey(e.src, e.dst)));
+    }
+
+    // Draw edges
+    for (const e of state.edges) {
+      if (!state.enabledRels.has(e.rel) && Object.prototype.hasOwnProperty.call(REL_META, e.rel)) continue;
+      const ps = proj.get(e.src);
+      const pd = proj.get(e.dst);
+      if (!ps || !pd) continue;
+
+      const style = relStyle(e.rel);
+      const ek = edgeKey(e.src, e.dst);
+      const isHolo = state.holoEdgeKeys.has(ek) || e.rel === 'contradicts' || e.rel === 'interferes-with' || e.holonomy !== 0;
+      const inConeFwd = state.cone && state.cone.fwdEdges.has(`${e.src}->${e.dst}`);
+      const inConeBack = state.cone && state.cone.backEdges.has(`${e.src}->${e.dst}`);
+      const inPath = state.pathRes && state.pathRes.edgeSet.has(ek);
+      const inFocusedLoop = focusedLoopEdges.has(ek);
+
+      let alpha = (ps.inTime && pd.inTime) ? 0.36 : 0.06;
+      let width = style.width;
+      let color = style.color;
+
+      if (state.selectedId != null || state.pathRes || focusedLoopNodes.size > 0) {
+        alpha = (ps.inTime && pd.inTime) ? 0.10 : 0.03;
+      }
+      if (isHolo && state.pulseLoops && (ps.inTime && pd.inTime)) {
+        alpha = Math.max(alpha, 0.55 + pulse * 0.42);
+        width = Math.max(width, 2.2 + pulse * 1.2);
+      }
+      if (inConeFwd) { color = '#fbbf24'; alpha = 0.88; width = 2.0; }
+      if (inConeBack) { color = '#38bdf8'; alpha = 0.85; width = 1.85; }
+      if (inFocusedLoop) { color = '#f43f5e'; alpha = 0.96; width = 3.0; }
+      if (inPath) { color = '#ffffff'; alpha = 0.98; width = 3.0; }
+
+      drawArrow(ps.sx, ps.sy, pd.sx, pd.sy, pd.r, color, width, style.dash, alpha);
+
+      // Animated pulse bead along nonzero-holonomy loops
+      if ((isHolo && state.pulseLoops && ps.inTime && pd.inTime) || inFocusedLoop) {
+        const frac = ((ts * 0.00085) + ((e.src * 13 + e.dst * 7) % 100) * 0.01) % 1;
+        const bx = ps.sx + (pd.sx - ps.sx) * frac;
+        const by = ps.sy + (pd.sy - ps.sy) * frac;
+        ctx.save();
+        ctx.fillStyle = e.rel === 'interferes-with' ? '#f0abfc' : '#fca5a5';
+        ctx.shadowColor = e.rel === 'interferes-with' ? '#e879f9' : '#ef4444';
+        ctx.shadowBlur = 10;
+        ctx.beginPath();
+        ctx.arc(bx, by, 2.7, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+    }
+
+    // Painter's algorithm: far -> near
+    drawList.sort((a, b) => b.depth - a.depth);
+
+    // Selected causal lightcone halo
+    if (state.selectedId != null && proj.has(state.selectedId)) {
+      const sp = proj.get(state.selectedId);
+      ctx.save();
+      ctx.strokeStyle = 'rgba(245, 184, 65, 0.42)';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.arc(sp.sx, sp.sy, sp.r + 9 + pulse * 4, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    ctx.font = '11px ' + getComputedStyle(document.documentElement).getPropertyValue('--sans');
+    const labelCandidates = [];
+
+    for (const p of drawList) {
+      const n = p.node;
+      const isSel = n.id === state.selectedId;
+      const isHov = n.id === state.hoveredId;
+      const isHolo = state.holoNodeSet.has(n.id);
+      const inFwd = state.cone && state.cone.fwdSet.has(n.id);
+      const inBack = state.cone && state.cone.backSet.has(n.id);
+      const inPath = state.pathRes && state.pathRes.nodeSet.has(n.id);
+      const impDepth = state.impact ? state.impact.depthMap.get(n.id) : undefined;
+      const impEff = state.impact ? state.impact.effectMap.get(n.id) : undefined;
+
+      let alpha = p.inTime ? 0.92 : 0.14;
+      if ((state.selectedId != null || state.pathRes || focusedLoopNodes.size > 0) &&
+          !isSel && !isHov && !inFwd && !inBack && !inPath && impDepth === undefined && !focusedLoopNodes.has(n.id)) {
+        alpha = p.inTime ? 0.24 : 0.06;
+      }
+
+      // Pulsing halo on nonzero-holonomy nodes
+      if (isHolo && state.pulseLoops && p.inTime) {
+        ctx.save();
+        ctx.strokeStyle = `rgba(239, 68, 68, ${0.32 + pulse * 0.55})`;
+        ctx.lineWidth = 2.0;
+        ctx.beginPath();
+        ctx.arc(p.sx, p.sy, p.r + 3.5 + pulse * 5.5, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // What-If impact ring
+      if (impDepth !== undefined) {
+        ctx.save();
+        const col = (impEff === 'breaks' || impEff === 'tension') ? '#ef4444' : '#38bdf8';
+        ctx.strokeStyle = col;
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        ctx.arc(p.sx, p.sy, p.r + 4 + (impDepth % 3) * 1.5, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // Node sphere
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      const col = kindColor(n.kind);
+      ctx.fillStyle = col;
+      if (isSel || isHov || inPath) {
+        ctx.shadowColor = isSel ? '#f5b841' : col;
+        ctx.shadowBlur = 14;
+      }
+      ctx.beginPath();
+      ctx.arc(p.sx, p.sy, isSel ? p.r * 1.35 : (isHov ? p.r * 1.2 : p.r), 0, Math.PI * 2);
+      ctx.fill();
+
+      // Subtle rim for selected / cone / path nodes
+      if (isSel || inFwd || inBack || inPath) {
+        ctx.strokeStyle = isSel ? '#ffffff' : (inPath ? '#ffffff' : (inFwd ? '#fbbf24' : '#38bdf8'));
+        ctx.lineWidth = isSel || inPath ? 2.2 : 1.4;
+        ctx.stroke();
+      }
+      ctx.restore();
+
+      // Queue prioritized label candidates for collision-free placement
+      if (state.showLabels && p.inTime) {
+        let prio = 0;
+        if (isHov) prio = 1000;
+        else if (isSel) prio = 950;
+        else if (inPath) prio = 900;
+        else if (focusedLoopNodes.has(n.id)) prio = 850;
+        else if (impDepth !== undefined) prio = 700 - impDepth * 15;
+        else if (inFwd || inBack) prio = 600;
+        else if (drawList.length <= 55) prio = 400 + p.r * 10;
+        else if (isHolo && state.activeLens === 'holonomy-loops') prio = 300 + p.r * 12;
+        else if (drawList.length <= 180 && p.r >= 6.4) prio = 200 + p.r * 10;
+        if (prio > 0) labelCandidates.push({ p, n, prio, isSel, isHov, isHolo, inPath });
+      }
+    }
+
+    // Draw collision-free labels (max 28 on dense views)
+    labelCandidates.sort((a, b) => b.prio - a.prio);
+    const placedBoxes = [];
+    const maxLabels = drawList.length <= 55 ? 36 : 24;
+    for (const c of labelCandidates) {
+      if (placedBoxes.length >= maxLabels && !c.isSel && !c.isHov && !c.inPath) break;
+      const lbl = c.n.title.length > 32 ? c.n.title.slice(0, 30) + '..' : c.n.title;
+      const tw = ctx.measureText(lbl).width;
+      const bx = c.p.sx + c.p.r + 5;
+      const by = c.p.sy - 8;
+      const bw = tw + 10;
+      const bh = 16;
+      if (bx < 6 || bx + bw > w - 6 || by < 44 || by + bh > h - 84) continue;
+      let overlaps = false;
+      if (!c.isSel && !c.isHov) {
+        for (const r of placedBoxes) {
+          if (bx < r.x + r.w && bx + bw > r.x && by < r.y + r.h && by + bh > r.y) {
+            overlaps = true; break;
+          }
+        }
+      }
+      if (overlaps) continue;
+      placedBoxes.push({ x: bx, y: by, w: bw, h: bh });
+      ctx.save();
+      ctx.fillStyle = c.isSel ? 'rgba(15, 22, 35, 0.94)' : 'rgba(8, 12, 20, 0.80)';
+      ctx.strokeStyle = c.isSel ? 'rgba(245, 184, 65, 0.7)' : (c.isHolo ? 'rgba(239, 68, 68, 0.45)' : 'rgba(35, 49, 73, 0.65)');
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.roundRect(bx - 3, by, bw, bh, 4);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = c.isSel ? '#fef08a' : (c.isHolo ? '#fecaca' : '#e2e8f0');
+      ctx.fillText(lbl, bx + 2, by + 11.5);
+      ctx.restore();
+    }
+
+    requestAnimationFrame(renderFrame);
+  }
+
+  function pickNodeAt(mx, my) {
+    let best = null, bestScore = Infinity;
+    for (const [id, p] of state.projected.entries()) {
+      const d = Math.hypot(mx - p.sx, my - p.sy);
+      const hitR = Math.max(9, p.r + 5);
+      if (d <= hitR && p.depth < bestScore) {
+        bestScore = p.depth;
+        best = p.node;
+      }
+    }
+    return best;
+  }
+
+  function updateTimeReadout() {
+    const el = document.getElementById('t-readout');
+    if (state.tMode === 'all') el.textContent = `t: ALL (${state.tMin}..${state.tMax})`;
+    else if (state.tMode === 'upto') el.textContent = `t <= ${Math.round(state.tCursor)}`;
+    else el.textContent = `t = ${Math.round(state.tCursor)} +/- ${state.tWindow}`;
+    recomputeVisible();
+  }
+
+  function setTimeMode(mode) {
+    state.tMode = mode;
+    document.querySelectorAll('.td-modes button').forEach(b => b.classList.toggle('active', b.dataset.tmode === mode));
+    updateTimeReadout();
+  }
+
+  function setupInteractions() {
+    let dragging = false, moved = false, shiftMode = false;
+    let lastX = 0, lastY = 0;
+
+    canvas.addEventListener('mousedown', e => {
+      dragging = true; moved = false;
+      shiftMode = e.shiftKey || e.button === 2;
+      lastX = e.clientX; lastY = e.clientY;
+      canvas.classList.add('dragging');
+    });
+
+    window.addEventListener('mousemove', e => {
+      const rect = canvas.getBoundingClientRect();
+      const mx = e.clientX - rect.left, my = e.clientY - rect.top;
+      if (dragging) {
+        const dx = e.clientX - lastX, dy = e.clientY - lastY;
+        if (Math.hypot(dx, dy) > 2) moved = true;
+        lastX = e.clientX; lastY = e.clientY;
+        if (shiftMode) {
+          state.cam.targetPanX += dx;
+          state.cam.targetPanY += dy;
+        } else {
+          state.cam.targetYaw += dx * 0.0075;
+          state.cam.targetPitch = Math.max(-1.45, Math.min(1.45, state.cam.targetPitch + dy * 0.0075));
+        }
+        tooltip.style.display = 'none';
+        return;
+      }
+      if (mx >= 0 && my >= 0 && mx <= rect.width && my <= rect.height) {
+        const hit = pickNodeAt(mx, my);
+        state.hoveredId = hit ? hit.id : null;
+        if (hit) {
+          const deg = (state.adjOut.get(hit.id)?.length || 0) + (state.adjIn.get(hit.id)?.length || 0);
+          tooltip.querySelector('.tt-title').textContent = hit.title;
+          tooltip.querySelector('.tt-slug').textContent = `${hit.slug} [${hit.kind}] #${hit.id}`;
+          tooltip.querySelector('.tt-coords').textContent = `4D=(${hit.x}, ${hit.y}, ${hit.z}, t=${hit.t}) · deg=${deg}`;
+          tooltip.querySelector('.tt-holo').textContent = state.holoNodeSet.has(hit.id)
+            ? 'NONZERO-HOLONOMY CONTRADICTION LOOP NODE' : '';
+          tooltip.style.left = Math.min(rect.width - 320, mx + 14) + 'px';
+          tooltip.style.top = Math.min(rect.height - 110, my + 14) + 'px';
+          tooltip.style.display = 'block';
+        } else {
+          tooltip.style.display = 'none';
+        }
+      } else {
+        state.hoveredId = null;
+        tooltip.style.display = 'none';
+      }
+    });
+
+    window.addEventListener('mouseup', () => {
+      dragging = false;
+      canvas.classList.remove('dragging');
+    });
+
+    canvas.addEventListener('contextmenu', e => e.preventDefault());
+
+    canvas.addEventListener('wheel', e => {
+      e.preventDefault();
+      const factor = e.deltaY > 0 ? 1.12 : 0.89;
+      state.cam.targetDist = Math.max(0.85, Math.min(9.0, state.cam.targetDist * factor));
+    }, { passive: false });
+
+    canvas.addEventListener('click', e => {
+      if (moved) return;
+      const rect = canvas.getBoundingClientRect();
+      const hit = pickNodeAt(e.clientX - rect.left, e.clientY - rect.top);
+      if (!hit) return;
+      if (state.pickingPathDst && state.selectedId != null) {
+        state.pickingPathDst = false;
+        canvas.classList.remove('picking');
+        document.getElementById('pick-banner').style.display = 'none';
+        document.getElementById('path-src').value = state.selectedId;
+        document.getElementById('path-dst').value = hit.id;
+        activateTab('path');
+        runShortestPath(state.selectedId, hit.id);
+        return;
+      }
+      selectNode(hit.id, true);
+    });
+
+    window.addEventListener('keydown', e => {
+      if (e.key === 'Escape' && state.pickingPathDst) {
+        state.pickingPathDst = false;
+        canvas.classList.remove('picking');
+        document.getElementById('pick-banner').style.display = 'none';
+      }
+    });
+
+    // Lens buttons
+    document.querySelectorAll('.lens-btn').forEach(btn => {
+      btn.onclick = () => applyLens(btn.dataset.lens);
+    });
+
+    // Tabs
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.onclick = () => activateTab(btn.dataset.tab);
+    });
+
+    // Time dock
+    document.querySelectorAll('.td-modes button').forEach(btn => {
+      btn.onclick = () => setTimeMode(btn.dataset.tmode);
+    });
+    document.getElementById('t-slider').addEventListener('input', e => {
+      state.tCursor = Number(e.target.value);
+      if (state.tMode === 'all') setTimeMode('upto');
+      else updateTimeReadout();
+    });
+    document.getElementById('tw-slider').addEventListener('input', e => {
+      state.tWindow = Number(e.target.value);
+      document.getElementById('tw-readout').textContent = state.tWindow;
+      if (state.tMode !== 'window') setTimeMode('window');
+      else updateTimeReadout();
+    });
+    document.getElementById('btn-play').onclick = () => {
+      state.playing = !state.playing;
+      document.getElementById('btn-play').textContent = state.playing ? '❚❚ Pause' : '▶ Sweep t';
+      document.getElementById('btn-play').classList.toggle('active', state.playing);
+    };
+
+    // Visual toggles
+    const wireToggle = (id, key) => {
+      const b = document.getElementById(id);
+      b.onclick = () => { state[key] = !state[key]; b.classList.toggle('active', state[key]); };
+    };
+    wireToggle('tog-labels', 'showLabels');
+    wireToggle('tog-axes', 'showAxes');
+    wireToggle('tog-pulse', 'pulseLoops');
+    wireToggle('tog-orbit', 'autoOrbit');
+
+    document.getElementById('btn-all-kinds').onclick = () => {
+      Object.keys(KIND_META).forEach(k => state.enabledKinds.add(k));
+      document.querySelectorAll('.kind-chip').forEach(c => c.classList.remove('off'));
+      recomputeVisible();
+    };
+    document.getElementById('btn-all-rels').onclick = () => {
+      Object.keys(REL_META).forEach(r => state.enabledRels.add(r));
+      document.querySelectorAll('.rel-chip').forEach(c => c.classList.remove('off'));
+    };
+
+    // Inspector actions
+    document.getElementById('btn-impact').onclick = () => {
+      if (state.selectedId != null) runWhatIfImpact(state.selectedId);
+    };
+    document.getElementById('btn-clear-impact').onclick = () => {
+      state.impact = null;
+      document.getElementById('impact-box').style.display = 'none';
+    };
+    document.getElementById('btn-path-from').onclick = () => {
+      if (state.selectedId == null) return;
+      state.pickingPathDst = true;
+      canvas.classList.add('picking');
+      document.getElementById('pick-banner').style.display = 'block';
+    };
+    document.getElementById('btn-focus-node').onclick = () => {
+      state.cam.targetDist = 1.9;
+    };
+    document.getElementById('btn-copy-prov').onclick = () => {
+      const txt = document.getElementById('nd-source').textContent;
+      if (navigator.clipboard) navigator.clipboard.writeText(txt).catch(() => {});
+    };
+    document.getElementById('btn-clear-loop').onclick = () => { state.focusedLoopIdx = null; };
+    document.getElementById('btn-run-path').onclick = () => {
+      const s = document.getElementById('path-src').value.trim();
+      const d = document.getElementById('path-dst').value.trim();
+      if (s && d) runShortestPath(s, d);
+    };
+    document.getElementById('btn-clear-path').onclick = () => {
+      state.pathRes = null;
+      document.getElementById('path-result-box').innerHTML = '';
+    };
+
+    // Camera fit & reset
+    document.getElementById('btn-fit').onclick = () => {
+      normalizeCoords(state.visibleIds);
+      state.cam.targetPanX = 0; state.cam.targetPanY = 0; state.cam.targetDist = 2.9;
+    };
+    document.getElementById('btn-reset').onclick = () => {
+      state.selectedId = null; state.cone = null; state.impact = null;
+      state.pathRes = null; state.focusedLoopIdx = null; state.playing = false;
+      document.getElementById('btn-play').textContent = '▶ Sweep t';
+      document.getElementById('btn-play').classList.remove('active');
+      document.getElementById('node-empty').style.display = 'block';
+      document.getElementById('node-detail').style.display = 'none';
+      setTimeMode('all');
+      applyLens('all');
+      state.cam.targetYaw = 0.62; state.cam.targetPitch = 0.36; state.cam.targetDist = 3.3;
+    };
+
+    // Search
+    const sIn = document.getElementById('search-input');
+    const sClr = document.getElementById('search-clear');
+    const sRes = document.getElementById('search-results');
+    sIn.addEventListener('input', () => {
+      const q = sIn.value.trim().toLowerCase();
+      sClr.style.display = q ? 'block' : 'none';
+      if (!q) { sRes.style.display = 'none'; return; }
+      const hits = state.nodes.filter(n =>
+        n.title.toLowerCase().includes(q) ||
+        n.slug.toLowerCase().includes(q) ||
+        (n.source || '').toLowerCase().includes(q) ||
+        String(n.id) === q
+      ).slice(0, 25);
+      sRes.innerHTML = '';
+      if (hits.length === 0) {
+        sRes.innerHTML = '<div class="sr-item"><span class="sr-meta">No matching nodes</span></div>';
+      } else {
+        hits.forEach(n => {
+          const item = document.createElement('div');
+          item.className = 'sr-item';
+          item.innerHTML = `
+            <span class="sr-title">${escHtml(n.title)}</span>
+            <span class="sr-meta">${escHtml(n.slug)} &middot; ${escHtml(n.kind)} &middot; t=${n.t} &middot; #${n.id}</span>
+          `;
+          item.onclick = () => {
+            sRes.style.display = 'none';
+            if (!state.visibleIds.has(n.id)) applyLens('all');
+            selectNode(n.id, true);
+            state.cam.targetDist = 2.2;
+          };
+          sRes.appendChild(item);
+        });
+      }
+      sRes.style.display = 'block';
+    });
+    sClr.onclick = () => { sIn.value = ''; sClr.style.display = 'none'; sRes.style.display = 'none'; };
+    document.addEventListener('click', e => {
+      if (!e.target.closest('.search-wrap')) sRes.style.display = 'none';
+    });
+  }
+
+  async function boot() {
+    setupInteractions();
+    try {
+      const [g, h] = await Promise.all([apiJson('/api/graph'), apiJson('/api/holonomy')]);
+      state.nodes = g.nodes || [];
+      state.edges = g.edges || [];
+      state.holonomy = h || { loops: [], tensions: [] };
+
+      state.nodeById.clear();
+      state.nodeBySlug.clear();
+      state.adjOut.clear();
+      state.adjIn.clear();
+      let tMin = Infinity, tMax = -Infinity;
+      for (const n of state.nodes) {
+        state.nodeById.set(n.id, n);
+        state.nodeBySlug.set(n.slug, n);
+        state.adjOut.set(n.id, []);
+        state.adjIn.set(n.id, []);
+        if (n.t < tMin) tMin = n.t;
+        if (n.t > tMax) tMax = n.t;
+      }
+      for (const e of state.edges) {
+        if (state.adjOut.has(e.src)) state.adjOut.get(e.src).push(e);
+        if (state.adjIn.has(e.dst)) state.adjIn.get(e.dst).push(e);
+      }
+
+      state.holoNodeSet.clear();
+      state.holoEdgeKeys.clear();
+      for (const lp of (state.holonomy.loops || [])) {
+        (lp.nodes || []).forEach(id => state.holoNodeSet.add(id));
+        (lp.edges || []).forEach(e => state.holoEdgeKeys.add(edgeKey(e.src, e.dst)));
+      }
+      for (const te of (state.holonomy.tensions || [])) {
+        state.holoNodeSet.add(te.src);
+        state.holoNodeSet.add(te.dst);
+        state.holoEdgeKeys.add(edgeKey(te.src, te.dst));
+      }
+
+      if (!isFinite(tMin)) { tMin = 0; tMax = 100; }
+      if (tMin === tMax) tMax = tMin + 1;
+      state.tMin = tMin; state.tMax = tMax; state.tCursor = tMax;
+      const span = Math.max(1, tMax - tMin);
+      state.tWindow = Math.max(1, Math.round(span * 0.18));
+
+      const ts = document.getElementById('t-slider');
+      ts.min = tMin; ts.max = tMax; ts.value = tMax;
+      document.getElementById('t-min-lbl').textContent = tMin;
+      document.getElementById('t-max-lbl').textContent = tMax;
+      const tw = document.getElementById('tw-slider');
+      tw.min = 1; tw.max = Math.max(2, span); tw.value = state.tWindow;
+      document.getElementById('tw-readout').textContent = state.tWindow;
+
+      const crcEl = document.getElementById('pill-crc');
+      crcEl.textContent = g.crc_ok ? 'OM4D01 CRC-32C VERIFIED' : 'OM4D01 CRC CHECK FAILED';
+      crcEl.className = 'stat-pill ' + (g.crc_ok ? 'ok' : 'warn');
+
+      buildFilterChips();
+      computeLensSets();
+      renderHolonomyTab();
+      recomputeVisible();
+      normalizeCoords(state.visibleIds);
+      updateTimeReadout();
+
+      // Optional URL query params: ?lens=...&select=...&tmode=...&t=...&impact=1
+      const params = new URLSearchParams(window.location.search);
+      const qLens = params.get('lens');
+      if (qLens && state.lensSets[qLens]) applyLens(qLens);
+      const qTmode = params.get('tmode');
+      const qT = params.get('t');
+      if (qT != null && !Number.isNaN(Number(qT))) {
+        state.tCursor = Number(qT);
+        document.getElementById('t-slider').value = state.tCursor;
+      }
+      if (qTmode === 'upto' || qTmode === 'window' || qTmode === 'all') setTimeMode(qTmode);
+      const qSel = params.get('select');
+      if (qSel) {
+        const byId = state.nodeById.get(Number(qSel));
+        const bySlug = state.nodeBySlug.get(qSel);
+        const target = byId || bySlug;
+        if (target) {
+          await selectNode(target.id, true);
+          if (params.get('impact') === '1') await runWhatIfImpact(target.id);
+        }
+      }
+      const qTab = params.get('tab');
+      if (qTab === 'node' || qTab === 'holonomy' || qTab === 'path') activateTab(qTab);
+
+      requestAnimationFrame(renderFrame);
+    } catch (err) {
+      const crcEl = document.getElementById('pill-crc');
+      crcEl.textContent = 'API ERROR: ' + err.message;
+      crcEl.className = 'stat-pill warn';
+      console.error(err);
+    }
+  }
+
+  boot();
+})();
+</script>
+</body>
+</html>
