@@ -24,6 +24,7 @@ text om4d_magic2 "OM4D02"
 
 text m_get "GET"
 text m_head "HEAD"
+text m_post "POST"
 text p_root "/"
 text p_idx "/index.html"
 text p_fav "/favicon.ico"
@@ -33,6 +34,13 @@ text p_cone "/api/cone"
 text p_holo "/api/holonomy"
 text p_path "/api/path"
 text p_imp "/api/impact"
+text p_dr_st "/api/droid/status"
+text p_dr_tr "/api/droid/triage"
+text p_dr_rl "/api/droid/reload"
+text p_dr_rb "/api/droid/rollback"
+text qk_mode "mode"
+text qv_stage "stage"
+text qv_dry "dry-run"
 
 text qk_id "id"
 text qk_src "src"
@@ -95,6 +103,7 @@ text st_204 "HTTP/1.1 204 No Content"
 text st_400 "HTTP/1.1 400 Bad Request"
 text st_404 "HTTP/1.1 404 Not Found"
 text st_405 "HTTP/1.1 405 Method Not Allowed"
+text st_409 "HTTP/1.1 409 Conflict"
 text st_500 "HTTP/1.1 500 Internal Server Error"
 text h_ct "Content-Type: "
 text h_cl "Content-Length: "
@@ -107,6 +116,47 @@ text j_err_meth "{\"error\":\"method_not_allowed\"}"
 text j_err_arg "{\"error\":\"missing_or_invalid_param\"}"
 text j_err_slab "{\"error\":\"slab_unavailable\"}"
 text j_err_ui "{\"error\":\"ui_file_not_found\"}"
+text j_err_busy "{\"error\":\"triage_already_running\"}"
+text j_err_noundo "{\"error\":\"no_undo_journal\"}"
+text dr_sdir "/home/drakestapleton/.local/state/mind4d-droid"
+text dr_udir "/home/drakestapleton/.local/state/mind4d-droid/undo"
+text dr_lck "/home/drakestapleton/.local/state/mind4d-droid/triage.lock"
+text dr_evp "/home/drakestapleton/.local/state/mind4d-droid/events.omw"
+text dr_lat "/home/drakestapleton/.local/state/mind4d-droid/undo/latest.run"
+text dr_prp "/home/drakestapleton/.local/state/mind4d-droid/last_proposals.tsv"
+text dr_gbrd "/home/drakestapleton/handoffs/BOARD.md"
+text dr_defroot "/home/drakestapleton/workspace/omega-mind4d"
+text dr_b_tri "/build/mind4d-triage"
+text dr_b_app "/build/mind4d-apply"
+text dr_a_app "apply"
+text dr_a_rb "rollback"
+text dr_a_ud "--undo-dir"
+text dr_a_ev "--events"
+text dr_devnull "/dev/null"
+text dr_data_seg "/data/"
+text dr_ext_ombtj ".ombtj"
+text dr_tok_cl " CLAIM "
+text dr_tok_rl " RELEASE "
+text dr_tok_ng "No GPU"
+text dr_rid_pfx "ui_"
+text j_dr_s1 "{\"status\":\"ok\",\"running\":"
+text j_dr_s2 ",\"gpu_board\":\""
+text j_dr_s3 "\",\"latest_run\":\""
+text j_dr_s4 "\",\"ombtj_available\":"
+text j_dr_s5 ",\"last_event\":\""
+text j_dr_s6 "\",\"node_count\":"
+text j_dr_s7 ",\"edge_count\":"
+text j_dr_s8 ",\"holonomy_loops\":"
+text j_dr_free "FREE"
+text j_dr_clmd "CLAIMED"
+text j_dr_none "none"
+text j_dr_t1 "{\"status\":\"completed\",\"mode\":\""
+text j_dr_t2 "\",\"run_id\":\""
+text j_dr_t3 "\",\"triage_rc\":"
+text j_dr_t4 ",\"apply_rc\":"
+text j_dr_r1 "{\"status\":\"reloaded\",\"crc_ok\":true,\"node_count\":"
+text j_dr_rb1 "{\"status\":\"rolled_back\",\"run_id\":\""
+text j_dr_rb2 "\",\"rc\":"
 
 text j_true "true"
 text j_false "false"
@@ -235,6 +285,12 @@ global g_qval uchar 512
 global g_qval2 uchar 512
 global g_qfilt uchar 256
 global g_crctab uint 256
+global g_drbuf uchar 32768
+global g_drp uchar 1024
+global g_drroot uchar 1024
+global g_drid uchar 128
+global g_drpkt uchar 8192
+global g_drmeta ulong 8
 
 note g_meta slots:
 note 0:slab_len 1:N 2:E 3:S 4:nodes_off 5:edges_off 6:str_off 7:lightcone_c
@@ -2889,9 +2945,518 @@ end
 ret -1
 end
 
+note ======== Droid Control Endpoints (M4) ========
+
+fn dr_derive_root to void
+sl = get g_meta 21
+found = false
+cut = ulong 0
+if gt sl 6
+lim = sub sl 6
+for i ulong lim bound 1024
+ok = true
+for j ulong 6
+if ne get g_slabp add i j get dr_data_seg j
+ok = false
+break
+end
+end
+if ok
+found = true
+cut = i
+end
+end
+end
+if and found gt cut 0
+for i ulong cut bound 1024
+put g_drroot i get g_slabp i
+end
+put g_drmeta 0 cut
+else
+dn = len dr_defroot
+for i ulong dn bound 1024
+put g_drroot i get dr_defroot i
+end
+put g_drmeta 0 dn
+end
+end
+
+fn dr_load_file p view uchar * to long
+fd = fopen p 0 len p 0 0
+if lt fd 0
+ret -1
+end
+sz = fseek int fd long 0 2
+if gt sz 32700
+sk = fseek int fd sub sz 32700 0
+else
+sk = fseek int fd long 0 0
+end
+r = read int fd g_drbuf 0 32700
+c = fclose int fd
+ret r
+end
+
+fn dr_buf_match off ulong lim ulong pat view uchar * to bool
+pl = len pat
+if gt add off pl lim
+ret false
+end
+for i ulong pl bound 64
+if ne get g_drbuf add off i get pat i
+ret false
+end
+end
+ret true
+end
+
+fn dr_line_has loff ulong llim ulong pat view uchar * to bool
+pl = len pat
+if gt pl sub llim loff
+ret false
+end
+stop = add sub llim pl 1
+for p ulong sub stop loff bound 2048
+if dr_buf_match add loff p llim pat
+ret true
+end
+end
+ret false
+end
+
+fn dr_board_claimed to bool
+r = dr_load_file dr_gbrd
+if le r 0
+ret false
+end
+n = ulong r
+cl = false
+pos = ulong 0
+while lt pos n bound 4096
+eol = pos
+while lt eol n bound 2048
+if eq get g_drbuf eol 10
+break
+end
+eol = add eol 1
+end
+if dr_line_has pos eol dr_tok_cl
+if not dr_line_has pos eol dr_tok_ng
+cl = true
+end
+else
+if dr_line_has pos eol dr_tok_rl
+cl = false
+end
+end
+pos = add eol 1
+end
+ret cl
+end
+
+fn dr_load_latest_run to ulong
+r = dr_load_file dr_lat
+if le r 0
+put g_drmeta 1 0
+ret 0
+end
+n = ulong r
+if gt n 100
+n = 100
+end
+while gt n 0 bound 128
+ch = get g_drbuf sub n 1
+if or eq ch 10 eq ch 13
+n = sub n 1
+else
+break
+end
+end
+for i ulong n bound 128
+put g_drid i get g_drbuf i
+end
+put g_drmeta 1 n
+ret n
+end
+
+fn dr_build_ombtj_path to ulong
+p = ulong 0
+ul = len dr_udir
+for i ulong ul bound 512
+put g_drp p get dr_udir i
+p = add p 1
+end
+put g_drp p 47
+p = add p 1
+rl = get g_drmeta 1
+for i ulong rl bound 128
+put g_drp p get g_drid i
+p = add p 1
+end
+el = len dr_ext_ombtj
+for i ulong el bound 32
+put g_drp p get dr_ext_ombtj i
+p = add p 1
+end
+put g_drmeta 2 p
+ret p
+end
+
+fn rb_drbuf_jesc off ulong n ulong to void
+for i ulong n bound 256
+ch = get g_drbuf add off i
+if eq ch 34
+rb_ch 92
+rb_ch 34
+else
+if eq ch 92
+rb_ch 92
+rb_ch 92
+else
+if ge ch 32
+rb_ch ch
+end
+end
+end
+end
+end
+
+fn build_api_droid_status to void
+run_fd = fopen dr_lck 0 len dr_lck 0 0
+running = false
+if ge run_fd 0
+running = true
+cl0 = fclose int run_fd
+end
+clmd = dr_board_claimed
+rl = dr_load_latest_run
+has_ombtj = false
+if gt rl 0
+plen = dr_build_ombtj_path
+ofd = fopen g_drp 0 plen 0 0
+if ge ofd 0
+has_ombtj = true
+cl1 = fclose int ofd
+end
+end
+
+rb_reset
+rb_txt j_dr_s1
+if running
+rb_txt j_true
+else
+rb_txt j_false
+end
+rb_txt j_dr_s2
+if clmd
+rb_txt j_dr_clmd
+else
+rb_txt j_dr_free
+end
+rb_txt j_dr_s3
+if gt rl 0
+for i ulong rl bound 128
+rb_ch get g_drid i
+end
+else
+rb_txt j_dr_none
+end
+rb_txt j_dr_s4
+if has_ombtj
+rb_txt j_true
+else
+rb_txt j_false
+end
+rb_txt j_dr_s5
+er = dr_load_file dr_evp
+if gt er 0
+en = ulong er
+while gt en 0 bound 64
+ch = get g_drbuf sub en 1
+if or eq ch 10 eq ch 13
+en = sub en 1
+else
+break
+end
+end
+ls = en
+while gt ls 0 bound 512
+if eq get g_drbuf sub ls 1 10
+break
+end
+ls = sub ls 1
+end
+ll = sub en ls
+if gt ll 180
+ll = 180
+end
+rb_drbuf_jesc ls ll
+else
+rb_txt j_dr_none
+end
+rb_txt j_dr_s6
+rb_u64 get g_meta 1
+rb_txt j_dr_s7
+rb_u64 get g_meta 2
+rb_txt j_dr_s8
+rb_u64 get g_meta 11
+rb_ch 125
+end
+
+fn dr_pkt_reset to void
+put g_drmeta 3 2
+put g_drmeta 4 0
+end
+
+fn dr_pkt_txt s view uchar * to void
+n = len s
+p = get g_drmeta 3
+put g_drpkt p uchar and n 255
+put g_drpkt add p 1 uchar and shr n 8 255
+p = add p 2
+for i ulong n bound 512
+put g_drpkt add p i get s i
+end
+put g_drmeta 3 add p n
+put g_drmeta 4 add get g_drmeta 4 1
+end
+
+fn dr_pkt_root to void
+n = get g_drmeta 0
+p = get g_drmeta 3
+put g_drpkt p uchar and n 255
+put g_drpkt add p 1 uchar and shr n 8 255
+p = add p 2
+for i ulong n bound 1024
+put g_drpkt add p i get g_drroot i
+end
+put g_drmeta 3 add p n
+put g_drmeta 4 add get g_drmeta 4 1
+end
+
+fn dr_pkt_root_suf suf view uchar * to void
+rn = get g_drmeta 0
+sn = len suf
+tot = add rn sn
+p = get g_drmeta 3
+put g_drpkt p uchar and tot 255
+put g_drpkt add p 1 uchar and shr tot 8 255
+p = add p 2
+for i ulong rn bound 1024
+put g_drpkt add p i get g_drroot i
+end
+p = add p rn
+for i ulong sn bound 256
+put g_drpkt add p i get suf i
+end
+put g_drmeta 3 add p sn
+put g_drmeta 4 add get g_drmeta 4 1
+end
+
+fn dr_pkt_drp to void
+n = get g_drmeta 2
+p = get g_drmeta 3
+put g_drpkt p uchar and n 255
+put g_drpkt add p 1 uchar and shr n 8 255
+p = add p 2
+for i ulong n bound 1024
+put g_drpkt add p i get g_drp i
+end
+put g_drmeta 3 add p n
+put g_drmeta 4 add get g_drmeta 4 1
+end
+
+fn dr_pkt_rid to void
+n = get g_drmeta 1
+p = get g_drmeta 3
+put g_drpkt p uchar and n 255
+put g_drpkt add p 1 uchar and shr n 8 255
+p = add p 2
+for i ulong n bound 128
+put g_drpkt add p i get g_drid i
+end
+put g_drmeta 3 add p n
+put g_drmeta 4 add get g_drmeta 4 1
+end
+
+fn dr_pkt_exec to long
+c = get g_drmeta 4
+put g_drpkt 0 uchar and c 255
+put g_drpkt 1 uchar and shr c 8 255
+eplen = get g_drmeta 3
+pid = fork
+if lt pid 0
+ret 126
+end
+if eq pid 0
+dn = fopen dr_devnull 0 len dr_devnull 2 0
+if ge dn 0
+d0 = dupfd int dn int 0 int 0
+d1 = dupfd int dn int 1 int 0
+d2 = dupfd int dn int 2 int 0
+if gt dn 2
+cl = fclose int dn
+end
+end
+rx = execprog g_drpkt 0 eplen
+exit 127
+end
+st = new uchar 4 0
+wr = waitpid int pid st 0 4 0
+if lt wr 0
+ret 125
+end
+raw = or ulong get st 0 shl ulong get st 1 ulong 8
+ret long and shr raw ulong 8 ulong 255
+end
+
+fn dr_make_runid to void
+p = ulong 0
+for i ulong len dr_rid_pfx
+put g_drid p get dr_rid_pfx i
+p = add p 1
+end
+sec = div ulong realns 1000000000
+k = ulong 0
+for j ulong 20
+d = rem sec 10
+put g_num j uchar add 48 d
+k = add k 1
+sec = div sec 10
+if eq sec 0
+break
+end
+end
+for j ulong k bound 24
+put g_drid p get g_num sub sub k 1 j
+p = add p 1
+end
+put g_drmeta 1 p
+end
+
+fn handle_droid_post fd int po ulong pl ulong to void
+if req_eq po pl p_dr_rl
+ok = load_slab
+if not ok
+send_json_lit fd st_500 j_err_slab
+ret
+end
+rb_reset
+rb_txt j_dr_r1
+rb_u64 get g_meta 1
+rb_txt j_dr_s7
+rb_u64 get g_meta 2
+rb_txt j_dr_s8
+rb_u64 get g_meta 11
+rb_ch 125
+send_json_buf fd st_200
+ret
+end
+
+if req_eq po pl p_dr_rb
+dr_derive_root
+rl = dr_load_latest_run
+if eq rl 0
+send_json_lit fd st_404 j_err_noundo
+ret
+end
+plen = dr_build_ombtj_path
+ofd = fopen g_drp 0 plen 0 0
+if lt ofd 0
+send_json_lit fd st_404 j_err_noundo
+ret
+end
+cl0 = fclose int ofd
+dr_pkt_reset
+dr_pkt_root_suf dr_b_app
+dr_pkt_txt dr_a_rb
+dr_pkt_root
+dr_pkt_drp
+rbrc = dr_pkt_exec
+rb_reset
+rb_txt j_dr_rb1
+for i ulong rl bound 128
+rb_ch get g_drid i
+end
+rb_txt j_dr_rb2
+rb_u64 ulong rbrc
+rb_ch 125
+send_json_buf fd st_200
+ret
+end
+
+if req_eq po pl p_dr_tr
+mk1 = makedir dr_sdir 0 len dr_sdir 493
+mk2 = makedir dr_udir 0 len dr_udir 493
+lfd = fopen dr_lck 0 len dr_lck 193 420
+if lt lfd 0
+send_json_lit fd st_409 j_err_busy
+ret
+end
+cl_l = fclose int lfd
+
+dr_derive_root
+dr_make_runid
+is_stage = false
+if get_qparam qk_mode 0
+if qval_eq_txt qv_stage
+is_stage = true
+end
+end
+
+dr_pkt_reset
+dr_pkt_root_suf dr_b_tri
+dr_pkt_root
+dr_pkt_txt dr_prp
+dr_pkt_txt dr_a_ev
+dr_pkt_txt dr_evp
+trc = dr_pkt_exec
+
+arc = long 0
+if and is_stage eq trc 0
+dr_pkt_reset
+dr_pkt_root_suf dr_b_app
+dr_pkt_txt dr_a_app
+dr_pkt_root
+dr_pkt_txt dr_prp
+dr_pkt_rid
+dr_pkt_txt dr_a_ud
+dr_pkt_txt dr_udir
+arc = dr_pkt_exec
+end
+
+ul = unlink dr_lck 0 len dr_lck
+rb_reset
+rb_txt j_dr_t1
+if is_stage
+rb_txt qv_stage
+else
+rb_txt qv_dry
+end
+rb_txt j_dr_t2
+for i ulong get g_drmeta 1 bound 128
+rb_ch get g_drid i
+end
+rb_txt j_dr_t3
+rb_u64 ulong trc
+rb_txt j_dr_t4
+rb_u64 ulong arc
+rb_ch 125
+send_json_buf fd st_200
+ret
+end
+
+send_json_lit fd st_405 j_err_meth
+end
+
 fn dispatch_api fd int po ulong pl ulong to void
 if eq get g_meta 8 0
 send_json_lit fd st_500 j_err_slab
+ret
+end
+if req_eq po pl p_dr_st
+build_api_droid_status
+send_json_buf fd st_200
 ret
 end
 if req_eq po pl p_hlth
@@ -2972,6 +3537,14 @@ mo = get g_meta 15
 ml = get g_meta 16
 is_g = req_eq mo ml m_get
 is_h = req_eq mo ml m_head
+is_p = req_eq mo ml m_post
+if is_p
+put g_meta 31 0
+po = get g_meta 17
+pl = get g_meta 18
+handle_droid_post fd po pl
+ret
+end
 if and not is_g not is_h
 send_json_lit fd st_405 j_err_meth
 ret

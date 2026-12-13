@@ -629,6 +629,7 @@ input[type="range"]::-webkit-slider-thumb {
     <span class="stat-pill" id="pill-counts">0 nodes</span>
     <span class="stat-pill" id="pill-he" style="border-color:rgba(167,139,250,0.45);color:#ddd6fe;cursor:pointer;" title="Inspect higher-order |S|>=3 hyperedges">0 hyperedges</span>
     <span class="stat-pill warn" id="pill-loops" title="Inspect contradictions vs Z_4 holonomy investigation candidates">0 conflicts</span>
+    <span class="stat-pill" id="pill-droid" style="border-color:rgba(56,189,248,0.45);color:#bae6fd;cursor:pointer;" title="Qwen4 Z_4 Triage Droid status (click to open controls)">Droid: ...</span>
 
     <div class="search-wrap">
       <input id="search-input" type="text" placeholder="Search nodes, papers (/)" autocomplete="off">
@@ -994,6 +995,22 @@ input[type="range"]::-webkit-slider-thumb {
     </section>
 
     <section class="tab-panel" id="panel-holonomy">
+      <div class="card accent-card" id="droid-control-card">
+        <div class="sec-title" style="margin-bottom:4px;color:#bae6fd;">
+          <span>Qwen4 Z_4 Triage Droid (Pure OM-2)</span>
+          <span class="chip-cnt" id="droid-gpu-lbl">GPU: --</span>
+        </div>
+        <div class="card-sub" id="droid-meta-line">
+          Tier-0 scan -> CPU 15.8M -> Qwen4 35B primary-source check -> zero-Lean Evidentia OMEV01/OMEC01 gate.
+        </div>
+        <div class="action-row" style="margin-top:6px;">
+          <button id="btn-droid-dry" title="Run read-only Tier-0/Qwen4 triage without modifying shards">Dry Run</button>
+          <button class="primary" id="btn-droid-stage" title="Run Qwen4 triage, verify Evidentia OMEV01/OMEC01, reload live slab, and stage on droid/* branch">Run Qwen4 Triage</button>
+          <button id="btn-droid-rollback" title="Verify OMBTJ01 undo journal and restore previous shards and slab">Rollback Last</button>
+        </div>
+        <div class="li-mono" id="droid-result-line" style="margin-top:6px;color:var(--muted);">Ready</div>
+      </div>
+
       <div class="card tension-card">
         <div class="sec-title" style="margin-bottom:2px;color:#fecaca;">
           <span>Explicit Contradictions &amp; Interference</span>
@@ -4592,6 +4609,10 @@ input[type="range"]::-webkit-slider-thumb {
     document.getElementById('btn-focus-node').onclick = () => { if (state.selectedId != null) centerOnNode(state.selectedId, 1.25); };
     document.getElementById('btn-copy-prov').onclick = () => { const t = document.getElementById('nd-source').textContent; if (navigator.clipboard) navigator.clipboard.writeText(t).catch(() => {}); };
     document.getElementById('btn-clear-loop').onclick = () => { state.focusedLoopIdx = null; };
+    document.getElementById('pill-droid').onclick = () => { activateTab('holonomy'); refreshDroidStatus(); };
+    document.getElementById('btn-droid-dry').onclick = () => runDroidTriage('dry-run');
+    document.getElementById('btn-droid-stage').onclick = () => runDroidTriage('stage');
+    document.getElementById('btn-droid-rollback').onclick = () => runDroidRollback();
     document.getElementById('btn-run-path').onclick = () => { const s = document.getElementById('path-src').value.trim(), d = document.getElementById('path-dst').value.trim(); if (s && d) runShortestPath(s, d); };
     document.getElementById('btn-clear-path').onclick = () => { state.pathRes = null; document.getElementById('path-result-box').innerHTML = ''; };
 
@@ -4619,6 +4640,114 @@ input[type="range"]::-webkit-slider-thumb {
     });
     sClr.onclick = () => { sIn.value = ''; sClr.style.display = 'none'; sRes.style.display = 'none'; };
     document.addEventListener('click', e => { if (!e.target.closest('.search-wrap')) sRes.style.display = 'none'; });
+  }
+
+  async function refreshDroidStatus() {
+    try {
+      const st = await apiJson('/api/droid/status');
+      const pill = document.getElementById('pill-droid');
+      const gpuLbl = document.getElementById('droid-gpu-lbl');
+      const resLine = document.getElementById('droid-result-line');
+      const rbBtn = document.getElementById('btn-droid-rollback');
+      if (pill) {
+        pill.textContent = st.running ? 'Droid: Running' : ('Droid: Idle (' + (st.gpu_board || 'FREE') + ')');
+        pill.className = 'stat-pill ' + (st.running ? 'warn' : 'ok');
+      }
+      if (gpuLbl) gpuLbl.textContent = 'GPU: ' + (st.gpu_board || 'FREE');
+      if (rbBtn) rbBtn.disabled = !st.ombtj_available;
+      if (resLine && !state.droidBusy) {
+        const runStr = st.latest_run && st.latest_run !== 'none' ? ('last=' + st.latest_run) : 'no staged run';
+        const evStr = st.last_event && st.last_event !== 'none' ? (' · ' + st.last_event) : '';
+        resLine.textContent = runStr + evStr;
+      }
+    } catch (err) {
+      const pill = document.getElementById('pill-droid');
+      if (pill) { pill.textContent = 'Droid: Offline'; pill.className = 'stat-pill warn'; }
+    }
+  }
+
+  async function reloadGraphAndUI() {
+    await fetch('/api/droid/reload', { method: 'POST' }).catch(() => {});
+    const [g, h] = await Promise.all([apiJson('/api/graph'), apiJson('/api/holonomy')]);
+    state.format = g.format || (g.version === 2 ? 'OM4D02' : 'OM4D01');
+    state.version = g.version || (state.format === 'OM4D02' ? 2 : 1);
+    state.nodes = g.nodes || []; state.edges = g.edges || []; state.hyperedges = g.hyperedges || [];
+    state.holonomy = h || { loops: [], tensions: [] };
+    state.nodeById.clear(); state.nodeBySlug.clear(); state.adjOut.clear(); state.adjIn.clear(); state.adjAll.clear(); state.degMap.clear();
+    state.heById.clear(); state.nodeHeMap.clear();
+    for (const n of state.nodes) {
+      state.nodeById.set(n.id, n); state.nodeBySlug.set(n.slug, n);
+      state.adjOut.set(n.id, []); state.adjIn.set(n.id, []); state.adjAll.set(n.id, new Set()); state.degMap.set(n.id, 0);
+      state.nodeHeMap.set(n.id, []);
+    }
+    for (const he of state.hyperedges) {
+      state.heById.set(he.id, he);
+      for (const nid of (he.members || [])) {
+        if (state.nodeHeMap.has(nid)) state.nodeHeMap.get(nid).push(he);
+        state.degMap.set(nid, (state.degMap.get(nid) || 0) + 1);
+      }
+    }
+    for (const e of state.edges) {
+      if (state.adjOut.has(e.src)) state.adjOut.get(e.src).push(e);
+      if (state.adjIn.has(e.dst)) state.adjIn.get(e.dst).push(e);
+      if (state.adjAll.has(e.src)) state.adjAll.get(e.src).add(e.dst);
+      if (state.adjAll.has(e.dst)) state.adjAll.get(e.dst).add(e.src);
+      state.degMap.set(e.src, (state.degMap.get(e.src) || 0) + 1);
+      state.degMap.set(e.dst, (state.degMap.get(e.dst) || 0) + 1);
+    }
+    computeGraphIntelligence();
+    discoverPatternsLive();
+    renderPatternListUI();
+    renderConflictsTab();
+    recomputeVisible();
+    selectPattern(0, false);
+  }
+
+  async function runDroidTriage(mode) {
+    const resLine = document.getElementById('droid-result-line');
+    const btns = ['btn-droid-dry', 'btn-droid-stage', 'btn-droid-rollback'].map(id => document.getElementById(id));
+    state.droidBusy = true;
+    btns.forEach(b => { if (b) b.disabled = true; });
+    if (resLine) resLine.textContent = 'Running Qwen4 triage (' + mode + ')...';
+    try {
+      const resp = await fetch('/api/droid/triage?mode=' + encodeURIComponent(mode), { method: 'POST' });
+      const data = await resp.json().catch(() => ({}));
+      if (resp.status === 409) {
+        if (resLine) resLine.textContent = '409 Busy: another triage run holds triage.lock';
+      } else if (!resp.ok) {
+        if (resLine) resLine.textContent = 'Error HTTP ' + resp.status + ': ' + (data.error || 'failed');
+      } else {
+        if (resLine) resLine.textContent = 'Done [' + data.mode + '] run=' + data.run_id + ' triage_rc=' + data.triage_rc + ' apply_rc=' + data.apply_rc;
+        if (mode === 'stage') await reloadGraphAndUI();
+      }
+    } catch (err) {
+      if (resLine) resLine.textContent = 'Request failed: ' + err.message;
+    } finally {
+      state.droidBusy = false;
+      btns.forEach(b => { if (b) b.disabled = false; });
+      await refreshDroidStatus();
+    }
+  }
+
+  async function runDroidRollback() {
+    const resLine = document.getElementById('droid-result-line');
+    state.droidBusy = true;
+    if (resLine) resLine.textContent = 'Verifying OMBTJ01 journal and rolling back...';
+    try {
+      const resp = await fetch('/api/droid/rollback', { method: 'POST' });
+      const data = await resp.json().catch(() => ({}));
+      if (!resp.ok) {
+        if (resLine) resLine.textContent = 'Rollback HTTP ' + resp.status + ': ' + (data.error || 'unavailable');
+      } else {
+        if (resLine) resLine.textContent = 'Rolled back run=' + data.run_id + ' rc=' + data.rc;
+        await reloadGraphAndUI();
+      }
+    } catch (err) {
+      if (resLine) resLine.textContent = 'Rollback failed: ' + err.message;
+    } finally {
+      state.droidBusy = false;
+      await refreshDroidStatus();
+    }
   }
 
   async function boot() {
@@ -4727,6 +4856,7 @@ input[type="range"]::-webkit-slider-thumb {
       if (qTab === 'node' || qTab === 'holonomy' || qTab === 'path') activateTab(qTab);
 
       requestAnimationFrame(renderFrame);
+      refreshDroidStatus();
     } catch (err) {
       const crcEl = document.getElementById('pill-crc');
       crcEl.textContent = 'API ERROR: ' + err.message;
