@@ -2580,6 +2580,7 @@ input[type="range"]::-webkit-slider-thumb {
     rebuildSupersededSet();
 
     const pillarIds = new Set();
+    const strandIds = new Set();
     for (const n of state.nodes) {
       n._domain = classifyDomain(n);
       n._deg = state.degMap.get(n.id) || 0;
@@ -2587,13 +2588,18 @@ input[type="range"]::-webkit-slider-thumb {
         pillarIds.add(n.id);
         state.pillarLeafMap.set(n.id, []);
       }
+      if ((n.slug || '').startsWith('strand:')) strandIds.add(n.id);
     }
 
     for (const n of state.nodes) {
-      if (n.kind === 'paper' && n._deg <= 1) {
+      if (n.kind === 'paper') {
         const inc = (state.adjOut.get(n.id) || []).concat(state.adjIn.get(n.id) || []);
-        if (inc.length === 1) {
-          const e = inc[0];
+        const nonStrand = inc.filter(e => {
+          const other = e.src === n.id ? e.dst : e.src;
+          return !strandIds.has(other);
+        });
+        if (nonStrand.length === 1) {
+          const e = nonStrand[0];
           const other = e.src === n.id ? e.dst : e.src;
           if (pillarIds.has(other)) {
             state.leafToPillar.set(n.id, other);

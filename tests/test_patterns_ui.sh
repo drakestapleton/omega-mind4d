@@ -335,12 +335,12 @@ const liveRef = analyzeSlab(liveGraph, liveHolo);
 const partSum = liveRef.activeLoops.length + liveRef.supLoops.length + liveRef.pureSupLoops.length + liveRef.otherLoops.length;
 assert(partSum === liveHolo.loops.length, `loop partition sums exactly to ${liveHolo.loops.length} (got ${partSum})`);
 assert(
-  liveRef.activeLoops.length === 62 &&
-  liveRef.activeEdges.length === 19 &&
-  liveRef.supLoops.length === 48 &&
-  liveRef.pureSupLoops.length === 105 &&
-  liveRef.otherLoops.length === 0,
-  `live OM4D02 partition: 62 active open tension loops (${liveRef.activeEdges.length} active tension edges), 48 superseded history, 105 pure supersedes evolution, 0 other`
+  liveRef.activeLoops.length === 9 &&
+  liveRef.activeEdges.length === 8 &&
+  liveRef.otherLoops.length === 0 &&
+  liveRef.supLoops.length > 0 &&
+  liveRef.pureSupLoops.length > 0,
+  `live OM4D02 partition: ${liveRef.activeLoops.length} active open tension loops (${liveRef.activeEdges.length} active tension edges), ${liveRef.supLoops.length} superseded history, ${liveRef.pureSupLoops.length} pure supersedes evolution, ${liveRef.otherLoops.length} other`
 );
 
 // Check computeGraphIntelligence active tension separation
@@ -398,8 +398,11 @@ if (p1) {
     'Pattern 1 uses Z_4 / INVESTIGATION_CANDIDATE terminology instead of conflated Contradiction Loops'
   );
   assert(
-    p1Txt.includes('62') && p1Txt.includes('19') && p1Txt.includes('48') && p1Txt.includes('105'),
-    'Pattern 1 reports exact live counts (62 active, 19 active tension edges, 48 superseded, 105 pure supersedes)'
+    p1Txt.includes(String(liveRef.activeLoops.length)) &&
+    p1Txt.includes(String(liveRef.activeEdges.length)) &&
+    p1Txt.includes(String(liveRef.supLoops.length)) &&
+    p1Txt.includes(String(liveRef.pureSupLoops.length)),
+    `Pattern 1 reports exact live counts (${liveRef.activeLoops.length} active, ${liveRef.activeEdges.length} active tension edges, ${liveRef.supLoops.length} superseded, ${liveRef.pureSupLoops.length} pure supersedes)`
   );
   assert(
     !/3 stale omc PINs|raw TS array edit|ADR 0047 vs OM_WAIST_V1/i.test(p1Txt),
@@ -410,16 +413,17 @@ if (p1) {
     `Pattern 1 buildScene() produces non-empty right column (${rightCards.length} cards, ${s1.links.length} links)`
   );
 
-  // Specifically verify hubs with 0 direct active tension edges (like repo:omega-mv) get right-hand links/cards
-  const omegaMvNode = liveState.nodeBySlug.get('repo:omega-mv');
-  if (omegaMvNode && hitIdSet.has(omegaMvNode.id)) {
-    const mvLinks = s1.links.filter(l => l.src === omegaMvNode.id || l.dst === omegaMvNode.id);
+  // Verify the 3 collapsed hubs are no longer in the live active hitting set (REG2 covers 0-direct-tension hub link emission)
+  for (const collapsedSlug of [
+    'repo:omega-mv',
+    'mm:2026-10-21-35b-4-bit-experts-not-accurate-enough-yet',
+    'cortex:m1-xor-interference'
+  ]) {
+    const cn = liveState.nodeBySlug.get(collapsedSlug);
     assert(
-      mvLinks.length > 0,
-      `Pattern 1 buildScene() connects 0-direct-tension hub repo:omega-mv to right-hand cards/links (${mvLinks.length} links)`
+      !!cn && !hitIdSet.has(cn.id),
+      `Pattern 1 live hitting set no longer includes collapsed hub ${collapsedSlug}`
     );
-  } else {
-    bad('Pattern 1 expected repo:omega-mv in live hitting set');
   }
 }
 

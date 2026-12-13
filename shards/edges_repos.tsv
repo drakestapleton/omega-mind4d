@@ -93,6 +93,7 @@ repo:interplane.io	pin:omc-6ac2b1e7	supports	980	0	file:/home/drakestapleton/wor
 adr:0041	repo:aienux	supports	940	0	git:/home/drakestapleton/git/aienux.git@71a521f3be13
 repo:physics-mv	adr:0041	contradicts	860	2	git:/home/drakestapleton/git/physics-mv.git@ca163b85:README.md
 repo:omega-gpu-driver	repo:omega-gpu-vfio	interferes-with	940	1	git:/home/drakestapleton/git/omega-gpu-vfio.git@fc627733:README.md
+repo:omega-gpu-driver	repo:omega-gpu-vfio	supersedes	960	1	git:/home/drakestapleton/git/omega-gpu-vfio.git@fc627733:README.md
 repo:omega-whole-stack-proofs	repo:omega-gpu-vfio	supports	960	0	git:/home/drakestapleton/git/omega-whole-stack-proofs.git@42d1706717ae
 repo:omega-whole-stack-proofs	repo:sovereign-intelligence	proves	960	0	git:/home/drakestapleton/git/omega-whole-stack-proofs.git@42d1706717ae
 repo:omega-principia	paper:paper588	supports	980	0	file:/home/drakestapleton/workspace/omega-principia/papers.tsv

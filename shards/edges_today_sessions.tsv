@@ -99,3 +99,9 @@ receipt:conductor-stepcd-m8	disc:DISC-20261213-007	supports	990	0	basis=code-pro
 receipt:conductor-stepcd-m8	cortex:srv-18080	supports	970	0	basis=code-proof|file:/home/drakestapleton/workspace/omega-conductor/docs/evidence/substrate_stepCD_results.md
 receipt:loom-v1-m11	repo:omega-loom	supports	990	0	basis=code-proof|git:/home/drakestapleton/git/omega-loom.git@e1a58d1
 receipt:loom-v1-m11	disc:DISC-20261213-009	supports	990	0	basis=code-proof|file:/home/drakestapleton/workspace/omega-loom/RECEIPT.md
+repo:omega-mv	receipt:omega-mv-pure-om-gpu-m12	depends-on	990	0	basis=code-proof|git:/home/drakestapleton/git/omega-mv.git@1bbeafc7f51c
+adr:0046	receipt:omega-mv-pure-om-gpu-m12	depends-on	970	0	basis=code-proof|file:/home/drakestapleton/omega-mv/docs/evidence/do-m12-final-qualification/SUMMARY.md
+receipt:omega-mv-pure-om-gpu-m12	paper:paper591	supports	990	0	basis=code-proof|doi:10.5281/zenodo.25147237
+repo:CUDApp	receipt:omega-mv-pure-om-gpu-m12	supersedes	980	1	file:/home/drakestapleton/.gemini/config/skills/public-messaging-and-sites/SKILL.md#L9
+drift:cudapp-lock	receipt:omega-mv-pure-om-gpu-m12	supersedes	980	1	file:/home/drakestapleton/.gemini/config/skills/aien-repositories/SKILL.md#L120
+repo:physics-mv	receipt:omega-mv-pure-om-gpu-m12	supersedes	970	1	file:/home/drakestapleton/omega-mv/si/STACK.tsv#L79

@@ -4,7 +4,7 @@ repo:atlas	repo	atlas: 1480-byte AArch64 Stage-0 SHA-256 boot verifier	-420	-920
 note:plan-authority	note	PLAN_AUTHORITY: PHYSICS->FORGE rename and canonical AIEN responsibility chain	640	880	2	27	git:/home/drakestapleton/git/aien-architecture-mv.git@27d505a7:PLAN_AUTHORITY.md
 adr:0022	repo	ADR 0022: Canonical Cortex owner is omega rx_cortex; retire cortex-rs and aienos-cortex	220	720	2	30	git:/home/drakestapleton/git/aien-architecture-mv.git@27d505a7:docs/adr/0022-canonical-cortex-owner.md
 repo:physics-mv	repo	physics-mv: FORGE machine realization layer and legacy C nvrm GB10 client	-560	-480	2	35	git:/home/drakestapleton/git/physics-mv.git@ca163b85fdbc
-repo:omega-mv	repo	omega-mv: Pure seeded Omega compiler omc, NG multi-target IR, and unified SI stack	-320	-220	3	40	git:/home/drakestapleton/git/omega-mv.git@ecb9ee4c694c
+repo:omega-mv	repo	omega-mv: Pure seeded Omega compiler omc, NG multi-target IR, and unified SI stack	-320	-220	3	40	git:/home/drakestapleton/git/omega-mv.git@1bbeafc7f51c
 repo:aienix	repo	aienix: Retired AienOS submodule front-door repo (README still claims entry point)	620	640	1	45	git:/home/drakestapleton/git/aienix.git@99e71c0d9589
 adr:0038	repo	ADR 0038: Aienux is the kernel, AienOS is the system, Aienix name retired	660	760	2	50	git:/home/drakestapleton/git/aien-architecture-mv.git@27d505a7:docs/adr/0038-names-aienux-kernel-aienos-system.md
 repo:CUDApp	repo	CUDApp: SM121 GPU machine-code toolchain, cubin packer, and runtime without CUDA toolkit	-240	-660	2	51	git:/home/drakestapleton/git/CUDApp.git@a53e4a39fb07
