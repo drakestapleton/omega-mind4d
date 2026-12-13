@@ -59,6 +59,7 @@ text t_ov0          "/shards/om4d2_weight_surgery_ancestry.tsv"
 text t_ov1          "/shards/om4d2_principia_loom_weave.tsv"
 text t_ov2          "/shards/om4d2_loom_m13_weave.tsv"
 text t_ov3          "/shards/om4d2_om3_om4_program.tsv"
+text t_ov4          "/shards/om4d2_artisan_a0_a10.tsv"
 
 text t_bin_irep     "/build/ingest_repos"
 text t_bin_om4d     "/build/om4d"
@@ -1337,6 +1338,7 @@ pkt_add_root_rel t_ov0
 pkt_add_root_rel t_ov1
 pkt_add_root_rel t_ov2
 pkt_add_root_rel t_ov3
+pkt_add_root_rel t_ov4
 if ne pkt_exec true 0
 ret 3
 end
@@ -1363,6 +1365,7 @@ pkt_add_root_rel t_ov0
 pkt_add_root_rel t_ov1
 pkt_add_root_rel t_ov2
 pkt_add_root_rel t_ov3
+pkt_add_root_rel t_ov4
 if ne pkt_exec true 0
 ret 4
 end

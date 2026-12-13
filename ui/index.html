@@ -479,6 +479,31 @@ input[type="range"]::-webkit-slider-thumb {
 }
 .tab-panel.active { display: flex; }
 
+/* Artisan A10 Composition Surface */
+.art-seg { display: flex; gap: 4px; }
+.art-seg button { flex: 1; padding: 5px 8px; font-size: 11px; border-radius: 6px; cursor: pointer; transition: all .15s; }
+.art-seg button.active { background: rgba(56, 189, 248, 0.18); border-color: var(--accent); color: #e0f2fe; font-weight: 600; }
+.art-presets { display: flex; flex-wrap: wrap; gap: 5px; }
+.art-preset-btn { padding: 4px 8px; font-size: 11px; border-radius: 6px; cursor: pointer; transition: all .15s; }
+.art-preset-btn:hover { background: var(--panel-hi); border-color: var(--accent); color: #fff; }
+.art-preset-btn.active { border-color: var(--emerald); background: rgba(52, 211, 153, 0.15); color: #d1fae5; }
+.art-slider-row { display: grid; grid-template-columns: 58px 1fr 44px; align-items: center; gap: 8px; font-size: 11px; }
+.art-slider-row input[type="range"] { width: 100%; accent-color: #38bdf8; cursor: pointer; }
+.art-badge { display: inline-flex; align-items: center; padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 700; letter-spacing: .04em; border: 1px solid transparent; }
+.art-badge.COOPERATIVE { background: rgba(52, 211, 153, 0.16); border-color: rgba(52, 211, 153, 0.55); color: #6ee7b7; }
+.art-badge.MIXED_TRADEOFF { background: rgba(245, 184, 65, 0.16); border-color: rgba(245, 184, 65, 0.55); color: #fcd34d; }
+.art-badge.INTERFERENCE { background: rgba(239, 68, 68, 0.16); border-color: rgba(239, 68, 68, 0.55); color: #fca5a5; }
+.art-badge.BASELINE { background: rgba(56, 189, 248, 0.15); border-color: rgba(56, 189, 248, 0.5); color: #bae6fd; }
+.art-badge.UNMEASURED { background: rgba(148, 163, 184, 0.16); border-color: rgba(148, 163, 184, 0.55); color: #cbd5e1; }
+.art-metrics-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; margin-top: 6px; font-size: 11px; }
+.art-metric-cell { background: rgba(15, 23, 42, 0.65); border: 1px solid var(--border); border-radius: 6px; padding: 5px 7px; }
+.art-metric-lbl { color: var(--muted); font-size: 10px; }
+.art-metric-val { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11.5px; color: var(--text); font-weight: 600; }
+.art-svg-wrap { background: #070d18; border: 1px solid var(--border); border-radius: 8px; padding: 6px; }
+.art-ledger-row { display: flex; justify-content: space-between; align-items: center; gap: 6px; padding: 5px 7px; border-radius: 6px; background: rgba(15, 23, 42, 0.55); border: 1px solid var(--border); font-size: 11px; }
+.art-pill-admit { color: #6ee7b7; font-weight: 700; }
+.art-pill-reject { color: #fca5a5; font-weight: 700; }
+
 .card {
   background: var(--panel-alt);
   border: 1px solid var(--border);
@@ -630,6 +655,7 @@ input[type="range"]::-webkit-slider-thumb {
     <span class="stat-pill" id="pill-he" style="border-color:rgba(167,139,250,0.45);color:#ddd6fe;cursor:pointer;" title="Inspect higher-order |S|>=3 hyperedges">0 hyperedges</span>
     <span class="stat-pill warn" id="pill-loops" title="Inspect contradictions vs Z_4 holonomy investigation candidates">0 conflicts</span>
     <span class="stat-pill" id="pill-droid" style="border-color:rgba(56,189,248,0.45);color:#bae6fd;cursor:pointer;" title="Qwen4 Z_4 Triage Droid status (click to open controls)">Droid: ...</span>
+    <span class="stat-pill" id="pill-artisan" style="border-color:rgba(52,211,153,0.5);color:#6ee7b7;cursor:pointer;" title="Open Interactive Artisan Composition Surface (measured OMLS01 phase map)">Artisan Surface</span>
 
     <div class="search-wrap">
       <input id="search-input" type="text" placeholder="Search nodes, papers (/)" autocomplete="off">
@@ -893,6 +919,7 @@ input[type="range"]::-webkit-slider-thumb {
       <button class="tab-btn active" data-tab="node" id="tab-btn-node">Pattern Brief</button>
       <button class="tab-btn" data-tab="holonomy">Conflicts (<span id="tab-holo-cnt">0</span>)</button>
       <button class="tab-btn" data-tab="path">Path Finder</button>
+      <button class="tab-btn" data-tab="artisan" id="tab-btn-artisan" title="Interactive Artisan Composition Surface (strictly measured OMLS01)">Artisan</button>
     </div>
 
     <section class="tab-panel active" id="panel-node">
@@ -1057,6 +1084,62 @@ input[type="range"]::-webkit-slider-thumb {
         <div class="list-sec" id="example-paths"></div>
       </div>
       <div id="path-result-box" class="list-sec"></div>
+    </section>
+
+    <section class="tab-panel" id="panel-artisan">
+      <div class="card">
+        <div class="sec-title" style="margin-bottom:4px;"><span>Artisan Composition Surface</span><span class="chip-cnt" id="art-scale-counts">OMLS01</span></div>
+        <div class="card-sub">Strictly measured OMLS01 composition phase map. Any weight or order outside the measured dataset displays <strong>UNMEASURED</strong> and never interpolates or stamps COOPERATIVE.</div>
+        <div class="art-seg" style="margin-top:6px;">
+          <button id="art-scale-gb" class="active" title="Switch to measured GB10_156M (155.5M) OMLS01 surface">GB10_156M (155.5M)</button>
+          <button id="art-scale-cpu" title="Switch to measured CPU_15.8M (15.8M) OMLS01 surface">CPU_15.8M (15.8M)</button>
+        </div>
+        <div class="art-seg" style="margin-top:5px;">
+          <button id="art-ord-par" class="active" data-ord="T_par" title="Parallel weave order (T_par)">Order: T_par</button>
+          <button id="art-ord-ab" data-ord="T_AB" title="Sequential braid A then B (T_AB)">Order: T_AB</button>
+          <button id="art-ord-ba" data-ord="T_BA" title="Sequential braid B then A (T_BA)">Order: T_BA</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="sec-title" style="margin-bottom:4px;"><span>1-Click Operator Presets</span></div>
+        <div class="art-presets" id="art-presets">
+          <button class="art-preset-btn" data-preset="chord" title="Measured cooperative window">[Chord]</button>
+          <button class="art-preset-btn" data-preset="weave" title="Parallel 2-strand weave">[Weave]</button>
+          <button class="art-preset-btn" data-preset="braid" title="Order-sensitive sequential T_AB braid">[Braid]</button>
+          <button class="art-preset-btn" data-preset="double-weave" title="4-strand balanced council weave">[Double weave]</button>
+          <button class="art-preset-btn" data-preset="repair" title="Reversed T_BA order-calibrated repair">[Repair]</button>
+          <button class="art-preset-btn" data-preset="unmeasured" title="Negative control: unmeasured coordinates MUST read UNMEASURED">[Test Unmeasured]</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="sec-title" style="margin-bottom:4px;"><span>Strand Weights (0.00 to 0.50, step 0.125)</span></div>
+        <div style="display:flex;flex-direction:column;gap:6px;">
+          <label class="art-slider-row"><span>Physics</span><input id="art-w-phys" type="range" min="0" max="4" step="1" value="2"><span id="art-v-phys">0.250</span></label>
+          <label class="art-slider-row"><span>Math</span><input id="art-w-math" type="range" min="0" max="4" step="1" value="0"><span id="art-v-math">0.000</span></label>
+          <label class="art-slider-row"><span>Verify</span><input id="art-w-verify" type="range" min="0" max="4" step="1" value="1"><span id="art-v-verify">0.125</span></label>
+          <label class="art-slider-row"><span>Bio</span><input id="art-w-bio" type="range" min="0" max="4" step="1" value="0"><span id="art-v-bio">0.000</span></label>
+        </div>
+        <div style="margin-top:8px;display:flex;align-items:center;justify-content:space-between;gap:8px;">
+          <span class="art-badge UNMEASURED" id="artisan-phase-readout">UNMEASURED</span>
+          <span class="card-sub" id="artisan-point-id" style="margin:0;">Waiting for OMLS01...</span>
+        </div>
+        <div id="artisan-honesty-note" class="card-sub" style="margin-top:4px;"></div>
+        <div class="art-metrics-grid" id="artisan-metrics-grid"></div>
+      </div>
+
+      <div class="card">
+        <div class="sec-title" style="margin-bottom:4px;"><span>Measured Phase Map (delta_ce vs worst_prot)</span><span class="chip-cnt">Click any dot</span></div>
+        <div class="art-svg-wrap">
+          <svg id="artisan-phase-svg" viewBox="0 0 320 175" width="100%" height="175" role="img" aria-label="Measured OMLS01 phase scatter plot"></svg>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="sec-title" style="margin-bottom:4px;"><span>A8 / A9 Discovery &amp; Failure Ledger Strip</span></div>
+        <div id="artisan-ledger-strip" style="display:flex;flex-direction:column;gap:5px;"></div>
+      </div>
     </section>
   </aside>
 </div>
@@ -4976,15 +5059,258 @@ input[type="range"]::-webkit-slider-thumb {
         state.cam2.x = state.cam2.tx; state.cam2.y = state.cam2.ty; state.cam2.zoom = state.cam2.tzoom;
       }
       const qTab = params.get('tab');
-      if (qTab === 'node' || qTab === 'holonomy' || qTab === 'path') activateTab(qTab);
+      if (qTab === 'node' || qTab === 'holonomy' || qTab === 'path' || qTab === 'artisan') activateTab(qTab);
 
       requestAnimationFrame(renderFrame);
       refreshDroidStatus();
+      initArtisanSurface();
     } catch (err) {
       const crcEl = document.getElementById('pill-crc');
       crcEl.textContent = 'API ERROR: ' + err.message;
       crcEl.className = 'stat-pill warn';
       console.error(err);
+    }
+  }
+
+  const ARTISAN_STEPS = [0.0, 0.125, 0.25, 0.375, 0.5];
+  const artisanState = {
+    data: null,
+    scale: 'GB10_156M',
+    order: 'T_par',
+    weights: { phys: 0.25, math: 0.0, verify: 0.125, bio: 0.0 }
+  };
+
+  function lookupArtisanPoint(surfaceData, scaleKey, w, order) {
+    const unmeasured = {
+      measured: false,
+      phase: 'UNMEASURED',
+      cooperative: false,
+      point: null,
+      note: 'UNMEASURED: combination not present in verified OMLS01 dataset; never interpolated or labeled COOPERATIVE.'
+    };
+    if (!surfaceData || !surfaceData.scales || !surfaceData.scales[scaleKey]) return unmeasured;
+    const pts = surfaceData.scales[scaleKey].points || [];
+    const eps = 1e-6;
+    for (let i = 0; i < pts.length; i++) {
+      const p = pts[i];
+      if (
+        p.order === order &&
+        Math.abs(p.w_phys - w.phys) < eps &&
+        Math.abs(p.w_math - w.math) < eps &&
+        Math.abs(p.w_verify - w.verify) < eps &&
+        Math.abs(p.w_bio - w.bio) < eps &&
+        Math.abs((p.w_adv || 0) - 0) < eps
+      ) {
+        return {
+          measured: true,
+          phase: p.phase,
+          cooperative: p.phase === 'COOPERATIVE',
+          point: p,
+          note: 'Measured OMLS01 point #' + p.id + ' (' + p.family + ', ' + p.order + ', scope=' + p.scope + ')'
+        };
+      }
+    }
+    return unmeasured;
+  }
+
+  function renderArtisanSurface() {
+    const badge = document.getElementById('artisan-phase-readout');
+    const ptLbl = document.getElementById('artisan-point-id');
+    const noteEl = document.getElementById('artisan-honesty-note');
+    const grid = document.getElementById('artisan-metrics-grid');
+    const scLbl = document.getElementById('art-scale-counts');
+    const svg = document.getElementById('artisan-phase-svg');
+    const ledStrip = document.getElementById('artisan-ledger-strip');
+    if (!badge || !grid || !svg) return;
+
+    const vp = document.getElementById('art-v-phys');
+    const vm = document.getElementById('art-v-math');
+    const vv = document.getElementById('art-v-verify');
+    const vb = document.getElementById('art-v-bio');
+    if (vp) vp.textContent = artisanState.weights.phys.toFixed(3);
+    if (vm) vm.textContent = artisanState.weights.math.toFixed(3);
+    if (vv) vv.textContent = artisanState.weights.verify.toFixed(3);
+    if (vb) vb.textContent = artisanState.weights.bio.toFixed(3);
+
+    const res = lookupArtisanPoint(artisanState.data, artisanState.scale, artisanState.weights, artisanState.order);
+    badge.textContent = res.phase;
+    badge.className = 'art-badge ' + res.phase;
+    if (noteEl) noteEl.textContent = res.note;
+    if (res.measured && res.point) {
+      const p = res.point;
+      if (ptLbl) ptLbl.textContent = 'OMLS01 #' + p.id + ' (' + p.family + ')';
+      grid.innerHTML =
+        '<div class="art-metric-cell"><div class="art-metric-lbl">delta_ce (' + p.target_dom + ')</div><div class="art-metric-val">' + p.delta_ce.toFixed(6) + '</div></div>' +
+        '<div class="art-metric-cell"><div class="art-metric-lbl">worst_prot</div><div class="art-metric-val">' + p.worst_prot.toFixed(6) + '</div></div>' +
+        '<div class="art-metric-cell"><div class="art-metric-lbl">indiv_pass_4</div><div class="art-metric-val">' + p.indiv_pass_4 + ' / 4</div></div>' +
+        '<div class="art-metric-cell"><div class="art-metric-lbl">k_l2_norm</div><div class="art-metric-val">' + p.k_l2_norm.toFixed(6) + '</div></div>' +
+        '<div class="art-metric-cell"><div class="art-metric-lbl">wit_cancel</div><div class="art-metric-val">' + p.wit_cancel.toFixed(6) + '</div></div>' +
+        '<div class="art-metric-cell"><div class="art-metric-lbl">scope</div><div class="art-metric-val">' + p.scope + '</div></div>';
+    } else {
+      if (ptLbl) ptLbl.textContent = 'No exact OMLS01 match';
+      grid.innerHTML =
+        '<div class="art-metric-cell"><div class="art-metric-lbl">Status</div><div class="art-metric-val">UNMEASURED</div></div>' +
+        '<div class="art-metric-cell"><div class="art-metric-lbl">Honesty Guard</div><div class="art-metric-val">Zero interpolation</div></div>';
+    }
+
+    if (!artisanState.data || !artisanState.data.scales) return;
+    const sc = artisanState.data.scales[artisanState.scale];
+    if (!sc) return;
+    if (scLbl) {
+      scLbl.textContent = sc.cooperative_count + ' COOP · ' + sc.mixed_count + ' MIXED · ' + sc.interference_count + ' INTERF';
+    }
+
+    const pts = sc.points || [];
+    let minX = -0.25, maxX = 0.68, minY = -0.10, maxY = 0.98;
+    const xMap = v => 28 + Math.max(0, Math.min(1, (v - minX) / (maxX - minX))) * 276;
+    const yMap = v => 152 - Math.max(0, Math.min(1, (v - minY) / (maxY - minY))) * 134;
+    const x0 = xMap(0), y0 = yMap(0);
+    const colOf = ph => ph === 'COOPERATIVE' ? '#34d399' : ph === 'MIXED_TRADEOFF' ? '#f5b841' : ph === 'INTERFERENCE' ? '#ef4444' : '#38bdf8';
+    let s = '';
+    s += '<line x1="28" y1="' + y0.toFixed(1) + '" x2="304" y2="' + y0.toFixed(1) + '" stroke="#334155" stroke-dasharray="3,3" stroke-width="1"/>';
+    s += '<line x1="' + x0.toFixed(1) + '" y1="18" x2="' + x0.toFixed(1) + '" y2="152" stroke="#334155" stroke-dasharray="3,3" stroke-width="1"/>';
+    s += '<text x="30" y="13" fill="#94a3b8" font-size="9">worst_prot (lower is safer)</text>';
+    s += '<text x="210" y="168" fill="#94a3b8" font-size="9">delta_ce (left improves)</text>';
+    for (let i = 0; i < pts.length; i++) {
+      const p = pts[i];
+      const cx = xMap(p.delta_ce);
+      const cy = yMap(p.worst_prot);
+      const isSel = res.measured && res.point && res.point.id === p.id;
+      const r = isSel ? 5.5 : (p.phase === 'COOPERATIVE' ? 4.0 : 3.0);
+      const stroke = isSel ? '#ffffff' : 'none';
+      s += '<circle data-pt-idx="' + i + '" cx="' + cx.toFixed(1) + '" cy="' + cy.toFixed(1) + '" r="' + r + '" fill="' + colOf(p.phase) + '" fill-opacity="0.88" stroke="' + stroke + '" stroke-width="1.5" style="cursor:pointer"><title>#' + p.id + ' ' + p.family + ' ' + p.order + ' [' + p.phase + '] d_ce=' + p.delta_ce.toFixed(4) + ' wprot=' + p.worst_prot.toFixed(4) + '</title></circle>';
+    }
+    svg.innerHTML = s;
+    svg.querySelectorAll('circle[data-pt-idx]').forEach(el => {
+      el.onclick = () => {
+        const idx = Number(el.getAttribute('data-pt-idx'));
+        const p = pts[idx];
+        if (!p) return;
+        artisanState.order = p.order;
+        artisanState.weights = { phys: p.w_phys, math: p.w_math, verify: p.w_verify, bio: p.w_bio };
+        syncArtisanInputs();
+        renderArtisanSurface();
+      };
+    });
+
+    if (ledStrip) {
+      let lh = '';
+      const wins = artisanState.data.winners || [];
+      for (let i = 0; i < wins.length; i++) {
+        const w = wins[i];
+        lh += '<div class="art-ledger-row"><span><strong>' + w.scale + '</strong> ' + w.expr + '</span><span class="art-pill-admit">ADMIT</span></div>';
+      }
+      const leds = artisanState.data.ledgers || {};
+      if (leds.a8_breaker) {
+        lh += '<div class="art-ledger-row"><span>A8 Independent Breaker Ledger</span><span><span class="art-pill-admit">' + leds.a8_breaker.admit + ' admit</span> / <span class="art-pill-reject">' + leds.a8_breaker.reject + ' reject</span></span></div>';
+      }
+      if (leds.a9_symbolic) {
+        lh += '<div class="art-ledger-row"><span>A9 Blind Symbolic Discovery</span><span><span class="art-pill-admit">' + leds.a9_symbolic.admit + ' admit</span> / <span class="art-pill-reject">' + leds.a9_symbolic.reject + ' reject</span></span></div>';
+      }
+      if (leds.a9_neural) {
+        lh += '<div class="art-ledger-row"><span>A9 Blind Neural Discovery</span><span><span class="art-pill-admit">' + leds.a9_neural.admit + ' admit</span> / <span class="art-pill-reject">' + leds.a9_neural.reject + ' reject</span></span></div>';
+      }
+      ledStrip.innerHTML = lh;
+    }
+  }
+
+  function syncArtisanInputs() {
+    const idxOf = v => {
+      let best = 0;
+      for (let i = 0; i < ARTISAN_STEPS.length; i++) {
+        if (Math.abs(ARTISAN_STEPS[i] - v) < 1e-6) return i;
+      }
+      return best;
+    };
+    const sp = document.getElementById('art-w-phys');
+    const sm = document.getElementById('art-w-math');
+    const sv = document.getElementById('art-w-verify');
+    const sb = document.getElementById('art-w-bio');
+    if (sp) sp.value = String(idxOf(artisanState.weights.phys));
+    if (sm) sm.value = String(idxOf(artisanState.weights.math));
+    if (sv) sv.value = String(idxOf(artisanState.weights.verify));
+    if (sb) sb.value = String(idxOf(artisanState.weights.bio));
+    const bGb = document.getElementById('art-scale-gb');
+    const bCpu = document.getElementById('art-scale-cpu');
+    if (bGb) bGb.classList.toggle('active', artisanState.scale === 'GB10_156M');
+    if (bCpu) bCpu.classList.toggle('active', artisanState.scale === 'CPU_15.8M');
+    document.querySelectorAll('[data-ord]').forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.ord === artisanState.order);
+    });
+  }
+
+  function applyArtisanPreset(name) {
+    if (name === 'chord') {
+      artisanState.order = 'T_par';
+      artisanState.weights = artisanState.scale === 'GB10_156M'
+        ? { phys: 0.25, math: 0.0, verify: 0.125, bio: 0.0 }
+        : { phys: 0.25, math: 0.0, verify: 0.125, bio: 0.25 };
+    } else if (name === 'weave') {
+      artisanState.order = 'T_par';
+      artisanState.weights = artisanState.scale === 'GB10_156M'
+        ? { phys: 0.25, math: 0.0, verify: 0.25, bio: 0.0 }
+        : { phys: 0.25, math: 0.0, verify: 0.0, bio: 0.25 };
+    } else if (name === 'braid') {
+      artisanState.order = 'T_AB';
+      artisanState.weights = artisanState.scale === 'GB10_156M'
+        ? { phys: 0.25, math: 0.0, verify: 0.125, bio: 0.0 }
+        : { phys: 0.25, math: 0.0, verify: 0.0, bio: 0.25 };
+    } else if (name === 'double-weave') {
+      artisanState.order = 'T_par';
+      artisanState.weights = { phys: 0.125, math: 0.125, verify: 0.125, bio: 0.125 };
+    } else if (name === 'repair') {
+      artisanState.order = 'T_BA';
+      artisanState.weights = artisanState.scale === 'GB10_156M'
+        ? { phys: 0.25, math: 0.0, verify: 0.125, bio: 0.0 }
+        : { phys: 0.25, math: 0.0, verify: 0.0, bio: 0.25 };
+    } else if (name === 'unmeasured') {
+      artisanState.order = 'T_par';
+      artisanState.weights = { phys: 0.375, math: 0.25, verify: 0.125, bio: 0.5 };
+    }
+    syncArtisanInputs();
+    renderArtisanSurface();
+  }
+
+  async function initArtisanSurface() {
+    const pillArt = document.getElementById('pill-artisan');
+    if (pillArt) pillArt.onclick = () => { activateTab('artisan'); renderArtisanSurface(); };
+    const bGb = document.getElementById('art-scale-gb');
+    const bCpu = document.getElementById('art-scale-cpu');
+    if (bGb) bGb.onclick = () => { artisanState.scale = 'GB10_156M'; applyArtisanPreset('chord'); };
+    if (bCpu) bCpu.onclick = () => { artisanState.scale = 'CPU_15.8M'; applyArtisanPreset('chord'); };
+    document.querySelectorAll('[data-ord]').forEach(btn => {
+      btn.onclick = () => { artisanState.order = btn.dataset.ord; syncArtisanInputs(); renderArtisanSurface(); };
+    });
+    document.querySelectorAll('.art-preset-btn').forEach(btn => {
+      btn.onclick = () => {
+        document.querySelectorAll('.art-preset-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        applyArtisanPreset(btn.dataset.preset);
+      };
+    });
+    const bindSlider = (id, key) => {
+      const el = document.getElementById(id);
+      if (el) el.oninput = () => {
+        artisanState.weights[key] = ARTISAN_STEPS[Number(el.value)] || 0.0;
+        renderArtisanSurface();
+      };
+    };
+    bindSlider('art-w-phys', 'phys');
+    bindSlider('art-w-math', 'math');
+    bindSlider('art-w-verify', 'verify');
+    bindSlider('art-w-bio', 'bio');
+    if (typeof window !== 'undefined') {
+      window.__mind4dArtisan = { lookupArtisanPoint, artisanState, applyArtisanPreset };
+    }
+    try {
+      const resp = await fetch('/api/artisan/surface');
+      if (resp && resp.ok) {
+        artisanState.data = await resp.json();
+        syncArtisanInputs();
+        renderArtisanSurface();
+      }
+    } catch (_) {
+      renderArtisanSurface();
     }
   }
 

@@ -35,6 +35,8 @@ text p_holo "/api/holonomy"
 text p_path "/api/path"
 text p_imp "/api/impact"
 text p_gaps "/api/gaps"
+text p_art_surf "/api/artisan/surface"
+text dr_art_surf "/data/artisan_surface.json"
 text p_dr_st "/api/droid/status"
 text p_dr_tr "/api/droid/triage"
 text p_dr_rl "/api/droid/reload"
@@ -329,6 +331,7 @@ global g_hdr uchar 1024
 global g_num uchar 32
 global g_slabp uchar 1024
 global g_uip uchar 1024
+global g_artp uchar 1024
 global g_stat uchar 128
 global g_wst uchar 4
 global g_qval uchar 512
@@ -3922,6 +3925,44 @@ end
 send_json_lit fd st_405 j_err_meth
 end
 
+fn serve_artisan_surface fd int to void
+dr_derive_root
+rl = get g_drmeta 0
+al = len dr_art_surf
+if gt add rl al 1020
+send_json_lit fd st_404 j_err_nf
+ret
+end
+for i ulong rl bound 1024
+put g_artp i get g_drroot i
+end
+for j ulong al bound 64
+put g_artp add rl j get dr_art_surf j
+end
+fd_a = fopen g_artp 0 add rl al 0 0
+if lt fd_a 0
+send_json_lit fd st_404 j_err_nf
+ret
+end
+n = ulong 0
+while lt n MAX_UI bound 10000
+r = read int fd_a g_ui n sub MAX_UI n
+if le r 0
+break
+end
+n = add n ulong r
+end
+c = fclose int fd_a
+r1 = send_hdr fd st_200 ct_json n
+if eq r1 0
+if eq get g_meta 31 0
+if gt n 0
+r2 = send_all fd 2 n
+end
+end
+end
+end
+
 fn dispatch_api fd int po ulong pl ulong to void
 if eq get g_meta 8 0
 send_json_lit fd st_500 j_err_slab
@@ -3950,6 +3991,10 @@ end
 if req_eq po pl p_gaps
 build_api_gaps
 send_json_buf fd st_200
+ret
+end
+if req_eq po pl p_art_surf
+serve_artisan_surface fd
 ret
 end
 if req_eq po pl p_cone
