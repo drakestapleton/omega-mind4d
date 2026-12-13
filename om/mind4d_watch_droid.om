@@ -55,6 +55,7 @@ text t_suf_lock     "/triage.lock"
 text t_suf_fp       "/watch_fp.out"
 text t_suf_last     "/last_state.fnv"
 text t_suf_prop     "/last_proposals.tsv"
+text t_suf_nrep     "/synced_nodes_repos.tsv"
 text t_suf_ev       "/events.omw"
 
 text t_key_fnv      "state_fnv="
@@ -692,10 +693,12 @@ fn run_sync_repos_step to void
 if ne get g_cfg 5 0
 ret
 end
+nrp = build_sdir_path t_suf_nrep
 pkt_reset
 pkt_push_root_suf t_b_sync
 pkt_push_txt t_s_sync
 pkt_push_root
+pkt_push_path
 rc = pkt_exec false
 end
 

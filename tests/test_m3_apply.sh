@@ -86,18 +86,20 @@ shards/edges_mindmap.tsv	mm:2026-10-21-35b-4-bit-experts-not-accurate-enough-yet
 EOF
 APP_OUT="$("$BIN" apply "$TMPD/repo" "$TMPD/props.tsv" m3ok --undo-dir "$TMPD/undo")"
 SLAB_POST_SHA="$(sha256sum "$TMPD/repo/data/mindmap.om4d2" | awk '{print $1}')"
+SLAB_POST_STATS="$("$TMPD/repo/build/om4d" verify "$TMPD/repo/data/mindmap.om4d2")"
 MAIN_POST="$(git -C "$TMPD/repo" rev-parse main)"
 DROID_BR="$(git -C "$TMPD/repo" rev-parse droid/mind4d-triage-m3ok 2>/dev/null || true)"
 
 if printf '%s\n' "$APP_OUT" | grep -q "^APPLY_OK run_id=m3ok applied=1 " \
    && printf '%s\n' "$APP_OUT" | grep -q "slab_sha256=$SLAB_POST_SHA " \
    && printf '%s\n' "$APP_OUT" | grep -q "branch=droid/mind4d-triage-m3ok$" \
+   && printf '%s\n' "$SLAB_POST_STATS" | grep -q "nodes=1042 " \
    && [ "$MAIN_PRE" = "$MAIN_POST" ] \
    && [ -n "$DROID_BR" ] && [ "$DROID_BR" != "$MAIN_PRE" ] \
    && ! grep -q '35b-4-bit-experts.*contradicts' "$TMPD/repo/shards/edges_mindmap.tsv"; then
-  ok "Full apply PASS: built-in SHA-256 bit-exact, OMBTJ01 sealed, OMEC01 sealed, droid/* staged, main untouched"
+  ok "Full apply PASS: built-in SHA-256 bit-exact, 1042 M9 nodes preserved, OMBTJ01 + OMEC01 sealed, droid/* staged, main untouched"
 else
-  bad "Full apply check failed: $APP_OUT | main=$MAIN_PRE/$MAIN_POST droid=$DROID_BR"
+  bad "Full apply check failed: $APP_OUT | stats=$SLAB_POST_STATS | main=$MAIN_PRE/$MAIN_POST droid=$DROID_BR"
 fi
 
 # 5. Zero-Lean OMEC01 verify & NC-M3-1: 1-byte slab tamper breaks OMEC01 (rc=74)

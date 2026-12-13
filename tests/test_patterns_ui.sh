@@ -336,7 +336,7 @@ const partSum = liveRef.activeLoops.length + liveRef.supLoops.length + liveRef.p
 assert(partSum === liveHolo.loops.length, `loop partition sums exactly to ${liveHolo.loops.length} (got ${partSum})`);
 assert(
   liveRef.activeLoops.length === 0 &&
-  liveRef.activeEdges.length === 4 &&
+  liveRef.activeEdges.length === 6 &&
   liveRef.otherLoops.length === 0 &&
   liveRef.supLoops.length > 0 &&
   liveRef.pureSupLoops.length > 0,

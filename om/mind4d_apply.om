@@ -57,6 +57,8 @@ text t_es4          "/shards/edges_principia.tsv"
 text t_es5          "/shards/edges_m1_cortex.tsv"
 text t_ov0          "/shards/om4d2_weight_surgery_ancestry.tsv"
 text t_ov1          "/shards/om4d2_principia_loom_weave.tsv"
+text t_ov2          "/shards/om4d2_loom_m13_weave.tsv"
+text t_ov3          "/shards/om4d2_om3_om4_program.tsv"
 
 text t_bin_irep     "/build/ingest_repos"
 text t_bin_om4d     "/build/om4d"
@@ -1333,6 +1335,8 @@ pkt_add_txt t_a_ing2
 pkt_add_art t_ext_om4d2
 pkt_add_root_rel t_ov0
 pkt_add_root_rel t_ov1
+pkt_add_root_rel t_ov2
+pkt_add_root_rel t_ov3
 if ne pkt_exec true 0
 ret 3
 end
@@ -1357,6 +1361,8 @@ pkt_add_txt t_a_ing2
 pkt_add_art t_ext_om4d2
 pkt_add_root_rel t_ov0
 pkt_add_root_rel t_ov1
+pkt_add_root_rel t_ov2
+pkt_add_root_rel t_ov3
 if ne pkt_exec true 0
 ret 4
 end

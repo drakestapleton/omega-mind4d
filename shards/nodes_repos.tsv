@@ -4,7 +4,7 @@ repo:atlas	repo	atlas: 1480-byte AArch64 Stage-0 SHA-256 boot verifier	-420	-920
 note:plan-authority	note	PLAN_AUTHORITY: PHYSICS->FORGE rename and canonical AIEN responsibility chain	640	880	2	27	git:/home/drakestapleton/git/aien-architecture-mv.git@27d505a7:PLAN_AUTHORITY.md
 adr:0022	repo	ADR 0022: Canonical Cortex owner is omega rx_cortex; retire cortex-rs and aienos-cortex	220	720	2	30	git:/home/drakestapleton/git/aien-architecture-mv.git@27d505a7:docs/adr/0022-canonical-cortex-owner.md
 repo:physics-mv	repo	physics-mv: FORGE machine realization layer and legacy C nvrm GB10 client	-560	-480	2	35	git:/home/drakestapleton/git/physics-mv.git@ca163b85fdbc
-repo:omega-mv	repo	omega-mv: Pure seeded Omega compiler omc, NG multi-target IR, and unified SI stack	-320	-220	3	40	git:/home/drakestapleton/git/omega-mv.git@26769ad3695a
+repo:omega-mv	repo	omega-mv: Pure seeded Omega compiler omc, NG multi-target IR, and unified SI stack	-320	-220	3	40	git:/home/drakestapleton/git/omega-mv.git@d33f25caed9f
 repo:aienix	repo	aienix: Retired AienOS submodule front-door repo (README still claims entry point)	620	640	1	45	git:/home/drakestapleton/git/aienix.git@99e71c0d9589
 adr:0038	repo	ADR 0038: Aienux is the kernel, AienOS is the system, Aienix name retired	660	760	2	50	git:/home/drakestapleton/git/aien-architecture-mv.git@27d505a7:docs/adr/0038-names-aienux-kernel-aienos-system.md
 repo:CUDApp	repo	CUDApp: SM121 GPU machine-code toolchain, cubin packer, and runtime without CUDA toolkit	-240	-660	2	51	git:/home/drakestapleton/git/CUDApp.git@a53e4a39fb07
@@ -65,13 +65,13 @@ repo:synapse-claims	repo	synapse-claims: OMFB01 broker with signer pinning, max_
 repo:omega-droid-net	repo	omega-droid-net: Multi-continent encrypted peer mesh, OMTN01 tunnel, and W^X memfd gene bridge	410	300	3	103	git:/home/drakestapleton/git/omega-droid-net.git@86f53dc9aabb
 repo:omega-fleet	repo	omega-fleet: Multi-node fleet RSI coordination wired to live Bazinga OMZA01 API	390	260	3	103	git:/home/drakestapleton/git/omega-fleet.git@54bc7dfa30f2
 repo:interplane-forge	repo	interplane-forge: Sealed pure-OM-2 forged appliance with 651-idea dynamic pages and OMSC01 verifier	820	600	3	103	git:/home/drakestapleton/git/interplane-forge.git@728c2efcb51d
-repo:interplane.io	repo	interplane.io: Pure-OM-2 static forge portal, HopBot site, signed seeds.omsd, /halo/ M7 portal (HTTP 200)	840	640	3	103	git:/home/drakestapleton/git/interplane.io.git@c7e3881f84d5
+repo:interplane.io	repo	interplane.io: Pure-OM-2 static forge portal, HopBot site, signed seeds.omsd, /halo/ M7 portal (HTTP 200)	840	640	3	103	git:/home/drakestapleton/git/interplane.io.git@28a24908b4ba
 repo:aienos.com	repo	aienos.com: Pure-OM-2 public site served from Pi 5 hub with 589 Library paper idea links	860	620	3	103	git:/home/drakestapleton/git/aienos.com.git@117266521980
 repo:omega-principia	repo	omega-principia: Owl Library 592 papers (593 live Zenodo with ym_volume), OMSC01 collider, Zenodo auto-publisher	-720	620	3	103	git:/home/drakestapleton/git/omega-principia.git@049c1a96
-repo:aien-architecture-mv	repo	aien-architecture-mv: Canonical AIEN doctrine, ADRs 0001-0047, MAGIC_REGISTRY.tsv (57 rows, b01638d4)	660	900	3	104	git:/home/drakestapleton/git/aien-architecture-mv.git@bba051393dfc
+repo:aien-architecture-mv	repo	aien-architecture-mv: Canonical AIEN doctrine, ADRs 0001-0047, MAGIC_REGISTRY.tsv (57 rows, b01638d4)	660	900	3	104	git:/home/drakestapleton/git/aien-architecture-mv.git@4dc697e51875
 adr:0047	repo	ADR 0047: OpenHumanity constitutional layer, proof-first T>0 entry, and Dec 2026 Track A closure	480	920	3	105	git:/home/drakestapleton/git/aien-architecture-mv.git@27d505a7:docs/adr/0047-open-humanity-constitutional-layer.md
 receipt:omega-mv-stack-tsv	receipt	STACK.tsv Ledger: 50+ SI repos integrated into omega-mv plus Dec 2026 fabric spokes	-160	460	2	105	file:/home/drakestapleton/omega-mv/si/STACK.tsv#L1-L116
 receipt:c2om-closure-685	receipt	C-to-OM Migration Inventory: tracked C/H cut to 685 (487 .c + 198 .h) with 5421+ .om paths	-310	-40	2	105	file:/home/drakestapleton/omega-mv/docs/migration/C-TO-OM-INVENTORY.md#L1-L60
-repo:omega-mind4d	repo	omega-mind4d: Pure-OM-2 OM4D01/OM4D02 4D Causal-Cone & Z4 Holonomy Manifold (89d82cf, 966+ nodes, :18140 live)	245	70	3	105	git:/home/drakestapleton/git/omega-mind4d.git@b46b2ebd51d6
+repo:omega-mind4d	repo	omega-mind4d: Pure-OM-2 OM4D01/OM4D02 4D Causal-Cone & Z4 Holonomy Manifold (89d82cf, 966+ nodes, :18140 live)	245	70	3	105	git:/home/drakestapleton/git/omega-mind4d.git@2737f9cd7ec4
 repo:omega-conductor	repo	omega-conductor: Pure-OM-2 Neural Compiler & Conductor (a484cef, 87 Lean 4 incl. Measurement.lean, 46/66 rival vs 7/66 first-token audit, DOI 10.5281/zenodo.25143022)	250	60	3	106	git:/home/drakestapleton/git/omega-conductor.git@a484cef
-repo:omega-loom	repo	omega-loom: Pure-OM-2 Post-Trunk Composition & Principia Total Weave (M0-M12 + W1, 593/593 woven, 241 Lean 4, 36 Evidentia Dual)	255	45	3	107	git:/home/drakestapleton/git/omega-loom.git@3660c0566bb2
+repo:omega-loom	repo	omega-loom: Pure-OM-2 Post-Trunk Composition & Principia Total Weave (M0-M12 + W1, 593/593 woven, 241 Lean 4, 36 Evidentia Dual)	255	45	3	107	git:/home/drakestapleton/git/omega-loom.git@e365a51ce093
