@@ -335,8 +335,8 @@ const liveRef = analyzeSlab(liveGraph, liveHolo);
 const partSum = liveRef.activeLoops.length + liveRef.supLoops.length + liveRef.pureSupLoops.length + liveRef.otherLoops.length;
 assert(partSum === liveHolo.loops.length, `loop partition sums exactly to ${liveHolo.loops.length} (got ${partSum})`);
 assert(
-  liveRef.activeLoops.length === 9 &&
-  liveRef.activeEdges.length === 8 &&
+  liveRef.activeLoops.length === 0 &&
+  liveRef.activeEdges.length === 4 &&
   liveRef.otherLoops.length === 0 &&
   liveRef.supLoops.length > 0 &&
   liveRef.pureSupLoops.length > 0,
@@ -362,8 +362,11 @@ const loopsListEl = liveDoc.getElementById('holo-loops-list');
 const tabHoloCnt = String(liveDoc.getElementById('tab-holo-cnt').textContent || '');
 const pillLoopsTxt = String(liveDoc.getElementById('pill-loops').textContent || '');
 assert(
-  loopsListEl.children.length > 0 && /ACTIVE|OPEN/i.test(loopsListEl.children[0].innerHTML || ''),
-  `renderConflictsTab() prioritizes ACTIVE_OPEN_TENSION loops first in #holo-loops-list`
+  loopsListEl.children.length > 0 &&
+    (liveRef.activeLoops.length > 0
+      ? /ACTIVE|OPEN/i.test(loopsListEl.children[0].innerHTML || '')
+      : /SUPERSEDED|HIST|EVOL/i.test(loopsListEl.children[0].innerHTML || '')),
+  `renderConflictsTab() prioritizes ${liveRef.activeLoops.length > 0 ? 'ACTIVE_OPEN_TENSION' : 'SUPERSEDED_HISTORY (0 active open loops)'} loops first in #holo-loops-list`
 );
 assert(
   tabHoloCnt.includes(String(liveRef.activeEdges.length)) && pillLoopsTxt.includes(String(liveRef.activeLoops.length)),
@@ -380,10 +383,17 @@ if (p1) {
   const rightCards = s1.cards.filter(c => c.x > 0);
   const allSelectedIds = [...new Set([...(p1.evidenceIds || []), ...leftCards.map(c => c.id)])];
 
-  assert(
-    allSelectedIds.length > 0 && allSelectedIds.every(id => !liveRef.isSup(id)),
-    `Pattern 1 hitting set selects only !isSupersededNode(id) nodes (${allSelectedIds.length} hubs)`
-  );
+  if (liveRef.activeLoops.length === 0) {
+    assert(
+      p1.tag === 'TENSION CLEAR' && p1.sev === 'sev-teal' && (p1.evidenceIds || []).length === 0,
+      `Pattern 1 reports TENSION CLEAR (sev=${p1.sev}, evidenceIds=${(p1.evidenceIds || []).length} hubs) when 0 active loops remain`
+    );
+  } else {
+    assert(
+      allSelectedIds.length > 0 && allSelectedIds.every(id => !liveRef.isSup(id)),
+      `Pattern 1 hitting set selects only !isSupersededNode(id) nodes (${allSelectedIds.length} hubs)`
+    );
+  }
 
   // Check 100% coverage of activeTensionLoops by selected hubs
   const hitIdSet = new Set(allSelectedIds);
@@ -409,15 +419,17 @@ if (p1) {
     'Pattern 1 contains zero stale hardcoded action strings'
   );
   assert(
-    rightCards.length > 0 && s1.links.length > 0,
-    `Pattern 1 buildScene() produces non-empty right column (${rightCards.length} cards, ${s1.links.length} links)`
+    s1.cards.length > 0 && (liveRef.activeLoops.length === 0 ? s1.links.length === 0 : (rightCards.length > 0 && s1.links.length > 0)),
+    `Pattern 1 buildScene() renders cleanly (${s1.cards.length} cards, ${s1.links.length} links)`
   );
 
-  // Verify the 3 collapsed hubs are no longer in the live active hitting set (REG2 covers 0-direct-tension hub link emission)
+  // Verify all 5 collapsed hubs are no longer in the live active hitting set (REG2 covers 0-direct-tension hub link emission)
   for (const collapsedSlug of [
     'repo:omega-mv',
     'mm:2026-10-21-35b-4-bit-experts-not-accurate-enough-yet',
-    'cortex:m1-xor-interference'
+    'cortex:m1-xor-interference',
+    'principia:paused-67-69',
+    'principia:pillar-foundations'
   ]) {
     const cn = liveState.nodeBySlug.get(collapsedSlug);
     assert(

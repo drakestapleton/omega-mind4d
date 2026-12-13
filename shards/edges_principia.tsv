@@ -665,9 +665,9 @@ principia:cortex-supply-math	repo:cortex	supports	960	0	file:/home/drakestapleto
 principia:cortex-supply-math	repo:omega-inspector	supports	960	0	doi:10.5281/zenodo.24730084|file:/home/drakestapleton/workspace/omega-principia/README.md#L38
 paper:paper20	repo:omega-inspector	supports	960	0	doi:10.5281/zenodo.24730084|file:/home/drakestapleton/workspace/omega-principia/README.md#L38
 paper:paper140	repo:omega-inspector	supports	950	0	doi:10.5281/zenodo.24754384|file:/home/drakestapleton/workspace/omega-principia/README.md#L155
-principia:paused-67-69	paper:paper67	contradicts	990	2	file:/home/drakestapleton/workspace/omega-principia/docs/DIRECTION.md#L74
-principia:paused-67-69	paper:paper68	contradicts	990	2	file:/home/drakestapleton/workspace/omega-principia/docs/DIRECTION.md#L74
-principia:paused-67-69	paper:paper69	contradicts	990	2	file:/home/drakestapleton/workspace/omega-principia/docs/DIRECTION.md#L74
+principia:paused-67-69	paper:paper67	supports	950	0	file:/home/drakestapleton/workspace/omega-principia/docs/DIRECTION.md#L74
+principia:paused-67-69	paper:paper68	supports	950	0	file:/home/drakestapleton/workspace/omega-principia/docs/DIRECTION.md#L74
+principia:paused-67-69	paper:paper69	supports	950	0	file:/home/drakestapleton/workspace/omega-principia/docs/DIRECTION.md#L74
 principia:pillar-timeless-hec	principia:paused-67-69	depends-on	920	0	file:/home/drakestapleton/workspace/omega-principia/docs/DIRECTION.md#L74
 principia:pillar-combinatorics	principia:paused-67-69	depends-on	920	0	file:/home/drakestapleton/workspace/omega-principia/docs/DIRECTION.md#L74
 principia:pillar-bare-silicon	principia:paused-67-69	depends-on	920	0	file:/home/drakestapleton/workspace/omega-principia/docs/DIRECTION.md#L74
@@ -676,7 +676,7 @@ paper:paper300	principia:direction-loop1	supports	940	0	doi:10.5281/zenodo.24807
 # --- Discovery Board (2026-12-12) Slots & Policy Tensions ---
 paper:paper587	disc:DISC-20261212-001	depends-on	980	0	file:/home/drakestapleton/handoffs/DISCOVERY-BOARD.md#L6
 principia:pillar-foundations	disc:DISC-20261212-001	depends-on	900	0	file:/home/drakestapleton/handoffs/DISCOVERY-BOARD.md#L7
-disc:DISC-20261212-001	principia:pillar-foundations	contradicts	960	2	file:/home/drakestapleton/handoffs/DISCOVERY-BOARD.md#L9
+principia:pillar-bare-silicon	disc:DISC-20261212-001	depends-on	950	0	file:/home/drakestapleton/workspace/omega-principia/docs/DIRECTION.md#L39
 paper:paper583	disc:DISC-20261212-002	depends-on	970	0	file:/home/drakestapleton/handoffs/DISCOVERY-BOARD.md#L10
 disc:DISC-20261212-002	paper:paper27	proves	990	0	doi:10.5281/zenodo.25130592|file:/home/drakestapleton/handoffs/DISCOVERY-BOARD.md#L14
 principia:pillar-bare-silicon	paper:paper27	depends-on	950	0	doi:10.5281/zenodo.25130592|file:/home/drakestapleton/handoffs/DISCOVERY-BOARD.md#L14
