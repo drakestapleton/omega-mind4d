@@ -42,7 +42,7 @@ session:codex-01a26b34-halo-audit	repo:omega-halo	supports	880	0	file:/home/drak
 session:codex-01a26b34-halo-audit	session:agy-0c410144-halo-m2-swarm	depends-on	910	0	file:/home/drakestapleton/.gemini/antigravity/brain/0c410144-e4f1-4ebd-bed8-5077858cd88a/omega_halo_master_roadmap.md#L90
 session:agy-0c410144-halo-m2-swarm	repo:omega-halo	supports	990	0	git:/home/drakestapleton/git/omega-halo.git@b2999fb
 session:agy-0c410144-halo-m2-swarm	repo:interplane.io	supports	960	0	git:/home/drakestapleton/git/interplane.io.git@ec88ac0
-session:agy-0c410144-halo-m2-swarm	disc:DISC-20261212-009	contradicts	920	2	file:/home/drakestapleton/handoffs/DISCOVERY-BOARD.md#L48
+session:agy-0c410144-halo-m2-swarm	receipt:halo-m7-immortal	supersedes	980	1	git:/home/drakestapleton/git/omega-halo.git@c71a573502ce
 session:agy-44097af9-openhumanity-track-a	repo:open-humanity	supports	940	0	git:/home/drakestapleton/git/aien-architecture-mv.git@ad839a6
 session:agy-44097af9-openhumanity-track-a	repo:omega-halo	supports	970	0	git:/home/drakestapleton/git/omega-halo.git@d187a5b
 session:agy-44097af9-openhumanity-track-a	repo:bazinga	supports	980	0	git:/home/drakestapleton/git/bazinga.git@495a3e5
@@ -52,7 +52,7 @@ session:agy-44097af9-openhumanity-track-a	repo:aien-architecture-mv	supports	970
 session:agy-44097af9-openhumanity-track-a	repo:omega-mv	supports	950	0	git:/home/drakestapleton/git/omega-mv.git@ecb9ee4c6
 session:agy-44097af9-openhumanity-track-a	adr:0047	supports	980	0	git:/home/drakestapleton/git/aien-architecture-mv.git@ad839a6
 session:agy-44097af9-openhumanity-track-a	session:agy-0c410144-halo-waist-ommx01	supersedes	930	1	file:/home/drakestapleton/.gemini/antigravity/brain/0c410144-e4f1-4ebd-bed8-5077858cd88a/.system_generated/logs/transcript.jsonl#step585
-session:agy-0c410144-halo-waist-ommx01	session:agy-44097af9-openhumanity-track-a	contradicts	900	2	file:/home/drakestapleton/.gemini/antigravity/brain/0c410144-e4f1-4ebd-bed8-5077858cd88a/.system_generated/logs/transcript.jsonl#step585
+session:agy-0c410144-halo-waist-ommx01	receipt:halo-m7-immortal	supersedes	980	1	file:/home/drakestapleton/workspace/omega-halo/docs/evidence/live_m7_immortal_receipt.txt
 session:agy-0c410144-halo-waist-ommx01	adr:0047	supports	860	0	file:/home/drakestapleton/.gemini/antigravity/brain/0c410144-e4f1-4ebd-bed8-5077858cd88a/omega_halo_master_roadmap.md#L1-L40
 session:agy-0c410144-halo-waist-ommx01	repo:omega-halo	supports	970	0	file:/home/drakestapleton/.gemini/antigravity/brain/0c410144-e4f1-4ebd-bed8-5077858cd88a/omega_halo_master_roadmap.md#L56-L70
 session:agy-0c410144-halo-waist-ommx01	repo:cortex	supports	950	0	file:/home/drakestapleton/.gemini/antigravity/brain/0c410144-e4f1-4ebd-bed8-5077858cd88a/omega_halo_master_roadmap.md#L30-L41
@@ -77,7 +77,7 @@ session:codex-living-sites	repo:aienos.com	supports	960	0	git:/home/drakestaplet
 session:codex-living-sites	repo:interplane.io	supports	950	0	log:/home/drakestapleton/handoffs/BOARD.md#2026-12-12T13:00:49Z
 session:claude-3584a7aa-aien-supervise	repo:spark-supervisor	supports	960	0	file:/home/drakestapleton/.claude/projects/-home-drakestapleton/3584a7aa-2271-4f49-8125-3875e5f7c55d.jsonl
 session:claude-3584a7aa-aien-supervise	repo:omega-fleet	supports	920	0	file:/home/drakestapleton/.claude/projects/-home-drakestapleton/3584a7aa-2271-4f49-8125-3875e5f7c55d.jsonl
-session:claude-office-aien-econnrefused	session:claude-3584a7aa-aien-supervise	contradicts	860	2	file:/home/drakestapleton/.claude/projects/-home-drakestapleton-workspace-office-agents-Aien/019e9848-c38f-4acb-987b-1483215a55d9.jsonl
+note:flint-18310-openai-codex-absent	session:claude-office-aien-econnrefused	interferes-with	900	1	file:/home/drakestapleton/.local/bin/aien-manager#L52-L60
 session:agy-100651c2-governance-rules	repo:omega-harness	supports	950	0	file:/home/drakestapleton/.gemini/antigravity/brain/100651c2-ce4d-49b2-b529-ff55d5228986/learning_proposal.md
 session:agy-100651c2-governance-rules	session:agy-0fb01d6f-digitalocean-gpu-plan	depends-on	910	0	file:/home/drakestapleton/.gemini/antigravity/brain/0fb01d6f-aff7-4096-8ab0-622c7784cd7b/.system_generated/logs/transcript.jsonl#step66
 session:agy-0fb01d6f-digitalocean-gpu-plan	repo:omega-mv	supports	920	0	file:/home/drakestapleton/.gemini/antigravity/brain/0fb01d6f-aff7-4096-8ab0-622c7784cd7b/.system_generated/logs/transcript.jsonl#step66
@@ -89,3 +89,11 @@ session:agy-168dd2c2-discovery-hardening	receipt:omega-harness-checkout-synced	d
 session:claude-c4be5d75-mv-gates-live	receipt:omega-harness-checkout-synced	depends-on	960	0	git:/home/drakestapleton/git/omega-harness.git@3ccbaa20c417
 receipt:omega-harness-checkout-synced	repo:omega-harness	supports	990	0	git:/home/drakestapleton/git/omega-harness.git@3ccbaa20c417
 session:agy-e3ef8f04-workspace-hygiene	session:spark-cross-session-drift	contradicts	880	2	file:/home/drakestapleton/.local/state/spark-cleanup/2026-12-12.log
+receipt:halo-m7-immortal	repo:omega-halo	supports	990	0	git:/home/drakestapleton/git/omega-halo.git@c71a573502ce
+receipt:halo-m7-immortal	repo:interplane.io	supports	970	0	git:/home/drakestapleton/git/interplane.io.git@3a302f79c235
+receipt:halo-m7-immortal	adr:0047	supports	980	0	file:/home/drakestapleton/workspace/omega-halo/docs/evidence/live_m7_immortal_receipt.txt
+receipt:halo-m7-immortal	repo:aien-architecture-mv	supports	980	0	git:/home/drakestapleton/git/aien-architecture-mv.git@b01638d4b4dc
+receipt:halo-m7-immortal	disc:DISC-20261213-006	supports	990	0	file:/home/drakestapleton/handoffs/DISCOVERY-BOARD.md#L98
+receipt:conductor-stepcd-m8	repo:omega-conductor	supports	990	0	git:/home/drakestapleton/git/omega-conductor.git@150ca650d7a3
+receipt:conductor-stepcd-m8	disc:DISC-20261213-007	supports	990	0	doi:10.5281/zenodo.25143022
+receipt:conductor-stepcd-m8	cortex:srv-18080	supports	970	0	file:/home/drakestapleton/workspace/omega-conductor/docs/evidence/substrate_stepCD_results.md

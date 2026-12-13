@@ -689,7 +689,9 @@ disc:DISC-20261212-008	paper:paper350	proves	990	0	doi:10.5281/zenodo.25131425|f
 principia:pillar-selfplay-ai	paper:paper350	depends-on	950	0	doi:10.5281/zenodo.25131425|file:/home/drakestapleton/handoffs/DISCOVERY-BOARD.md#L44
 paper:paper350	disc:DISC-20261212-009	depends-on	940	0	file:/home/drakestapleton/handoffs/DISCOVERY-BOARD.md#L45
 disc:DISC-20261212-001	disc:DISC-20261212-009	depends-on	930	0	file:/home/drakestapleton/handoffs/DISCOVERY-BOARD.md#L45
-disc:DISC-20261212-009	principia:direction-loop1	contradicts	920	2	file:/home/drakestapleton/handoffs/DISCOVERY-BOARD.md#L48
+disc:DISC-20261212-009	disc:DISC-20261213-006	supersedes	990	1	file:/home/drakestapleton/handoffs/DISCOVERY-BOARD.md#L111
+principia:pillar-foundations	disc:DISC-20261213-006	depends-on	960	0	file:/home/drakestapleton/handoffs/DISCOVERY-BOARD.md#L98
+principia:pillar-selfplay-ai	disc:DISC-20261213-007	depends-on	980	0	doi:10.5281/zenodo.25143022|file:/home/drakestapleton/handoffs/DISCOVERY-BOARD.md#L110
 # --- Cross-Shard Provenance Links to Verified Spark Repos (non-causal supports) ---
 principia:direction-loop1	repo:omega-principia	supports	990	0	file:/home/drakestapleton/workspace/omega-principia/docs/DIRECTION.md#L21
 paper:paper584	repo:omega-proof-ai	supports	980	0	doi:10.5281/zenodo.25090336|file:/home/drakestapleton/workspace/omega-principia/docs/DIRECTION.md#L24
@@ -709,6 +711,9 @@ paper:paper348	repo:omega-helix	supports	990	0	doi:10.5281/zenodo.25131287|file:
 paper:paper350	repo:turing-verify	supports	990	0	doi:10.5281/zenodo.25131425|file:/home/drakestapleton/handoffs/DISCOVERY-BOARD.md#L39
 disc:DISC-20261212-001	repo:bazinga	supports	980	0	file:/home/drakestapleton/handoffs/DISCOVERY-BOARD.md#L6
 disc:DISC-20261212-009	repo:omega-halo	supports	970	0	file:/home/drakestapleton/handoffs/DISCOVERY-BOARD.md#L45
+disc:DISC-20261213-006	repo:omega-halo	supports	990	0	git:/home/drakestapleton/git/omega-halo.git@c71a573502ce
+disc:DISC-20261213-007	repo:omega-conductor	supports	990	0	doi:10.5281/zenodo.25143022|git:/home/drakestapleton/git/omega-conductor.git@150ca650d7a3
+disc:DISC-20261213-007	principia:direction-loop1	supports	970	0	doi:10.5281/zenodo.25143022
 paper:paper1	repo:omega-inspector	supports	970	0	doi:10.5281/zenodo.24730386|file:/home/drakestapleton/workspace/omega-principia/README.md#L19
 paper:paper80	repo:omega-mv	supports	960	0	doi:10.5281/zenodo.24736819|file:/home/drakestapleton/workspace/omega-principia/README.md#L95
 # --- Cross-Shard Principia <-> Mindmap Bridges (exact provenance) ---

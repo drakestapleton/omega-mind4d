@@ -1,6 +1,6 @@
 src_slug	dst_slug	rel_type	weight_milli	gauge	provenance
 repo:cortex	cortex:srv-18080	depends-on	990	0	cortex:http://127.0.0.1:18080/health#native-arm64-omega|git:/home/drakestapleton/git/cortex.git@b46960b6adc9
-repo:cortex-rs	cortex:known-limits	depends-on	940	0	file:/home/drakestapleton/.gemini/config/skills/cortex/SKILL.md#L63-L73
+repo:cortex-rs	cortex:known-limits	depends-on	940	0	git:/home/drakestapleton/git/cortex-rs.git@3edc3a459d21
 repo:cortex	cortex:omega-brain	proves	980	0	file:/home/drakestapleton/handoffs/yourtrained-cortex/REPORT-cortex-brain.md#L3
 repo:cortex	cortex:fts-incremental	depends-on	970	0	file:/home/drakestapleton/handoffs/yourtrained-cortex/REPORT-cortex-search-fast.md#L5
 repo:cortex	cortex:pincheck-gate	depends-on	960	0	file:/home/drakestapleton/handoffs/yourtrained-cortex/REPORT-cortex-pincheck.md#L73
@@ -18,6 +18,7 @@ cortex:lesson-stale-deepseek	cortex:supersede-backfill-23	supersedes	990	1	file:
 cortex:supersede-backfill-23	cortex:policy-supersede	supports	990	0	file:/home/drakestapleton/workspace/cortex/docs/evidence/supersede-backfill-dryrun.md
 cortex:supersede-backfill-23	cortex:srv-18080	supports	990	0	file:/home/drakestapleton/workspace/cortex/docs/evidence/supersede-backfill-dryrun.md
 cortex:known-limits	cortex:fts-incremental	supports	880	0	file:/home/drakestapleton/handoffs/yourtrained-cortex/REPORT-cortex-search-fast.md#L3
+cortex:known-limits	cortex:srv-18080	supersedes	990	1	git:/home/drakestapleton/git/cortex.git@b46960b6adc9|file:/home/drakestapleton/.gemini/config/skills/cortex/SKILL.md#L9-L11
 cortex:lesson-gb10-marker-l2	repo:omega-helix	supports	950	0	git:/home/drakestapleton/git/omega-helix.git@fb4f4222447d
 cortex:lesson-gb10-marker-l2	repo:physics-mv	supports	940	0	file:/home/drakestapleton/.gemini/config/skills/cortex/SKILL.md#L41-L42
 cortex:lesson-8cacacfe	repo:aegis-runtime-mv	supports	920	0	file:/home/drakestapleton/.config/cortex/REPORT.md#L92

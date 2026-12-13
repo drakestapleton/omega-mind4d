@@ -32,7 +32,7 @@ repo:omega-mv	repo:interplane.io	depends-on	970	0	file:/home/drakestapleton/work
 repo:omega-mv	repo:aienos.com	depends-on	960	0	file:/home/drakestapleton/.gemini/config/skills/aien-repositories/SKILL.md#L21
 repo:omega-mv	repo:omega-principia	depends-on	970	0	file:/home/drakestapleton/workspace/omega-principia/TOOLCHAIN_PIN.sha256#L1-L20
 repo:omega-mv	repo:bazinga	depends-on	950	0	git:/home/drakestapleton/git/bazinga.git@495a3e5e7e10
-repo:omega-mv	repo:omega-halo	depends-on	950	0	git:/home/drakestapleton/git/omega-halo.git@b2999fb3e932
+repo:omega-mv	repo:omega-halo	depends-on	950	0	git:/home/drakestapleton/git/omega-halo.git@c71a573502ce
 repo:omega-mv	repo:omega-rosetta	depends-on	900	0	file:/home/drakestapleton/omega-mv/si/STACK.tsv#L52
 repo:omega-mv	repo:omega-seed-challenge	depends-on	920	0	file:/home/drakestapleton/omega-mv/si/STACK.tsv#L80
 repo:omega-mv	receipt:omega-mv-stack-tsv	depends-on	980	0	file:/home/drakestapleton/omega-mv/si/STACK.tsv#L1-L10
@@ -60,7 +60,7 @@ repo:omega-telepathy	adr:0047	depends-on	900	0	git:/home/drakestapleton/git/aien
 repo:aien-architecture-mv	adr:0047	depends-on	990	0	git:/home/drakestapleton/git/aien-architecture-mv.git@27d505a70388
 repo:bazinga	repo:omega-fleet	supports	940	0	git:/home/drakestapleton/git/omega-fleet.git@54bc7dfa30f2
 repo:bazinga	repo:omega-droid-net	supports	940	0	git:/home/drakestapleton/git/omega-droid-net.git@86f53dc9aabb
-repo:omega-halo	repo:interplane.io	supports	950	0	git:/home/drakestapleton/git/interplane.io.git@ec88ac0e2cdc
+repo:omega-halo	repo:interplane.io	supports	950	0	git:/home/drakestapleton/git/interplane.io.git@3a302f79c235
 repo:omega-principia	repo:interplane-forge	supports	970	0	git:/home/drakestapleton/git/interplane-forge.git@e8c74795a748
 repo:omega-principia	repo:interplane.io	supports	970	0	git:/home/drakestapleton/git/interplane.io.git@ec88ac0e2cdc
 repo:omega-principia	repo:aienos.com	supports	970	0	git:/home/drakestapleton/git/aienos.com.git@9907eb6bdfe9
@@ -103,3 +103,14 @@ repo:omega-helix	cortex:m1-xor-interference	supports	960	0	git:/home/drakestaple
 repo:omega-helix	cortex:m1-interference-lean	supports	960	0	file:/home/drakestapleton/work/helix-cortex-m1/omega-helix/proofs/Interference.lean
 repo:omega-helix	principia:direction-loop1	supports	950	0	file:/home/drakestapleton/work/helix-cortex-m1/omega-helix/README.md
 repo:aienux	principia:direction-loop1	supports	950	0	git:/home/drakestapleton/git/aienux.git@71a521f3be13
+repo:omega-halo	repo:aien-architecture-mv	supports	980	0	git:/home/drakestapleton/git/aien-architecture-mv.git@b01638d4b4dc
+repo:omega-halo	pin:omc-6ac2b1e7	supports	990	0	git:/home/drakestapleton/git/omega-halo.git@c71a573502ce
+repo:omega-mv	repo:omega-conductor	depends-on	980	0	git:/home/drakestapleton/git/omega-conductor.git@150ca650d7a3
+repo:omega-helix	repo:omega-conductor	depends-on	970	0	git:/home/drakestapleton/git/omega-conductor.git@150ca650d7a3
+repo:cortex	repo:omega-conductor	depends-on	970	0	git:/home/drakestapleton/git/omega-conductor.git@150ca650d7a3
+repo:omega-conductor	pin:omc-6ac2b1e7	supports	990	0	git:/home/drakestapleton/git/omega-conductor.git@150ca650d7a3
+repo:omega-conductor	repo:omega-inspector	supports	980	0	git:/home/drakestapleton/git/omega-conductor.git@150ca650d7a3
+repo:omega-conductor	repo:aien-architecture-mv	supports	980	0	git:/home/drakestapleton/git/aien-architecture-mv.git@b01638d4b4dc
+repo:omega-conductor	repo:omega-halo	supports	960	0	git:/home/drakestapleton/git/omega-halo.git@ec61e9d
+repo:omega-conductor	cortex:srv-18080	supports	980	0	file:/home/drakestapleton/workspace/omega-conductor/docs/evidence/substrate_stepCD_results.md
+repo:omega-conductor	principia:pillar-selfplay-ai	supports	980	0	doi:10.5281/zenodo.25143022
