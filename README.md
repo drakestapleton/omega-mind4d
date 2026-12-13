@@ -24,7 +24,7 @@ Everything in the engine, CLI, local HTTP explorer, and exported self-verifying 
 | `om/om4d_httpd.om` | Pure Seeded OM-2 localhost HTTP explorer server (`build/om4d_httpd`, `build/om4d-httpd`) supporting `OM4D01` and `OM4D02` |
 | `ui/index.html` | Self-contained zero-CDN interactive 4D Canvas + Loom Observatory UI |
 | `proofs/Mind4DLaw.lean` | Standalone Lean 4.36.0 formalization of `OM4D01`/`OM4D02` laws and 11 broken-model negative controls |
-| `shards/*.tsv` | Provenance-backed 4D node and edge shards (mindmap, Principia, M1 Cortex, repos, live Cortex, sessions) |
+| `shards/*.tsv` | Provenance-backed 4D node/edge shards (`basis=citation\|`, `basis=code-proof\|`, `basis=thematic\|`) plus unified `OM4D02` ancestry shard `shards/om4d2_weight_surgery_ancestry.tsv` |
 | `tests/test_core.sh` | POSIX `OM4D01` positive + negative control suite (43 checks) |
 | `tests/test_om4d02.sh` | POSIX `OM4D02` positive + negative control suite (39 checks: migration, 6 epistemic states, 9 necessity classes, hyperedges, non-promotion, httpd smoke, Lean 4) |
 | `docs/evidence/` | Verification receipts and `SHA256SUMS.txt` |

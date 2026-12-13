@@ -94,6 +94,8 @@ receipt:halo-m7-immortal	repo:interplane.io	supports	970	0	git:/home/drakestaple
 receipt:halo-m7-immortal	adr:0047	supports	980	0	file:/home/drakestapleton/workspace/omega-halo/docs/evidence/live_m7_immortal_receipt.txt
 receipt:halo-m7-immortal	repo:aien-architecture-mv	supports	980	0	git:/home/drakestapleton/git/aien-architecture-mv.git@b01638d4b4dc
 receipt:halo-m7-immortal	disc:DISC-20261213-006	supports	990	0	file:/home/drakestapleton/handoffs/DISCOVERY-BOARD.md#L98
-receipt:conductor-stepcd-m8	repo:omega-conductor	supports	990	0	git:/home/drakestapleton/git/omega-conductor.git@150ca650d7a3
-receipt:conductor-stepcd-m8	disc:DISC-20261213-007	supports	990	0	doi:10.5281/zenodo.25143022
-receipt:conductor-stepcd-m8	cortex:srv-18080	supports	970	0	file:/home/drakestapleton/workspace/omega-conductor/docs/evidence/substrate_stepCD_results.md
+receipt:conductor-stepcd-m8	repo:omega-conductor	supports	990	0	basis=code-proof|git:/home/drakestapleton/git/omega-conductor.git@a484cef
+receipt:conductor-stepcd-m8	disc:DISC-20261213-007	supports	990	0	basis=code-proof|doi:10.5281/zenodo.25143022
+receipt:conductor-stepcd-m8	cortex:srv-18080	supports	970	0	basis=code-proof|file:/home/drakestapleton/workspace/omega-conductor/docs/evidence/substrate_stepCD_results.md
+receipt:loom-v1-m11	repo:omega-loom	supports	990	0	basis=code-proof|git:/home/drakestapleton/git/omega-loom.git@e1a58d1
+receipt:loom-v1-m11	disc:DISC-20261213-009	supports	990	0	basis=code-proof|file:/home/drakestapleton/workspace/omega-loom/RECEIPT.md

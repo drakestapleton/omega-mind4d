@@ -1196,6 +1196,25 @@ input[type="range"]::-webkit-slider-thumb {
   function edgeKey(a, b) { return a < b ? `${a}:${b}` : `${b}:${a}`; }
   function kindColor(kind) { return (KIND_META[kind] && KIND_META[kind].color) || '#94a3b8'; }
   function relStyle(rel) { return REL_META[rel] || { color: '#64748b', dash: [], width: 1.2, label: rel || 'linked' }; }
+  function edgeBasis(e) {
+    const hay = `${(e && e.prov) || ''} ${(e && e.metric) || ''}`;
+    if (hay.includes('basis=citation')) return 'citation';
+    if (hay.includes('basis=code-proof')) return 'code-proof';
+    if (hay.includes('basis=thematic')) return 'thematic';
+    return 'untagged';
+  }
+  function basisMeta(b) {
+    if (b === 'citation') return { label: 'CITATION', color: '#38bdf8', dash: [] };
+    if (b === 'code-proof') return { label: 'CODE-PROOF', color: '#34d399', dash: [] };
+    if (b === 'thematic') return { label: 'THEMATIC', color: '#94a3b8', dash: [5, 4] };
+    return { label: '', color: '#64748b', dash: [] };
+  }
+  function isStrictCausalRel(rel) { return rel === 'depends-on' || rel === 'proves' || rel === 'supersedes'; }
+  function isVerifiedCausalEdge(e) {
+    if (!e || !isStrictCausalRel(e.rel)) return false;
+    const b = edgeBasis(e);
+    return b === 'citation' || b === 'code-proof';
+  }
   function domainOf(n) { return DOMAINS[n._domain] || DOMAINS.strategy; }
   function evInfo(z) { return EVIDENCE_LABELS[z] || { label: `Tier ${z}`, color: '#94a3b8' }; }
   function epOf(item) {
@@ -1260,7 +1279,7 @@ input[type="range"]::-webkit-slider-thumb {
   function classifyDomain(n) {
     const sl = (n.slug || '').toLowerCase();
     const t = `${n.slug} ${n.title} ${n.source}`.toLowerCase();
-    if (sl.startsWith('cortex:') || n.kind === 'cortex-circuit' || sl === 'paper:paper588' || sl === 'paper:paper300' || sl === 'paper:paper64') return 'cortex';
+    if (sl.startsWith('cortex:') || sl.startsWith('conductor:') || sl.startsWith('loom:') || sl === 'repo:omega-conductor' || sl === 'repo:omega-loom' || n.kind === 'cortex-circuit' || sl === 'paper:paper588' || sl === 'paper:paper300' || sl === 'paper:paper64') return 'cortex';
     if (sl.startsWith('session:')) return 'sessions';
     if (sl === 'principia:pillar-ym' || sl === 'principia:pillar-timeless-hec' || sl === 'principia:paused-67-69') return 'physics4d';
     if (sl.startsWith('principia:') || sl.startsWith('disc:')) return 'principia';
@@ -1399,43 +1418,67 @@ input[type="range"]::-webkit-slider-thumb {
       }
     });
 
-    // --- PATTERN 2: Longest Strict Causal Spine (DFS over time-ordered causal edges!) ---
-    const memo = new Map();
-    function longestChain(u, seen) {
-      if (memo.has(u)) return memo.get(u);
-      let best = [u];
-      const nu = state.nodeById.get(u);
-      for (const e of (state.adjOut.get(u) || [])) {
-        if (e.rel === 'contradicts' || e.rel === 'interferes-with') continue;
-        if (seen.has(e.dst)) continue;
-        const nv = state.nodeById.get(e.dst);
-        if (!nu || !nv || nv.t <= nu.t) continue;
-        seen.add(e.dst);
-        const sub = longestChain(e.dst, seen);
-        seen.delete(e.dst);
-        if (1 + sub.length > best.length) best = [u, ...sub];
-      }
-      memo.set(u, best);
-      return best;
+    // --- PATTERN 2: Longest Verified Causal Spine (strict forward-in-time citation/code-proof edges only!) ---
+    let citationCnt = 0, codeProofCnt = 0, thematicCnt = 0;
+    for (const e of state.edges) {
+      const b = edgeBasis(e);
+      if (b === 'citation') citationCnt++;
+      else if (b === 'code-proof') codeProofCnt++;
+      else if (b === 'thematic') thematicCnt++;
     }
-    let bestSpine = [];
-    for (const n of state.nodes) {
-      const ch = longestChain(n.id, new Set([n.id]));
-      if (ch.length > bestSpine.length || (ch.length === bestSpine.length && n.kind === 'idea')) bestSpine = ch;
+    const computeSpine = (pred) => {
+      const memo = new Map();
+      function longestChain(u, seen) {
+        if (memo.has(u)) return memo.get(u);
+        let best = [u];
+        const nu = state.nodeById.get(u);
+        for (const e of (state.adjOut.get(u) || [])) {
+          if (!pred(e)) continue;
+          if (seen.has(e.dst)) continue;
+          const nv = state.nodeById.get(e.dst);
+          if (!nu || !nv || nv.t <= nu.t) continue;
+          seen.add(e.dst);
+          const sub = longestChain(e.dst, seen);
+          seen.delete(e.dst);
+          if (1 + sub.length > best.length) best = [u, ...sub];
+        }
+        memo.set(u, best);
+        return best;
+      }
+      let out = [];
+      for (const n of state.nodes) {
+        if ((n.slug || '').startsWith('principia:pillar-')) continue;
+        const ch = longestChain(n.id, new Set([n.id]));
+        if (ch.length > out.length) out = ch;
+      }
+      return out;
+    };
+    let bestSpine = computeSpine(isVerifiedCausalEdge);
+    let spineVerifiedOnly = true;
+    if (bestSpine.length < 2) {
+      bestSpine = computeSpine(e => isStrictCausalRel(e.rel) && edgeBasis(e) !== 'thematic');
+      spineVerifiedOnly = false;
     }
     const spineStart = state.nodeById.get(bestSpine[0]);
     const spineEnd = state.nodeById.get(bestSpine[bestSpine.length - 1]);
+    const sampleIdxs = bestSpine.length <= 6
+      ? bestSpine.map((_, i) => i)
+      : [...new Set([0, Math.floor((bestSpine.length - 1) * 0.25), Math.floor((bestSpine.length - 1) * 0.5), Math.floor((bestSpine.length - 1) * 0.75), bestSpine.length - 1])];
+    const waypointText = sampleIdxs.map(i => {
+      const wn = state.nodeById.get(bestSpine[i]);
+      return wn ? `"${cleanShortTitle(wn, 30)}" (t=${wn.t})` : '';
+    }).filter(Boolean).join(' -> ');
 
     patterns.push({
       id: 'master-causal-spine',
-      tag: 'HIDDEN LINEAGE',
+      tag: spineVerifiedOnly ? 'VERIFIED LINEAGE' : 'CAUSAL LINEAGE',
       sev: 'sev-gold',
       metric: `${bestSpine.length}-step spine`,
-      title: `Your 4D Physics Research Directly Built Today's Weight Surgery`,
-      subtitle: `Longest unbroken ${bestSpine.length}-step causal chain from t=${spineStart ? spineStart.t : 0} to t=${spineEnd ? spineEnd.t : 0}.`,
-      finding: `Tracing strict forward-in-time causal links across all ${state.nodes.length} nodes reveals one unbroken ${bestSpine.length}-step master backbone: starting from "${spineStart ? cleanShortTitle(spineStart, 36) : ''}" (t=${spineStart ? spineStart.t : 0}) -> OMSC01 -> Causal Lightcones (#20) -> Timeless Wheeler-DeWitt & Block Relaxation (#57-#65, #80) -> Closed-Form Array Edit (#588) -> TS Weight Edit -> Gram-Schmidt Repair -> "${spineEnd ? cleanShortTitle(spineEnd, 36) : ''}" (t=${spineEnd ? spineEnd.t : 0}).`,
-      unlock: `Proves visually that your timeless 4D physics research and your Programmable Intelligence / Cortex engineering are not two separate tracks: they are one single mathematical pipeline.`,
-      action: `Keep cross-linking Cortex weight-engineering milestones directly to their Principia mathematical ancestors so future capabilities inherit formal proofs automatically.`,
+      title: `Verified ${bestSpine.length}-Step Causal Spine: ${spineStart ? cleanShortTitle(spineStart, 26) : ''} -> ${spineEnd ? cleanShortTitle(spineEnd, 26) : ''}`,
+      subtitle: `Longest unbroken ${bestSpine.length}-step strict forward-in-time verified causal chain (t=${spineStart ? spineStart.t : 0} to t=${spineEnd ? spineEnd.t : 0}).`,
+      finding: `Tracing strictly forward-in-time ${spineVerifiedOnly ? 'citation and code-proof' : 'causal'} edges across ${state.nodes.length} nodes (${citationCnt} citation-verified, ${codeProofCnt} code/proof-verified, ${thematicCnt} thematic links excluded from strict spines) yields a ${bestSpine.length}-step unbroken backbone: ${waypointText}.`,
+      unlock: `Separates machine-verified paper citations and Lean/code dependencies from thematic catalog bridges so every step on the master spine is auditable on disk.`,
+      action: `Keep new weight-engineering and physics milestones tagged with basis=citation or basis=code-proof when directly imported, and basis=thematic when only methodologically related.`,
       evidenceIds: bestSpine,
       mapLens: 'timeless-4d',
       buildScene() {
@@ -1445,14 +1488,13 @@ input[type="range"]::-webkit-slider-thumb {
         const totalW = cols * cw + (cols - 1) * gx;
         const totalH = rows * ch + (rows - 1) * gy;
         const banners = [
-          { x: 0, y: -totalH * 0.5 - 26, text: `THE ${bestSpine.length}-STEP MASTER CAUSAL SPINE (SNAKING BY CAUSAL TIME t)`, color: '#f5b841' }
+          { x: 0, y: -totalH * 0.5 - 26, text: `VERIFIED ${bestSpine.length}-STEP CAUSAL SPINE (CITATION & CODE-PROOF ONLY)`, color: '#f5b841' }
         ];
 
         bestSpine.forEach((id, idx) => {
           const n = state.nodeById.get(id);
           const r = Math.floor(idx / cols);
           const colRaw = idx % cols;
-          // Serpentine snake layout so every sequential arrow is short and crystal-clear!
           const col = (r % 2 === 0) ? colRaw : (cols - 1 - colRaw);
           const x = -totalW * 0.5 + col * (cw + gx) + cw * 0.5;
           const y = -totalH * 0.5 + r * (ch + gy) + ch * 0.5 + 10;
@@ -1464,13 +1506,84 @@ input[type="range"]::-webkit-slider-thumb {
           });
           if (idx > 0) {
             const prevId = bestSpine[idx - 1];
-            const e = state.edges.find(ed => ed.src === prevId && ed.dst === id);
-            links.push({ src: prevId, dst: id, rel: e ? e.rel : 'supports' });
+            const e = state.edges.find(ed => ed.src === prevId && ed.dst === id && isVerifiedCausalEdge(ed))
+              || state.edges.find(ed => ed.src === prevId && ed.dst === id && isStrictCausalRel(ed.rel));
+            const b = e ? edgeBasis(e) : 'untagged';
+            const bm = basisMeta(b);
+            const rs = relStyle(e ? e.rel : 'depends-on');
+            links.push({
+              src: prevId, dst: id, rel: e ? e.rel : 'depends-on', basis: b,
+              customLabel: bm.label ? `${rs.label} · ${bm.label}` : rs.label
+            });
           }
         });
         return finalizeScene(banners, cards, links);
       }
     });
+
+    // --- PATTERN 2B: Verified Weight-Surgery Proof Ancestry (Principia #1/#64/#300/#588 -> Cortex M1, Conductor & Loom) ---
+    const wsCols = [
+      { x: -410, title: 'PRINCIPIA ANCESTORS', color: '#38bdf8', slugs: ['paper:paper1', 'paper:paper64', 'paper:paper300', 'paper:paper588'] },
+      { x: 0,    title: 'CORTEX M1 VERIFIED PROOFS & EDITS', color: '#a78bfa', slugs: ['cortex:m1-ts-edit', 'cortex:m1-welch-cotrig-bound', 'cortex:m1-rns17-audit', 'cortex:m1-xq-repair', 'cortex:m1-prime-codes', 'cortex:m1-tp-rv50', 'cortex:m1-interference-lean'] },
+      { x: 410,  title: 'CONDUCTOR & LOOM DOWNSTREAM', color: '#34d399', slugs: ['conductor:rank1-row1178', 'conductor:proofs-lean4', 'conductor:measurement-audit', 'loom:m1-m2-superposition', 'loom:m3-q28-farkas-lean4', 'loom:m10-rank1-crystallize', 'loom:m11-capsule-om4d02'] }
+    ];
+    const wsNodeSet = new Set();
+    const wsPresent = [];
+    for (const col of wsCols) {
+      for (const sl of col.slugs) {
+        const n = state.nodeBySlug.get(sl);
+        if (n && !wsNodeSet.has(n.id)) { wsNodeSet.add(n.id); wsPresent.push(n); }
+      }
+    }
+    if (wsPresent.length >= 4) {
+      const wsEdges = state.edges.filter(e => wsNodeSet.has(e.src) && wsNodeSet.has(e.dst));
+      const wsCodeProof = wsEdges.filter(e => edgeBasis(e) === 'code-proof' || edgeBasis(e) === 'citation').length;
+      const wsThematic = wsEdges.filter(e => edgeBasis(e) === 'thematic').length;
+      const wsHes = (state.hyperedges || []).filter(he => (he.members || []).some(mid => wsNodeSet.has(mid)));
+      patterns.push({
+        id: 'weight-surgery-ancestry',
+        tag: 'PROOF ANCESTRY',
+        sev: 'sev-violet',
+        metric: `${wsCodeProof} code-proof · ${wsThematic} thematic`,
+        title: `Weight-Surgery Proof Ancestry: Principia #64/#300/#588 -> Cortex M1, Conductor & Loom`,
+        subtitle: `${wsPresent.length} nodes, ${wsCodeProof} direct code/proof edges, ${wsThematic} thematic bridges, and ${wsHes.length} |S|>=3 hyperedges.`,
+        finding: `Live edges separate direct CODE-PROOF bridges (Paper #64 -> Welch co-trigger & prime-code.md, Paper #300 -> 17-prime RNS Interference.lean, Paper #588 -> Cortex M1 TS, Paper #1 OMSC01 -> Loom M11 capsule) from ${wsThematic} THEMATIC methodological links (dashed) connecting #64/#300/#588 into omega-conductor (a484cef, 87 Lean 4) and omega-loom (v1.0.0 e1a58d1, 227 Lean 4).`,
+        unlock: `Shows at a glance which weight-engineering milestones already inherit kernel-checked Lean 4 proofs vs which share methodological ancestry awaiting direct formal imports.`,
+        action: `Promote dashed THEMATIC bridges into solid CODE-PROOF edges by importing shared Lean 4 margin/RNS lemmas directly into future Conductor and Loom proof suites.`,
+        evidenceIds: wsPresent.map(n => n.id),
+        mapLens: 'cortex-xor',
+        buildScene() {
+          const banners = wsCols.map(c => ({ x: c.x, y: -330, text: c.title, color: c.color }));
+          const cards = [], links = [];
+          const present = new Set();
+          for (const col of wsCols) {
+            const arr = col.slugs.map(sl => state.nodeBySlug.get(sl)).filter(Boolean);
+            const ch = 72, gap = 14;
+            const sy = -((arr.length * ch + Math.max(0, arr.length - 1) * gap) * 0.5) + ch * 0.5 + 10;
+            arr.forEach((n, i) => {
+              present.add(n.id);
+              const em = epMeta(n);
+              cards.push({
+                id: n.id, x: col.x, y: sy + i * (ch + gap), w: 286, h: ch,
+                accent: col.color, bg: epOf(n) === 'FORMALLY_PROVED' ? '#112233' : '#101a2c',
+                badge: `${em.short} · t=${n.t}`
+              });
+            });
+          }
+          for (const e of wsEdges) {
+            if (!present.has(e.src) || !present.has(e.dst)) continue;
+            const b = edgeBasis(e);
+            const bm = basisMeta(b);
+            const rs = relStyle(e.rel);
+            links.push({
+              src: e.src, dst: e.dst, rel: e.rel, basis: b,
+              customLabel: bm.label ? `${rs.label} · ${bm.label}` : rs.label
+            });
+          }
+          return finalizeScene(banners, cards, links);
+        }
+      });
+    }
 
     // --- PATTERN 3: Universal "Decoupling Wall" Motif Across 3 Domains ---
     const motifRows = [
@@ -1486,8 +1599,8 @@ input[type="range"]::-webkit-slider-thumb {
       },
       {
         label: '3. TIMELESS CODE GENERATION', color: '#34d399',
-        slugs: ['paper:paper60', 'paper:paper80', 'paper:paper61', 'paper:paper588'],
-        roles: ['Timeless Action Principle', 'Wall Hit (Prefix Impossibility)', 'Decoupled Fix (Block Relax)', 'Closed-Form Array Synthesis']
+        slugs: ['paper:paper60', 'paper:paper61', 'paper:paper65', 'paper:paper80'],
+        roles: ['Timeless Action Principle', 'Block Relax vs AR', 'Multi-Domain Code Blocks', 'BCG-TR 128/128 Real omc']
       }
     ];
     const motifIds = [];
@@ -2627,10 +2740,10 @@ input[type="range"]::-webkit-slider-thumb {
 
   function buildExamplePaths() {
     const examples = [
+      { label: 'Paper #64 (Welch/CRT) -> Fourier Prime Codes', src: 'paper:paper64', dst: 'cortex:m1-prime-codes' },
       { label: 'Paper #300 (17-Prime RNS) -> Surgical Recovery tp_rv50', src: 'paper:paper300', dst: 'cortex:m1-tp-rv50' },
-      { label: 'Paper #64 (Welch Wall) -> XOR Interference Spike', src: 'paper:paper64', dst: 'cortex:m1-xor-interference' },
-      { label: 'Physics-0 Discovery Engine -> Fourier Prime Codes (18 hops)', src: 'mm:2026-10-03-physics-0-discovery-engine', dst: 'cortex:m1-prime-codes' },
-      { label: 'ADR 0047 OpenHumanity -> Interplane Forge', src: 'adr:0047', dst: 'repo:interplane.io' }
+      { label: 'Paper #570 -> SU(3) Yang-Mills #589 (12-step citation spine)', src: 'paper:paper570', dst: 'paper:paper589' },
+      { label: 'Loom M1/M2 Superposition -> M11 OMSC01 Capsule', src: 'loom:m1-m2-superposition', dst: 'loom:m11-capsule-om4d02' }
     ];
     const el = document.getElementById('example-paths'); el.innerHTML = '';
     for (const ex of examples) {
@@ -2855,8 +2968,10 @@ input[type="range"]::-webkit-slider-thumb {
     directEdges.slice(0, 26).forEach(e => {
       const oid = isUp ? e.src : e.dst; seen.add(oid);
       const nd = state.nodeById.get(oid), rs = relStyle(e.rel);
+      const b = edgeBasis(e), bm = basisMeta(b);
+      const basisPill = bm.label ? `<span class="pill" style="color:${bm.color};border-color:${bm.color};margin-left:4px;">${escHtml(bm.label)}</span>` : '';
       const div = document.createElement('div'); div.className = 'list-item';
-      div.innerHTML = `<div class="li-head"><span>${escHtml(nd ? cleanShortTitle(nd, 36) : '#' + oid)}</span><span class="pill human" style="color:${rs.color};border-color:${rs.color};">${escHtml(rs.label)}</span></div><div class="li-sub">${escHtml(nd ? domainOf(nd).short : '')}</div>`;
+      div.innerHTML = `<div class="li-head"><span>${escHtml(nd ? cleanShortTitle(nd, 34) : '#' + oid)}</span><span><span class="pill human" style="color:${rs.color};border-color:${rs.color};">${escHtml(rs.label)}</span>${basisPill}</span></div><div class="li-sub">${escHtml(nd ? domainOf(nd).short : '')}</div>`;
       div.onclick = () => selectNode(oid, true, true);
       ul.appendChild(div);
     });
@@ -3169,8 +3284,12 @@ input[type="range"]::-webkit-slider-thumb {
       const p1 = worldToScreen2(x1, y1), p2 = worldToScreen2(x2, y2);
       const isHov = state.hoveredId != null && (lk.src === state.hoveredId || lk.dst === state.hoveredId);
       const isSel = state.selectedId != null && (lk.src === state.selectedId || lk.dst === state.selectedId);
-      const alpha = (state.hoveredId != null || state.selectedId != null) ? (isHov || isSel ? 0.98 : 0.25) : 0.86;
-      drawCurvedEdge(p1.sx, p1.sy, p2.sx, p2.sy, rs.color, isHov || isSel ? 2.9 : 2.0, rs.dash, alpha, 0.06, true, lk.customLabel || rs.label, placedLbl, cardRects);
+      const isThematic = lk.basis === 'thematic';
+      const baseAlpha = isThematic ? 0.62 : 0.86;
+      const alpha = (state.hoveredId != null || state.selectedId != null) ? (isHov || isSel ? 0.98 : 0.25) : baseAlpha;
+      const strokeCol = isThematic ? '#94a3b8' : rs.color;
+      const dash = isThematic ? [5, 4] : rs.dash;
+      drawCurvedEdge(p1.sx, p1.sy, p2.sx, p2.sy, strokeCol, isHov || isSel ? 2.9 : (isThematic ? 1.6 : 2.0), dash, alpha, 0.06, true, lk.customLabel || rs.label, placedLbl, cardRects);
     }
 
     // Crisp Adaptive Pattern Cards (zero clipping at any zoom)
