@@ -40,8 +40,11 @@ note 42=contra_edges, 43=interf_edges, 44=tsv_cols, 45=tmp_ep, 46=tmp_disp
 note 47=tmp_ccls, 48=tmp_cdisp, 49=tmp_moff, 50=tmp_mlen, 51=tmp_poff, 52=tmp_plen
 note 53=tmp_t, 54=tmp_z, 55=tmp_wt, 56=tmp_g, 57=tmp_nmem, 58=tmp_soff, 59=tmp_slen
 note 60=tmp_roff, 61=tmp_rlen, 62=tmp_pass, 63=tmp_id
+note 64=src_nc, 65=src_ec, 66=src_hc, 67=src_mc, 68=src_sb
+note 69=src_noff, 70=src_eoff, 71=src_hoff, 72=src_moff, 73=src_soff
 global m4_st ulong 80
 global m4_i64 long 8
+global m4_idmap uint 16385
 
 note Output, path, and temporary buffers
 global m4_obuf uchar 65536
@@ -206,6 +209,7 @@ text tc_impact "impact"
 text tc_verify "verify"
 text tc_export_om "export-om"
 text tc_export_json "export-json"
+text tc_merge_slab "merge-slab"
 
 note OM4D02 Epistemic state names (1..6)
 text tep_fp "FORMALLY_PROVED"
@@ -253,7 +257,7 @@ text th_om4d2_13 "record_type\tslug_or_src\tkind_or_dst\trel_or_title\tx_or_weig
 text th_om4d2_14 "record_type\tslug_or_src\tkind_or_dst\trel_or_title\tx_or_weight\ty_or_gauge\tz_evid\tt_causal\tepistemic_state\tdisposition\tsha256_or_metric\tprovenance\tclaim_disposition\tcomp_class"
 
 note Error messages
-text err_usage "om4d: usage: om4d <init|init2|migrate|ingest|ingest2|add-node|add-link|add-hyperedge|stats|find|cone|holonomy|path|impact|verify|export-om|export-json> <slab> ...\n"
+text err_usage "om4d: usage: om4d <init|init2|migrate|ingest|ingest2|merge-slab|add-node|add-link|add-hyperedge|stats|find|cone|holonomy|path|impact|verify|export-om|export-json> <slab> ...\n"
 text err_io "om4d: error: I/O failure\n"
 text err_mem "om4d: error: pool allocation failure\n"
 text err_fmt "om4d: error: invalid OM4D01/OM4D02 format or bounds\n"
@@ -279,6 +283,7 @@ text o_nodes_k " nodes="
 text o_verify_ok "VERIFY OK nodes="
 text o_ingest_ok "INGEST OK nodes="
 text o_ingest2_ok "INGEST2 OK nodes="
+text o_merge_ok "MERGE_SLAB OK nodes="
 text o_addn_ok "ADD_NODE OK id="
 text o_addl_ok "ADD_LINK OK edge_id="
 text o_addh_ok "ADD_HYPEREDGE OK he_id="
@@ -5045,4 +5050,631 @@ fn m4_op_export_json to void
   m4_puts j_st_hc
   m4_puts j_st_end
   m4_flush
+end
+
+note === OM4D02 Slab Federation (merge-slab <dst.om4d2> <src.om4d2>) ===
+
+fn m4_fnv_slab h ulong off ulong n ulong to ulong
+  for i ulong n bound 4096
+    h = mul xor h ulong get m4_slab add off i M4_FNV_PRM
+  end
+  ret h
+end
+
+fn m4_str_add_slab off ulong n ulong to ulong
+  cur = get m4_st 4
+  if gt n sub M4_MAX_STR cur
+    m4_die err_cap 65
+  end
+  for i ulong n bound 4096
+    put m4_str add cur i get m4_slab add off i
+  end
+  put m4_st 4 add cur n
+  ret cur
+end
+
+fn m4_slug_eq_slab id ulong off ulong n ulong to bool
+  if ne ulong get n_slen id n
+    ret false
+  end
+  so = ulong get n_soff id
+  for i ulong n bound 256
+    if ne get m4_str add so i get m4_slab add off i
+      ret false
+    end
+  end
+  ret true
+end
+
+fn m4_slug_find_slab off ulong n ulong to ulong
+  h = m4_fnv_slab M4_FNV_OFF off n
+  slot = and h M4_HASH_MASK
+  for step ulong M4_HASH_CAP bound 32768
+    q = and add slot step M4_HASH_MASK
+    cur = ulong get slug_ht q
+    if eq cur ulong 0
+      ret ulong 0
+    end
+    if eq get n_sfnv cur h
+      if m4_slug_eq_slab cur off n
+        ret cur
+      end
+    end
+  end
+  ret ulong 0
+end
+
+fn m4_he_slug_eq_slab hid ulong off ulong n ulong to bool
+  if ne ulong get h_slen hid n
+    ret false
+  end
+  so = ulong get h_soff hid
+  for i ulong n bound 128
+    if ne get m4_str add so i get m4_slab add off i
+      ret false
+    end
+  end
+  ret true
+end
+
+fn m4_he_find_slab off ulong n ulong to ulong
+  h = m4_fnv_slab M4_FNV_OFF off n
+  hc = get m4_st 38
+  for i ulong hc bound 16384
+    hid = add i ulong 1
+    if eq get h_sfnv hid h
+      if m4_he_slug_eq_slab hid off n
+        ret hid
+      end
+    end
+  end
+  ret ulong 0
+end
+
+fn m4_merge_check_src_hdr sz ulong to void
+  if lt sz M4_HDR2_SZ
+    m4_die err_fmt 65
+  end
+  if ne m4_slab_rd64 ulong 0 M4_MAGIC2_U64
+    m4_die err_fmt 65
+  end
+  hcrc = m4_crc_slab ulong 0 ulong 92
+  if ne ulong hcrc m4_slab_rd32 ulong 92
+    m4_die err_crc 65
+  end
+  if ne m4_slab_rd32 ulong 8 ulong 2
+    m4_die err_fmt 65
+  end
+  if ne m4_slab_rd32 ulong 12 ulong 0
+    m4_die err_fmt 65
+  end
+  if ne m4_slab_rd64 ulong 80 ulong 0
+    m4_die err_fmt 65
+  end
+  nc = m4_slab_rd32 ulong 16
+  ec = m4_slab_rd32 ulong 20
+  hc = m4_slab_rd32 ulong 24
+  mc = m4_slab_rd32 ulong 28
+  sb = m4_slab_rd32 ulong 32
+  cc = m4_slab_rd32 ulong 36
+  if or gt nc M4_MAX_NODES or gt ec M4_MAX_EDGES gt sb M4_MAX_STR
+    m4_die err_cap 65
+  end
+  if or gt hc M4_MAX_HE gt mc M4_MAX_HMEM
+    m4_die err_cap 65
+  end
+  if ne cc M4_C_CONE
+    m4_die err_fmt 65
+  end
+  put m4_st 64 nc
+  put m4_st 65 ec
+  put m4_st 66 hc
+  put m4_st 67 mc
+  put m4_st 68 sb
+end
+
+fn m4_merge_check_src_framing sz ulong to void
+  nc = get m4_st 64
+  ec = get m4_st 65
+  hc = get m4_st 66
+  mc = get m4_st 67
+  sb = get m4_st 68
+  noff = m4_slab_rd64 ulong 40
+  eoff = m4_slab_rd64 ulong 48
+  hoff = m4_slab_rd64 ulong 56
+  moff = m4_slab_rd64 ulong 64
+  soff = m4_slab_rd64 ulong 72
+  if ne noff M4_HDR2_SZ
+    m4_die err_fmt 65
+  end
+  if ne eoff add noff mul nc M4_NODE2_SZ
+    m4_die err_fmt 65
+  end
+  if ne hoff add eoff mul ec M4_EDGE2_SZ
+    m4_die err_fmt 65
+  end
+  if ne moff add hoff mul hc M4_HE_SZ
+    m4_die err_fmt 65
+  end
+  if ne soff add moff mul mc ulong 4
+    m4_die err_fmt 65
+  end
+  if ne sz add soff sb
+    m4_die err_fmt 65
+  end
+  pcrc = uint 0
+  if gt sz M4_HDR2_SZ
+    pcrc = m4_crc_slab M4_HDR2_SZ sub sz M4_HDR2_SZ
+  end
+  if ne ulong pcrc m4_slab_rd32 ulong 88
+    m4_die err_crc 65
+  end
+  put m4_st 69 noff
+  put m4_st 70 eoff
+  put m4_st 71 hoff
+  put m4_st 72 moff
+  put m4_st 73 soff
+end
+
+fn m4_merge_check_node2_strs base ulong to void
+  sb = get m4_st 68
+  soff = get m4_st 73
+  so = m4_slab_rd32 add base ulong 32
+  sl = m4_slab_rd32 add base ulong 36
+  if or eq sl ulong 0 gt sl ulong 128
+    m4_die err_fmt 65
+  end
+  if or gt so sb gt sl sub sb so
+    m4_die err_fmt 65
+  end
+  toff = m4_slab_rd32 add base ulong 40
+  tl = m4_slab_rd32 add base ulong 44
+  if or eq tl ulong 0 gt tl ulong 256
+    m4_die err_fmt 65
+  end
+  if or gt toff sb gt tl sub sb toff
+    m4_die err_fmt 65
+  end
+  po = m4_slab_rd32 add base ulong 48
+  pl = m4_slab_rd32 add base ulong 52
+  if or eq pl ulong 0 gt pl ulong 512
+    m4_die err_fmt 65
+  end
+  if or gt po sb gt pl sub sb po
+    m4_die err_fmt 65
+  end
+  mo = m4_slab_rd32 add base ulong 56
+  ml = m4_slab_rd32 add base ulong 60
+  if gt ml ulong 512
+    m4_die err_fmt 65
+  end
+  if gt ml ulong 0
+    if or gt mo sb gt ml sub sb mo
+      m4_die err_fmt 65
+    end
+  end
+  h = M4_FNV_OFF
+  h = m4_fnv_slab h add soff so sl
+  h = m4_fnv_byte h ulong 31
+  h = m4_fnv_slab h add soff toff tl
+  h = m4_fnv_byte h ulong 31
+  h = m4_fnv_slab h add soff po pl
+  if ne h m4_slab_rd64 add base ulong 24
+    m4_die err_fnv 65
+  end
+end
+
+fn m4_merge_commit_node2_strs id ulong base ulong to void
+  soff = get m4_st 73
+  so = m4_slab_rd32 add base ulong 32
+  sl = m4_slab_rd32 add base ulong 36
+  dso = m4_str_add_slab add soff so sl
+  put n_soff id uint dso
+  put n_slen id uint sl
+  toff = m4_slab_rd32 add base ulong 40
+  tl = m4_slab_rd32 add base ulong 44
+  dto = m4_str_add_slab add soff toff tl
+  put n_toff id uint dto
+  put n_tlen id uint tl
+  po = m4_slab_rd32 add base ulong 48
+  pl = m4_slab_rd32 add base ulong 52
+  dpo = m4_str_add_slab add soff po pl
+  put n_poff id uint dpo
+  put n_plen id uint pl
+  mo = m4_slab_rd32 add base ulong 56
+  ml = m4_slab_rd32 add base ulong 60
+  dmo = ulong 0
+  if gt ml ulong 0
+    dmo = m4_str_add_slab add soff mo ml
+  end
+  put n_moff id uint dmo
+  put n_mlen id uint ml
+  put n_sfnv id m4_fnv_str M4_FNV_OFF dso sl
+  put n_fnv id m4_node_fnv id
+  if not m4_slug_insert id
+    m4_die err_fmt 65
+  end
+end
+
+fn m4_merge_commit_node2 sid ulong base ulong to void
+  nc = get m4_st 2
+  if ge nc M4_MAX_NODES
+    m4_die err_cap 65
+  end
+  id = add nc ulong 1
+  put m4_st 2 id
+  put n_kind id uint m4_slab_rd32 add base ulong 4
+  put n_x id m4_u32_to_i32 m4_slab_rd32 add base ulong 8
+  put n_y id m4_u32_to_i32 m4_slab_rd32 add base ulong 12
+  put n_z id m4_u32_to_i32 m4_slab_rd32 add base ulong 16
+  put n_t id m4_u32_to_i32 m4_slab_rd32 add base ulong 20
+  put n_ep id get m4_slab add base ulong 64
+  put n_disp id get m4_slab add base ulong 65
+  put n_ccls id get m4_slab add base ulong 66
+  put n_cdisp id get m4_slab add base ulong 67
+  m4_merge_commit_node2_strs id base
+  put m4_idmap sid uint id
+  put m4_st 10 add get m4_st 10 ulong 1
+end
+
+fn m4_merge_one_node2 sid ulong base ulong to void
+  for k ulong 76
+    put m4_rec k get m4_slab add base k
+  end
+  rcrc = m4_crc_rec ulong 76
+  if ne ulong rcrc m4_slab_rd32 add base ulong 76
+    m4_die err_crc 65
+  end
+  if ne m4_slab_rd32 base sid
+    m4_die err_fmt 65
+  end
+  kd = m4_slab_rd32 add base ulong 4
+  if gt kd ulong 6
+    m4_die err_fmt 65
+  end
+  if ne m4_slab_rd32 add base ulong 68 ulong 0
+    m4_die err_fmt 65
+  end
+  if ne m4_slab_rd32 add base ulong 72 ulong 0
+    m4_die err_fmt 65
+  end
+  zv = m4_u32_to_i32 m4_slab_rd32 add base ulong 16
+  tt = m4_u32_to_i32 m4_slab_rd32 add base ulong 20
+  if lt tt long 0
+    m4_die err_fmt 65
+  end
+  ep = ulong get m4_slab add base ulong 64
+  dp = ulong get m4_slab add base ulong 65
+  cc = ulong get m4_slab add base ulong 66
+  cd = ulong get m4_slab add base ulong 67
+  if gt cc ulong 8
+    m4_die err_fmt 65
+  end
+  m4_check_epistemic ep dp cd zv
+  m4_merge_check_node2_strs base
+  soff = get m4_st 73
+  so = m4_slab_rd32 add base ulong 32
+  sl = m4_slab_rd32 add base ulong 36
+  ex = m4_slug_find_slab add soff so sl
+  if ne ex ulong 0
+    put m4_idmap sid uint ex
+    put m4_st 11 add get m4_st 11 ulong 1
+    ret
+  end
+  m4_merge_commit_node2 sid base
+end
+
+fn m4_merge_edge2_meta_ok ds ulong dd ulong r ulong base ulong to void
+  sb = get m4_st 68
+  soff = get m4_st 73
+  po = m4_slab_rd32 add base ulong 20
+  pl = m4_slab_rd32 add base ulong 24
+  if or eq pl ulong 0 gt pl ulong 512
+    m4_die err_fmt 65
+  end
+  if or gt po sb gt pl sub sb po
+    m4_die err_fmt 65
+  end
+  mo = m4_slab_rd32 add base ulong 28
+  ml = m4_slab_rd32 add base ulong 32
+  if gt ml ulong 512
+    m4_die err_fmt 65
+  end
+  if gt ml ulong 0
+    if or gt mo sb gt ml sub sb mo
+      m4_die err_fmt 65
+    end
+  end
+  ep = ulong get m4_slab add base ulong 36
+  dp = ulong get m4_slab add base ulong 37
+  cc = ulong get m4_slab add base ulong 38
+  cd = ulong get m4_slab add base ulong 39
+  if gt cc ulong 8
+    m4_die err_fmt 65
+  end
+  m4_check_epistemic_base ep dp cd
+  if eq r ulong 4
+    if eq ep ulong 1
+      if ne get n_ep ds uchar 1
+        m4_die err_epistemic 73
+      end
+    end
+  end
+  tt = m4_u32_to_i32 m4_slab_rd32 add base ulong 52
+  if lt tt long 0
+    m4_die err_fmt 65
+  end
+  h = M4_FNV_OFF
+  h = m4_fnv_str h ulong get n_soff ds ulong get n_slen ds
+  h = m4_fnv_byte h ulong 31
+  h = m4_fnv_str h ulong get n_soff dd ulong get n_slen dd
+  h = m4_fnv_byte h ulong 31
+  h = m4_rel_fnv h r
+  h = m4_fnv_byte h ulong 31
+  h = m4_fnv_slab h add soff po pl
+  if ne h m4_slab_rd64 add base ulong 40
+    m4_die err_fnv 65
+  end
+end
+
+fn m4_merge_commit_edge2 ds ulong dd ulong base ulong to void
+  ec = get m4_st 3
+  if ge ec M4_MAX_EDGES
+    m4_die err_cap 65
+  end
+  eid = add ec ulong 1
+  put m4_st 3 eid
+  soff = get m4_st 73
+  po = m4_slab_rd32 add base ulong 20
+  pl = m4_slab_rd32 add base ulong 24
+  dpo = m4_str_add_slab add soff po pl
+  mo = m4_slab_rd32 add base ulong 28
+  ml = m4_slab_rd32 add base ulong 32
+  dmo = ulong 0
+  if gt ml ulong 0
+    dmo = m4_str_add_slab add soff mo ml
+  end
+  r = m4_slab_rd32 add base ulong 8
+  put e_src eid uint ds
+  put e_dst eid uint dd
+  put e_rel eid uint r
+  put e_wt eid uint m4_slab_rd32 add base ulong 12
+  put e_g eid uint m4_slab_rd32 add base ulong 16
+  put e_poff eid uint dpo
+  put e_plen eid uint pl
+  put e_moff eid uint dmo
+  put e_mlen eid uint ml
+  put e_ep eid get m4_slab add base ulong 36
+  put e_disp eid get m4_slab add base ulong 37
+  put e_ccls eid get m4_slab add base ulong 38
+  put e_cdisp eid get m4_slab add base ulong 39
+  put e_t eid m4_u32_to_i32 m4_slab_rd32 add base ulong 52
+  put e_fnv eid m4_edge_fnv eid
+  if eq r ulong 3
+    put n_sup_out ds uint dd
+  end
+  put m4_st 12 add get m4_st 12 ulong 1
+end
+
+fn m4_merge_one_edge2 seid ulong base ulong to void
+  for k ulong 60
+    put m4_rec k get m4_slab add base k
+  end
+  rcrc = m4_crc_rec ulong 60
+  if ne ulong rcrc m4_slab_rd32 add base ulong 60
+    m4_die err_crc 65
+  end
+  if ne m4_slab_rd32 add base ulong 48 seid
+    m4_die err_fmt 65
+  end
+  if ne m4_slab_rd32 add base ulong 56 ulong 0
+    m4_die err_fmt 65
+  end
+  src_nc = get m4_st 64
+  ss = m4_slab_rd32 base
+  sd = m4_slab_rd32 add base ulong 4
+  if or eq ss ulong 0 gt ss src_nc
+    m4_die err_fmt 65
+  end
+  if or eq sd ulong 0 gt sd src_nc
+    m4_die err_fmt 65
+  end
+  ds = ulong get m4_idmap ss
+  dd = ulong get m4_idmap sd
+  r = m4_slab_rd32 add base ulong 8
+  w = m4_slab_rd32 add base ulong 12
+  g = m4_slab_rd32 add base ulong 16
+  m4_merge_edge2_meta_ok ds dd r base
+  m4_check_edge_local ds dd r w g
+  ex = m4_edge_exists ds dd r g
+  if ne ex ulong 0
+    put m4_st 13 add get m4_st 13 ulong 1
+    ret
+  end
+  m4_merge_commit_edge2 ds dd base
+end
+
+fn m4_merge_map_he_members s_moff ulong mcnt ulong to void
+  if or lt mcnt ulong 3 gt mcnt ulong 64
+    m4_die err_he_arity 74
+  end
+  src_mc = get m4_st 67
+  if or gt s_moff src_mc gt mcnt sub src_mc s_moff
+    m4_die err_fmt 65
+  end
+  src_nc = get m4_st 64
+  moff_b = get m4_st 72
+  for i ulong mcnt bound 64
+    su = m4_slab_rd32 add moff_b mul add s_moff i ulong 4
+    if or eq su ulong 0 gt su src_nc
+      m4_die err_he_arity 74
+    end
+    du = ulong get m4_idmap su
+    for j ulong i bound 64
+      if eq du ulong get he_tmp_m j
+        m4_die err_he_arity 74
+      end
+    end
+    put he_tmp_m i uint du
+  end
+end
+
+fn m4_merge_check_he_strs base ulong to void
+  sb = get m4_st 68
+  so = m4_slab_rd32 add base ulong 24
+  sl = m4_slab_rd32 add base ulong 28
+  if or eq sl ulong 0 gt sl ulong 128
+    m4_die err_fmt 65
+  end
+  if or gt so sb gt sl sub sb so
+    m4_die err_fmt 65
+  end
+  ro = m4_slab_rd32 add base ulong 32
+  rl = m4_slab_rd32 add base ulong 36
+  if or eq rl ulong 0 gt rl ulong 128
+    m4_die err_fmt 65
+  end
+  if or gt ro sb gt rl sub sb ro
+    m4_die err_fmt 65
+  end
+  mo = m4_slab_rd32 add base ulong 40
+  ml = m4_slab_rd32 add base ulong 44
+  if gt ml ulong 512
+    m4_die err_fmt 65
+  end
+  if gt ml ulong 0
+    if or gt mo sb gt ml sub sb mo
+      m4_die err_fmt 65
+    end
+  end
+  po = m4_slab_rd32 add base ulong 48
+  pl = m4_slab_rd32 add base ulong 52
+  if or eq pl ulong 0 gt pl ulong 512
+    m4_die err_fmt 65
+  end
+  if or gt po sb gt pl sub sb po
+    m4_die err_fmt 65
+  end
+end
+
+fn m4_merge_commit_he2_strs hid ulong base ulong to void
+  soff = get m4_st 73
+  so = m4_slab_rd32 add base ulong 24
+  sl = m4_slab_rd32 add base ulong 28
+  dso = m4_str_add_slab add soff so sl
+  put h_soff hid uint dso
+  put h_slen hid uint sl
+  put h_sfnv hid m4_fnv_str M4_FNV_OFF dso sl
+  ro = m4_slab_rd32 add base ulong 32
+  rl = m4_slab_rd32 add base ulong 36
+  dro = m4_str_add_slab add soff ro rl
+  put h_roff hid uint dro
+  put h_rlen hid uint rl
+  mo = m4_slab_rd32 add base ulong 40
+  ml = m4_slab_rd32 add base ulong 44
+  dmo = ulong 0
+  if gt ml ulong 0
+    dmo = m4_str_add_slab add soff mo ml
+  end
+  put h_mtoff hid uint dmo
+  put h_mtlen hid uint ml
+  po = m4_slab_rd32 add base ulong 48
+  pl = m4_slab_rd32 add base ulong 52
+  dpo = m4_str_add_slab add soff po pl
+  put h_poff hid uint dpo
+  put h_plen hid uint pl
+end
+
+fn m4_merge_commit_he2 base ulong mcnt ulong to void
+  hc = get m4_st 38
+  mc = get m4_st 39
+  if ge hc M4_MAX_HE
+    m4_die err_cap 65
+  end
+  if gt mcnt sub M4_MAX_HMEM mc
+    m4_die err_cap 65
+  end
+  hid = add hc ulong 1
+  put m4_st 38 hid
+  for i ulong mcnt bound 64
+    put h_mem add mc i get he_tmp_m i
+  end
+  put m4_st 39 add mc mcnt
+  put h_moff hid uint mc
+  put h_mcnt hid uint mcnt
+  put h_wt hid uint m4_slab_rd32 add base ulong 12
+  put h_g hid uint m4_slab_rd32 add base ulong 16
+  put h_t hid m4_u32_to_i32 m4_slab_rd32 add base ulong 20
+  put h_ep hid get m4_slab add base ulong 56
+  put h_disp hid get m4_slab add base ulong 57
+  put h_ccls hid get m4_slab add base ulong 58
+  put h_cdisp hid get m4_slab add base ulong 59
+  m4_merge_commit_he2_strs hid base
+  put m4_st 40 add get m4_st 40 ulong 1
+end
+
+fn m4_merge_one_he2 shid ulong base ulong to void
+  for k ulong 60
+    put m4_rec k get m4_slab add base k
+  end
+  rcrc = m4_crc_rec ulong 60
+  if ne ulong rcrc m4_slab_rd32 add base ulong 60
+    m4_die err_crc 65
+  end
+  if ne m4_slab_rd32 base shid
+    m4_die err_fmt 65
+  end
+  s_moff = m4_slab_rd32 add base ulong 4
+  mcnt = m4_slab_rd32 add base ulong 8
+  wt = m4_slab_rd32 add base ulong 12
+  g = m4_slab_rd32 add base ulong 16
+  if or eq wt ulong 0 gt wt ulong 1000
+    m4_die err_fmt 65
+  end
+  if gt g ulong 3
+    m4_die err_fmt 65
+  end
+  tt = m4_u32_to_i32 m4_slab_rd32 add base ulong 20
+  if lt tt long 0
+    m4_die err_fmt 65
+  end
+  ep = ulong get m4_slab add base ulong 56
+  dp = ulong get m4_slab add base ulong 57
+  cc = ulong get m4_slab add base ulong 58
+  cd = ulong get m4_slab add base ulong 59
+  if gt cc ulong 8
+    m4_die err_fmt 65
+  end
+  m4_check_epistemic_base ep dp cd
+  m4_merge_check_he_strs base
+  m4_merge_map_he_members s_moff mcnt
+  soff = get m4_st 73
+  so = m4_slab_rd32 add base ulong 24
+  sl = m4_slab_rd32 add base ulong 28
+  ex = m4_he_find_slab add soff so sl
+  if ne ex ulong 0
+    put m4_st 41 add get m4_st 41 ulong 1
+    ret
+  end
+  m4_merge_commit_he2 base mcnt
+end
+
+fn m4_merge_slab_buf sz ulong to void
+  m4_merge_check_src_hdr sz
+  m4_merge_check_src_framing sz
+  snc = get m4_st 64
+  sec = get m4_st 65
+  shc = get m4_st 66
+  snoff = get m4_st 69
+  seoff = get m4_st 70
+  shoff = get m4_st 71
+  for i ulong snc bound 16384
+    m4_merge_one_node2 add i ulong 1 add snoff mul i M4_NODE2_SZ
+  end
+  for j ulong sec bound 65536
+    m4_merge_one_edge2 add j ulong 1 add seoff mul j M4_EDGE2_SZ
+  end
+  for h ulong shc bound 16384
+    m4_merge_one_he2 add h ulong 1 add shoff mul h M4_HE_SZ
+  end
 end

@@ -1166,6 +1166,7 @@ input[type="range"]::-webkit-slider-thumb {
     patterns: [],
     activePatternIdx: 0,
     patternScene: null, // { banners, cards, links, bounds }
+    gaps: null,
 
     viewMode: 'patterns', // 'patterns' | 'flow' | 'map' | 'space4d'
     activeLens: 'keystones',
@@ -1345,7 +1346,8 @@ input[type="range"]::-webkit-slider-thumb {
   function classifyDomain(n) {
     const sl = (n.slug || '').toLowerCase();
     const t = `${n.slug} ${n.title} ${n.source}`.toLowerCase();
-    if (sl.startsWith('cortex:') || sl.startsWith('conductor:') || sl.startsWith('loom:') || sl.startsWith('strand:') || sl.startsWith('spine:') || sl.startsWith('eval:m12_') || sl.startsWith('tool:loom_') || sl === 'repo:omega-conductor' || sl === 'repo:omega-loom' || n.kind === 'cortex-circuit' || sl === 'paper:paper588' || sl === 'paper:paper300' || sl === 'paper:paper64') return 'cortex';
+    if (sl.startsWith('cortex:') || sl.startsWith('conductor:') || sl.startsWith('loom:') || sl.startsWith('strand:') || sl.startsWith('spine:') || sl.startsWith('eval:m12_') || sl.startsWith('tool:loom_') || sl.startsWith('om4c01:') || sl.startsWith('queue:') || sl.startsWith('lineage:') || sl === 'repo:omega-conductor' || sl === 'repo:omega-loom' || n.kind === 'cortex-circuit' || sl === 'paper:paper588' || sl === 'paper:paper300' || sl === 'paper:paper64') return 'cortex';
+    if (sl.startsWith('wire:') || sl.startsWith('ms:') || sl.startsWith('cap:') || sl.startsWith('fail:m9_') || sl.startsWith('tool:om3_om4')) return 'silicon';
     if (sl.startsWith('session:')) return 'sessions';
     if (sl === 'principia:pillar-ym' || sl === 'principia:pillar-timeless-hec' || sl === 'principia:paused-67-69') return 'physics4d';
     if (sl.startsWith('principia:') || sl.startsWith('disc:')) return 'principia';
@@ -2460,6 +2462,125 @@ input[type="range"]::-webkit-slider-thumb {
           return finalizeScene(banners, cards, links);
         }
       });
+    }
+
+    // --- OM-3/OM-4 GAP RADAR & SELF-IMPROVEMENT LINEAGE ---
+    {
+      const rTruncIds = new Set();
+      const citedPaperIds = new Set();
+      for (const e of state.edges) {
+        const hay = `${e.prov || ''} ${e.metric || ''}`;
+        if (hay.includes('R_trunc=1')) rTruncIds.add(e.dst);
+        if (hay.includes('basis=citation')) {
+          const sn = state.nodeById.get(e.src), dn = state.nodeById.get(e.dst);
+          if (sn && sn.kind === 'paper') citedPaperIds.add(sn.id);
+          if (dn && dn.kind === 'paper') citedPaperIds.add(dn.id);
+        }
+      }
+      for (const n of state.nodes) {
+        const hay = `${n.metric || ''} ${n.source || ''}`;
+        if (hay.includes('R_trunc=1')) rTruncIds.add(n.id);
+      }
+      const unencapsPapers = allPaperNodes.filter(p => rTruncIds.has(p.id));
+      const zeroCitePapers = allPaperNodes.filter(p => !citedPaperIds.has(p.id));
+      const queueNodes = state.nodes.filter(n => (n.slug || '').startsWith('queue:'));
+      const wireNodes = state.nodes.filter(n => (n.slug || '').startsWith('wire:'));
+      const msNodes = state.nodes.filter(n => (n.slug || '').startsWith('ms:'));
+      const capNodes = state.nodes.filter(n => (n.slug || '').startsWith('cap:m9_') || (n.slug || '').startsWith('om4c01:'));
+      const cycleNodes = state.nodes.filter(n => (n.slug || '').startsWith('cap:m9_cycle'));
+      const rejectedM9 = state.nodes.filter(n => (n.slug || '').startsWith('fail:m9_') || (n.disposition === 'REJECTED_ARCHIVE' && epOf(n) === 'CONTRADICTED'));
+      const om34All = state.nodes.filter(n => {
+        const sl = n.slug || '';
+        const txt = `${n.title || ''} ${n.metric || ''}`;
+        return sl.startsWith('wire:') || sl.startsWith('ms:') || sl.startsWith('cap:') || sl.startsWith('om4c01:') || sl.startsWith('tool:om3_om4') || sl.startsWith('tool:loom_om4') || txt.includes('OMWN01') || txt.includes('OMWD01') || txt.includes('OM3C01') || txt.includes('OM4C01');
+      });
+
+      if (om34All.length > 0 || queueNodes.length > 0 || unencapsPapers.length > 0) {
+        const unencapsList = unencapsPapers.map(n => n.slug).join(', ') || 'none';
+        const queueList = queueNodes.map(n => `${n.slug.replace('queue:', '')} (${n.metric || 'queued'})`).join(', ') || 'none';
+        const wireLabels = wireNodes.map(n => n.slug.replace('wire:', '').toUpperCase()).join('/') || 'OMWN01/OMWD01/OM3C01/OM4C01';
+        const cyc1 = state.nodeBySlug.get('cap:m9_cycle1_mobius_zeta_unit');
+        const cyc2 = state.nodeBySlug.get('cap:m9_cycle2_composed_mz_case270');
+        const retentionLine = (cyc1 && cyc2)
+          ? `Cycle 1 (${cyc1.metric || 'indiv=6/6'}) -> Cycle 2 (${cyc2.metric || 'dep=cycle1'}) strictly enforced individual retention with ${rejectedM9.length} rejected attempt${rejectedM9.length === 1 ? '' : 's'} preserved in REJECTED_ARCHIVE`
+          : `${cycleNodes.length} accepted self-improvement cycle node${cycleNodes.length === 1 ? '' : 's'} with ${rejectedM9.length} preserved REJECTED_ARCHIVE breaker witness${rejectedM9.length === 1 ? '' : 'es'}`;
+        const radarEvIds = [
+          ...wireNodes.map(n => n.id),
+          ...cycleNodes.map(n => n.id),
+          ...unencapsPapers.map(n => n.id),
+          ...queueNodes.map(n => n.id),
+          ...rejectedM9.map(n => n.id),
+          ...msNodes.slice(-4).map(n => n.id)
+        ];
+        const uniqueRadarEv = [...new Set(radarEvIds)];
+
+        patterns.splice(Math.min(1, patterns.length), 0, {
+          id: 'om3-om4-gap-radar',
+          tag: 'OM-3/OM-4 GAP RADAR',
+          sev: (unencapsPapers.length > 0 || queueNodes.length > 0) ? 'sev-gold' : 'sev-teal',
+          metric: `${om34All.length} OM3/4 · ${unencapsPapers.length} R_trunc · ${queueNodes.length} queue`,
+          title: `OM-3/OM-4 Gap Radar: ${msNodes.length} Milestones, ${unencapsPapers.length} R_trunc=1 Alert, ${queueNodes.length} Queue Items`,
+          subtitle: `${wireLabels}, Cycle 1 + Cycle 2 lineage, ${zeroCitePapers.length}/${allPaperNodes.length} 0-citation papers, strict individual retention.`,
+          finding: `Federated OM4D02 slab indexes ${om34All.length} OM-3/OM-4 milestone, wire (${wireLabels}), and capability/cert nodes (${msNodes.length} M0..M9 milestones, ${capNodes.length} OM4C01/M9 capabilities). Self-improvement audit: ${retentionLine}. Research gap scan: ${unencapsPapers.length} unencapsulated R_trunc=1 paper (${unencapsList}), ${zeroCitePapers.length}/${allPaperNodes.length} papers with 0 verified .tex citations (${citedPaperIds.size} cited), and ${queueNodes.length} Crystallization Queue targets (${queueList}).`,
+          unlock: `Surfaces every certified OM-3/OM-4 capability and Cycle 1 + Cycle 2 self-improvement proof alongside exact remaining gaps (external R_trunc=1 encapsulation, 0-citation paper backlog, and regressing Crystallization Queue strands) with zero individual-retention regressions hidden.`,
+          action: `Encapsulate ${unencapsList} into a local 672-byte OMSC01 capsule, crystallize ${queueNodes.map(n => n.slug.replace('queue:', '')).join(' and ') || 'queued strands'}, and keep external breaker individual retention mandatory on every future cycle.`,
+          evidenceIds: uniqueRadarEv,
+          mapLens: 'all',
+          buildScene() {
+            const banners = [
+              { x: -390, y: -280, text: `OM-3/OM-4 WIRE & CYCLE 1+2 (${om34All.length})`, color: '#34d399' },
+              { x: 0,    y: -280, text: `R_trunc=1 (${unencapsPapers.length}) & QUEUE (${queueNodes.length})`, color: '#f5b841' },
+              { x: 390,  y: -280, text: `RETENTION LEDGER (${rejectedM9.length} REJECTED)`, color: '#ef4444' }
+            ];
+            const cards = [], links = [];
+            const present = new Set();
+            const placeCol = (arr, x, defCol, badgeFn) => {
+              const ch = 72, gap = 14;
+              const sy = -((arr.length * ch + Math.max(0, arr.length - 1) * gap) * 0.5) + ch * 0.5 + 10;
+              arr.forEach((n, i) => {
+                if (!n || present.has(n.id)) return;
+                present.add(n.id);
+                const em = epMeta(n);
+                cards.push({
+                  id: n.id, x, y: sy + i * (ch + gap), w: 298, h: ch,
+                  accent: epOf(n) === 'CONTRADICTED' ? '#ef4444' : defCol,
+                  bg: epOf(n) === 'CONTRADICTED' ? '#24121b' : '#101a2c',
+                  badge: badgeFn(n, em)
+                });
+              });
+            };
+            const leftNodes = [
+              state.nodeBySlug.get('tool:om3_om4_program'),
+              ...wireNodes.slice(0, 4),
+              ...cycleNodes.slice(0, 2)
+            ].filter(Boolean).slice(0, 6);
+            const midNodes = [
+              ...unencapsPapers.slice(0, 2),
+              ...queueNodes.slice(0, 3),
+              state.nodeBySlug.get('tool:loom_om4_weave')
+            ].filter(Boolean).slice(0, 6);
+            const rightNodes = [
+              state.nodeBySlug.get('ms:om4_m9'),
+              ...rejectedM9.slice(0, 3),
+              ...state.nodes.filter(n => (n.slug || '').startsWith('om4c01:')).slice(0, 2)
+            ].filter(Boolean).slice(0, 6);
+
+            placeCol(leftNodes, -390, '#34d399', (n, em) => `${em.short} · ${n.slug.toUpperCase()}`);
+            placeCol(midNodes, 0, '#f5b841', n => {
+              if (rTruncIds.has(n.id)) return `R_TRUNC=1 ALERT · UNCAPSULATED`;
+              if ((n.slug || '').startsWith('queue:')) return `QUEUE · ${(n.metric || 'CE DELTA').toUpperCase()}`;
+              return `WEAVE · 0-CITE=${zeroCitePapers.length}/${allPaperNodes.length}`;
+            });
+            placeCol(rightNodes, 390, '#a78bfa', (n, em) => `${em.short} · ${n.disposition || 'ACTIVE'}`);
+            for (const e of state.edges) {
+              if (present.has(e.src) && present.has(e.dst)) {
+                links.push({ src: e.src, dst: e.dst, rel: e.rel, basis: edgeBasis(e), customLabel: relStyle(e.rel).label });
+              }
+            }
+            return finalizeScene(banners, cards, links);
+          }
+        });
+      }
     }
 
     state.patterns = patterns;
@@ -4668,7 +4789,8 @@ input[type="range"]::-webkit-slider-thumb {
 
   async function reloadGraphAndUI() {
     await fetch('/api/droid/reload', { method: 'POST' }).catch(() => {});
-    const [g, h] = await Promise.all([apiJson('/api/graph'), apiJson('/api/holonomy')]);
+    const [g, h, gp] = await Promise.all([apiJson('/api/graph'), apiJson('/api/holonomy'), apiJson('/api/gaps').catch(() => null)]);
+    state.gaps = gp;
     state.format = g.format || (g.version === 2 ? 'OM4D02' : 'OM4D01');
     state.version = g.version || (state.format === 'OM4D02' ? 2 : 1);
     state.nodes = g.nodes || []; state.edges = g.edges || []; state.hyperedges = g.hyperedges || [];
@@ -4753,7 +4875,8 @@ input[type="range"]::-webkit-slider-thumb {
   async function boot() {
     setupInteractions();
     try {
-      const [g, h] = await Promise.all([apiJson('/api/graph'), apiJson('/api/holonomy')]);
+      const [g, h, gp] = await Promise.all([apiJson('/api/graph'), apiJson('/api/holonomy'), apiJson('/api/gaps').catch(() => null)]);
+      state.gaps = gp;
       state.format = g.format || (g.version === 2 ? 'OM4D02' : 'OM4D01');
       state.version = g.version || (state.format === 'OM4D02' ? 2 : 1);
       state.nodes = g.nodes || []; state.edges = g.edges || []; state.hyperedges = g.hyperedges || [];

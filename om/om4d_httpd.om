@@ -34,6 +34,7 @@ text p_cone "/api/cone"
 text p_holo "/api/holonomy"
 text p_path "/api/path"
 text p_imp "/api/impact"
+text p_gaps "/api/gaps"
 text p_dr_st "/api/droid/status"
 text p_dr_tr "/api/droid/triage"
 text p_dr_rl "/api/droid/reload"
@@ -49,6 +50,7 @@ text qk_kind "kind"
 text qk_tmin "tmin"
 text qk_tmax "tmax"
 text qk_q "q"
+text qk_prefix "prefix"
 
 text k_idea "idea"
 text k_note "note"
@@ -270,6 +272,54 @@ text t_rdy4 " crc_ok="
 text t_ebind "om4d_httpd: bind/listen failed\n"
 text t_eslab "om4d_httpd: failed to load valid OM4D01/OM4D02 slab\n"
 
+text gp_rtrunc "R_trunc=1"
+text gp_cite "basis=citation"
+text gp_strand "strand:"
+text gp_queue "queue:"
+text gp_om4c "om4c01:"
+text gp_om3c "om3c01:"
+text gp_omwn "omwn01:"
+text gp_omwd "omwd01:"
+text gp_wire "wire:"
+text gp_ms "ms:"
+text gp_om3 "om3:"
+text gp_om4 "om4:"
+text gp_cap "cap:"
+text gp_cert "cert:"
+text gp_cyc "cycle:"
+text gp_m9 "m9:"
+text gp_t_om4c "OM4C01"
+text gp_t_om3c "OM3C01"
+text gp_t_omwn "OMWN01"
+text gp_t_omwd "OMWD01"
+text gp_t_loom "tool:loom_om4"
+text gp_t_prog "tool:om3_om4"
+
+text j_gp1 "{\"status\":\"ok\",\"format\":"
+text j_gp2 ",\"crc_ok\":"
+text j_gp3 ",\"filter\":{\"kind\":"
+text j_gp4 ",\"prefix\":"
+text j_gp5 "},\"summary\":{\"total_nodes\":"
+text j_gp6 ",\"filtered_nodes\":"
+text j_gp7 ",\"total_papers\":"
+text j_gp8 ",\"woven_papers\":"
+text j_gp9 ",\"unwoven_papers\":"
+text j_gp10 ",\"citation_edges\":"
+text j_gp11 ",\"cited_papers\":"
+text j_gp12 ",\"zero_citation_papers\":"
+text j_gp13 ",\"unencapsulated_papers\":"
+text j_gp14 ",\"crystallization_queue\":"
+text j_gp15 ",\"om3_om4_nodes\":"
+text j_gp16 ",\"rejected_archive_nodes\":"
+text j_gp17 "},\"unencapsulated_papers\":["
+text j_gp18 "],\"zero_citation_papers\":["
+text j_gp19 "],\"crystallization_queue\":["
+text j_gp20 "],\"om3_om4_nodes\":["
+text j_gp21 "],\"rejected_archive\":["
+text j_gp22 "],\"filtered_nodes\":["
+text j_gp_end "]}"
+text j_empty_s ""
+
 note Global buffers and state tables
 global g_slab uchar 16777216
 global g_resp uchar 8388608
@@ -291,6 +341,7 @@ global g_drroot uchar 1024
 global g_drid uchar 128
 global g_drpkt uchar 8192
 global g_drmeta ulong 8
+global g_gapc ulong 16
 
 note g_meta slots:
 note 0:slab_len 1:N 2:E 3:S 4:nodes_off 5:edges_off 6:str_off 7:lightcone_c
@@ -2762,6 +2813,428 @@ rb_txt j_hlth_hc
 rb_ch 125
 end
 
+note ======== Live Gap Radar & OM-3/OM-4 Observatory: /api/gaps ========
+
+fn pool_starts_with_txt off ulong slen ulong pat view uchar * to bool
+pl = len pat
+if lt slen pl
+ret false
+end
+base = add get g_meta 6 off
+for i ulong pl bound 64
+if ne get g_slab add base i get pat i
+ret false
+end
+end
+ret true
+end
+
+fn pool_has_substr_txt off ulong slen ulong pat view uchar * to bool
+pl = len pat
+if eq pl 0
+ret true
+end
+if lt slen pl
+ret false
+end
+base = add get g_meta 6 off
+lim = add sub slen pl 1
+for i ulong lim bound 512
+ok = true
+for j ulong pl bound 64
+if ne get g_slab add add base i j get pat j
+ok = false
+break
+end
+end
+if ok
+ret true
+end
+end
+ret false
+end
+
+fn pool_starts_with_qfilt off ulong slen ulong to bool
+ql = get g_meta 26
+if eq ql 0
+ret true
+end
+if lt slen ql
+ret false
+end
+base = add get g_meta 6 off
+for i ulong ql bound 256
+if ne get g_slab add base i get g_qfilt i
+ret false
+end
+end
+ret true
+end
+
+fn rb_jqval0 to void
+rb_ch 34
+if ne get g_gapc 10 0
+n = get g_meta 24
+for i ulong n bound 512
+rb_jbyte get g_qval i
+end
+end
+rb_ch 34
+end
+
+fn rb_jqfilt to void
+rb_ch 34
+if ne get g_gapc 11 0
+n = get g_meta 26
+for i ulong n bound 256
+rb_jbyte get g_qfilt i
+end
+end
+rb_ch 34
+end
+
+fn is_om3_om4_slug so ulong sl ulong to bool
+if pool_starts_with_txt so sl gp_om4c
+ret true
+end
+if pool_starts_with_txt so sl gp_om3c
+ret true
+end
+if pool_starts_with_txt so sl gp_omwn
+ret true
+end
+if pool_starts_with_txt so sl gp_omwd
+ret true
+end
+if pool_starts_with_txt so sl gp_wire
+ret true
+end
+if pool_starts_with_txt so sl gp_ms
+ret true
+end
+if pool_starts_with_txt so sl gp_om3
+ret true
+end
+if pool_starts_with_txt so sl gp_om4
+ret true
+end
+if pool_starts_with_txt so sl gp_cap
+ret true
+end
+if pool_starts_with_txt so sl gp_cert
+ret true
+end
+if pool_starts_with_txt so sl gp_cyc
+ret true
+end
+if pool_starts_with_txt so sl gp_m9
+ret true
+end
+if pool_starts_with_txt so sl gp_t_prog
+ret true
+end
+ret pool_starts_with_txt so sl gp_t_loom
+end
+
+fn is_om3_om4_text off ulong n ulong to bool
+if eq n 0
+ret false
+end
+if pool_has_substr_txt off n gp_t_om4c
+ret true
+end
+if pool_has_substr_txt off n gp_t_om3c
+ret true
+end
+if pool_has_substr_txt off n gp_t_omwn
+ret true
+end
+ret pool_has_substr_txt off n gp_t_omwd
+end
+
+fn is_om3_om4_node nid ulong to bool
+if is_om3_om4_slug ulong get g_nslug_o nid ulong get g_nslug_l nid
+ret true
+end
+if is_om3_om4_text ulong get g_ntit_o nid ulong get g_ntit_l nid
+ret true
+end
+ret is_om3_om4_text ulong get g_nmet_o nid ulong get g_nmet_l nid
+end
+
+fn gap_scan_marks to void
+nn = get g_meta 1
+ee = get g_meta 2
+for i ulong add nn 1 bound 16385
+put g_mark i 0
+end
+cite_e = ulong 0
+for e ulong ee bound 65536
+s = ulong get g_esrc e
+d = ulong get g_edst e
+po = ulong get g_epro_o e
+pl = ulong get g_epro_l e
+mo = ulong get g_emet_o e
+ml = ulong get g_emet_l e
+if or pool_has_substr_txt po pl gp_cite pool_has_substr_txt mo ml gp_cite
+cite_e = add cite_e 1
+put g_mark s or get g_mark s uint 1
+put g_mark d or get g_mark d uint 1
+end
+if or pool_has_substr_txt po pl gp_rtrunc pool_has_substr_txt mo ml gp_rtrunc
+put g_mark d or get g_mark d uint 2
+end
+if eq get g_nkind s 2
+if pool_starts_with_txt ulong get g_nslug_o d ulong get g_nslug_l d gp_strand
+put g_mark s or get g_mark s uint 4
+end
+end
+end
+put g_gapc 3 cite_e
+end
+
+fn gap_classify_nodes to void
+nn = get g_meta 1
+for i ulong 10
+if ne i 3
+put g_gapc i 0
+end
+end
+km = get g_meta 27
+hk = get g_gapc 10
+hp = get g_gapc 11
+for i ulong nn bound 16384
+nid = add i 1
+so = ulong get g_nslug_o nid
+sl = ulong get g_nslug_l nid
+mk = get g_mark nid
+if or pool_has_substr_txt ulong get g_nmet_o nid ulong get g_nmet_l nid gp_rtrunc pool_has_substr_txt ulong get g_nsrc_o nid ulong get g_nsrc_l nid gp_rtrunc
+mk = or mk uint 2
+end
+if pool_starts_with_txt so sl gp_queue
+mk = or mk uint 8
+end
+if is_om3_om4_node nid
+mk = or mk uint 16
+end
+if or eq get g_ndisp nid 6 eq get g_nep nid 5
+mk = or mk uint 32
+end
+put g_mark nid mk
+keep = true
+if ne hk 0
+bit = shl ulong 1 ulong get g_nkind nid
+if eq and km bit 0
+keep = false
+end
+end
+if and keep ne hp 0
+if not pool_starts_with_qfilt so sl
+keep = false
+end
+end
+if keep
+put g_nkeep nid 1
+put g_gapc 0 add get g_gapc 0 1
+else
+put g_nkeep nid 0
+end
+if eq get g_nkind nid 2
+put g_gapc 1 add get g_gapc 1 1
+if ne and mk uint 4 uint 0
+put g_gapc 2 add get g_gapc 2 1
+end
+if ne and mk uint 1 uint 0
+put g_gapc 4 add get g_gapc 4 1
+end
+if keep
+if eq and mk uint 1 uint 0
+put g_gapc 5 add get g_gapc 5 1
+end
+if ne and mk uint 2 uint 0
+put g_gapc 6 add get g_gapc 6 1
+end
+end
+end
+if keep
+if ne and mk uint 8 uint 0
+put g_gapc 7 add get g_gapc 7 1
+end
+if ne and mk uint 16 uint 0
+put g_gapc 8 add get g_gapc 8 1
+end
+if ne and mk uint 32 uint 0
+put g_gapc 9 add get g_gapc 9 1
+end
+end
+end
+end
+
+fn emit_gap_compact_node nid ulong to void
+rb_txt j_n1
+rb_u64 nid
+rb_txt j_n2
+rb_jpool ulong get g_nslug_o nid ulong get g_nslug_l nid
+rb_txt j_n3
+rb_jpool ulong get g_ntit_o nid ulong get g_ntit_l nid
+rb_txt j_m_ep
+rb_ep get g_nep nid
+rb_ch 125
+end
+
+fn emit_gap_lists to void
+nn = get g_meta 1
+rb_txt j_gp17
+first = true
+for i ulong nn bound 16384
+nid = add i 1
+if eq get g_nkeep nid 1
+if eq get g_nkind nid 2
+if ne and get g_mark nid uint 2 uint 0
+if not first
+rb_ch 44
+end
+first = false
+emit_node nid
+end
+end
+end
+end
+rb_txt j_gp18
+first = true
+for i ulong nn bound 16384
+nid = add i 1
+if eq get g_nkeep nid 1
+if eq get g_nkind nid 2
+if eq and get g_mark nid uint 1 uint 0
+if not first
+rb_ch 44
+end
+first = false
+emit_gap_compact_node nid
+end
+end
+end
+end
+rb_txt j_gp19
+first = true
+for i ulong nn bound 16384
+nid = add i 1
+if eq get g_nkeep nid 1
+if ne and get g_mark nid uint 8 uint 0
+if not first
+rb_ch 44
+end
+first = false
+emit_node nid
+end
+end
+end
+rb_txt j_gp20
+first = true
+for i ulong nn bound 16384
+nid = add i 1
+if eq get g_nkeep nid 1
+if ne and get g_mark nid uint 16 uint 0
+if not first
+rb_ch 44
+end
+first = false
+emit_node nid
+end
+end
+end
+rb_txt j_gp21
+first = true
+for i ulong nn bound 16384
+nid = add i 1
+if eq get g_nkeep nid 1
+if ne and get g_mark nid uint 32 uint 0
+if not first
+rb_ch 44
+end
+first = false
+emit_node nid
+end
+end
+end
+rb_txt j_gp22
+if or ne get g_gapc 10 0 ne get g_gapc 11 0
+first = true
+for i ulong nn bound 16384
+nid = add i 1
+if eq get g_nkeep nid 1
+if not first
+rb_ch 44
+end
+first = false
+emit_node nid
+end
+end
+end
+rb_txt j_gp_end
+end
+
+fn build_api_gaps to void
+put g_meta 27 0
+put g_meta 26 0
+put g_gapc 10 0
+put g_gapc 11 0
+if get_qparam qk_kind 0
+put g_gapc 10 1
+put g_meta 27 kind_mask_of_qval
+end
+if get_qparam qk_prefix 2
+if gt get g_meta 26 0
+put g_gapc 11 1
+end
+end
+gap_scan_marks
+gap_classify_nodes
+rb_reset
+rb_txt j_gp1
+if eq get g_meta 34 2
+rb_jtxt om4d_magic2
+else
+rb_jtxt om4d_magic
+end
+rb_txt j_gp2
+if eq get g_meta 8 1
+rb_txt j_true
+else
+rb_txt j_false
+end
+rb_txt j_gp3
+rb_jqval0
+rb_txt j_gp4
+rb_jqfilt
+rb_txt j_gp5
+rb_u64 get g_meta 1
+rb_txt j_gp6
+rb_u64 get g_gapc 0
+rb_txt j_gp7
+rb_u64 get g_gapc 1
+rb_txt j_gp8
+rb_u64 get g_gapc 2
+rb_txt j_gp9
+rb_u64 sub get g_gapc 1 get g_gapc 2
+rb_txt j_gp10
+rb_u64 get g_gapc 3
+rb_txt j_gp11
+rb_u64 get g_gapc 4
+rb_txt j_gp12
+rb_u64 get g_gapc 5
+rb_txt j_gp13
+rb_u64 get g_gapc 6
+rb_txt j_gp14
+rb_u64 get g_gapc 7
+rb_txt j_gp15
+rb_u64 get g_gapc 8
+rb_txt j_gp16
+rb_u64 get g_gapc 9
+emit_gap_lists
+end
+
 note ======== HTTP Socket Send & Response Framing ========
 
 fn send_all fd int buf_kind ulong n ulong to long
@@ -3471,6 +3944,11 @@ ret
 end
 if req_eq po pl p_holo
 build_api_holonomy
+send_json_buf fd st_200
+ret
+end
+if req_eq po pl p_gaps
+build_api_gaps
 send_json_buf fd st_200
 ret
 end
