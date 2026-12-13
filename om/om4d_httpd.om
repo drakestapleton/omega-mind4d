@@ -3,7 +3,7 @@ note SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 note om4d_httpd.om -- Pure seeded OM-2 HTTP/1.1 server for the Local 4D Visual Explorer
 note Serves ui/index.html and live OM4D01/OM4D02 graph/cone/holonomy/path/impact JSON on 127.0.0.1:18140.
 note Build: /home/drakestapleton/omega-mv/seed/out/omc < om/om4d_httpd.om > build/om4d_httpd
-note Run:   ./build/om4d_httpd [slab_path] [ui_path] [port]
+note Run:   ./build/om4d_httpd [slab_path] [ui_path] [port] [collider_executable]
 
 const MAX_NODES ulong 16384
 const MAX_EDGES ulong 65536
@@ -30,6 +30,19 @@ text p_idx "/index.html"
 text p_fav "/favicon.ico"
 text p_hlth "/health"
 text p_graph "/api/graph"
+text p_discovery "/api/discovery"
+text dc_unavail "HTTP/1.1 503 Service Unavailable"
+text dc_missing "{\"error\":\"collider_not_configured\"}"
+text dc_rejected "{\"error\":\"collider_failed_or_rejected_slab\"}"
+text dc_legacy "{\"error\":\"requires_om4d02\"}"
+text dc_changed "{\"error\":\"snapshot_mismatch\"}"
+text dc_digits "0123456789abcdef"
+text dc_crc ",\"snapshot_crc32c\":\""
+text dc_prefix "{\"schema\":\"OM4D02_DISCOVERY_V1\",\"snapshot\":{\"crc32c\":\""
+global g_dcargv uchar 2060
+global g_dcfds uchar 8
+global g_dcid uchar 17
+global g_dcmeta ulong 1
 text p_cone "/api/cone"
 text p_holo "/api/holonomy"
 text p_path "/api/path"
@@ -868,31 +881,7 @@ u_idx = add u_idx 1
 end
 end
 
-fn parse_nodes noff ulong nn ulong sb ulong to bool
-tmin = long 2147483647
-tmax = long -2147483648
-for i ulong nn bound 16384
-off = add noff mul i 64
-rcrc = rd_u32 add off 60
-if ne rcrc crc_slab off 60
-ret false
-end
-id = ulong rd_u32 off
-if ne id add i 1
-ret false
-end
-put g_nkind id rd_u32 add off 4
-put g_nx id rd_i32 add off 8
-put g_ny id rd_i32 add off 12
-put g_nz id rd_i32 add off 16
-tv = rd_i32 add off 20
-put g_nt id tv
-if lt long tv tmin
-tmin = long tv
-end
-if gt long tv tmax
-tmax = long tv
-end
+fn parse_node_text id ulong off ulong sb ulong to bool
 so = rd_u32 add off 32
 sl = rd_u32 add off 36
 tio = rd_u32 add off 40
@@ -923,6 +912,37 @@ put g_ntit_o id tio
 put g_ntit_l id tl
 put g_nsrc_o id po
 put g_nsrc_l id pl
+ret true
+end
+
+fn parse_nodes noff ulong nn ulong sb ulong to bool
+tmin = long 2147483647
+tmax = long -2147483648
+for i ulong nn bound 16384
+off = add noff mul i 64
+rcrc = rd_u32 add off 60
+if ne rcrc crc_slab off 60
+ret false
+end
+id = ulong rd_u32 off
+if ne id add i 1
+ret false
+end
+put g_nkind id rd_u32 add off 4
+put g_nx id rd_i32 add off 8
+put g_ny id rd_i32 add off 12
+put g_nz id rd_i32 add off 16
+tv = rd_i32 add off 20
+put g_nt id tv
+if lt long tv tmin
+tmin = long tv
+end
+if gt long tv tmax
+tmax = long tv
+end
+if not parse_node_text id off sb
+ret false
+end
 end
 if eq nn 0
 tmin = 0
@@ -940,6 +960,14 @@ rcrc = rd_u32 add off 44
 if ne rcrc crc_slab off 44
 ret false
 end
+if not parse_edge i off nn sb
+ret false
+end
+end
+ret true
+end
+
+fn parse_edge i ulong off ulong nn ulong sb ulong to bool
 s = rd_u32 off
 d = rd_u32 add off 4
 if or eq s 0 gt ulong s nn
@@ -963,7 +991,6 @@ put g_ewt i rd_u32 add off 12
 put g_egauge i and rd_u32 add off 16 3
 put g_epro_o i po
 put g_epro_l i pl
-end
 ret true
 end
 
@@ -1093,23 +1120,25 @@ end
 if gt long tv tmax
 tmax = long tv
 end
-so = rd_u32 add off 32
-sl = rd_u32 add off 36
-tio = rd_u32 add off 40
-tl = rd_u32 add off 44
-po = rd_u32 add off 48
-pl = rd_u32 add off 52
+if not parse_node_text id off sb
+ret false
+end
+if not parse_node_meta id off sb
+ret false
+end
+end
+if eq nn 0
+tmin = 0
+tmax = 100
+end
+put g_lmeta 0 tmin
+put g_lmeta 1 tmax
+ret true
+end
+
+fn parse_node_meta id ulong off ulong sb ulong to bool
 mo = rd_u32 add off 56
 ml = rd_u32 add off 60
-if or gt ulong so sb gt ulong sl sub sb ulong so
-ret false
-end
-if or gt ulong tio sb gt ulong tl sub sb ulong tio
-ret false
-end
-if or gt ulong po sb gt ulong pl sub sb ulong po
-ret false
-end
 if gt ulong ml 0
 if or gt ulong mo sb gt ulong ml sub sb ulong mo
 ret false
@@ -1128,25 +1157,12 @@ end
 if or gt cc 8 gt cd 4
 ret false
 end
-put g_nslug_o id so
-put g_nslug_l id sl
-put g_ntit_o id tio
-put g_ntit_l id tl
-put g_nsrc_o id po
-put g_nsrc_l id pl
 put g_nmet_o id mo
 put g_nmet_l id ml
 put g_nep id ep
 put g_ndisp id dp
 put g_nccls id cc
 put g_ncdisp id cd
-end
-if eq nn 0
-tmin = 0
-tmax = 100
-end
-put g_lmeta 0 tmin
-put g_lmeta 1 tmax
 ret true
 end
 
@@ -1157,21 +1173,19 @@ rcrc = rd_u32 add off 60
 if ne rcrc crc_slab off 60
 ret false
 end
-s = rd_u32 off
-d = rd_u32 add off 4
-if or eq s 0 gt ulong s nn
+if not parse_edge i off nn sb
 ret false
 end
-if or eq d 0 gt ulong d nn
+if not parse_edge_extra i off sb
 ret false
 end
-po = rd_u32 add off 20
-pl = rd_u32 add off 24
+end
+ret true
+end
+
+fn parse_edge_extra i ulong off ulong sb ulong to bool
 mo = rd_u32 add off 28
 ml = rd_u32 add off 32
-if or gt ulong po sb gt ulong pl sub sb ulong po
-ret false
-end
 if gt ulong ml 0
 if or gt ulong mo sb gt ulong ml sub sb ulong mo
 ret false
@@ -1190,13 +1204,6 @@ end
 if or gt cc 8 gt cd 4
 ret false
 end
-put g_esrc i s
-put g_edst i d
-put g_erel i rd_u32 add off 8
-put g_ewt i rd_u32 add off 12
-put g_egauge i and rd_u32 add off 16 3
-put g_epro_o i po
-put g_epro_l i pl
 put g_emet_o i mo
 put g_emet_l i ml
 put g_eep i ep
@@ -1204,14 +1211,27 @@ put g_edisp i dp
 put g_eccls i cc
 put g_ecdisp i cd
 put g_et i rd_i32 add off 52
-end
 ret true
 end
 
 fn parse_he_v2 hoff ulong hh ulong nn ulong sb ulong to bool
-mc_tot = get g_meta 36
 for i ulong hh bound 16384
 off = add hoff mul i 64
+if not parse_he_members i off nn
+ret false
+end
+if not parse_he_text i off sb
+ret false
+end
+if not parse_he_flags i off
+ret false
+end
+end
+ret true
+end
+
+fn parse_he_members i ulong off ulong nn ulong to bool
+mc_tot = get g_meta 36
 rcrc = rd_u32 add off 60
 if ne rcrc crc_slab off 60
 ret false
@@ -1233,20 +1253,37 @@ if or eq u 0 gt u nn
 ret false
 end
 end
+put g_hmoff i uint moff
+put g_hmcnt i uint mcnt
+put g_hwt i rd_u32 add off 12
+put g_hgauge i and rd_u32 add off 16 3
+put g_ht i rd_i32 add off 20
+ret true
+end
+
+fn parse_he_text i ulong off ulong sb ulong to bool
 so = rd_u32 add off 24
 sl = rd_u32 add off 28
 ro = rd_u32 add off 32
 rl = rd_u32 add off 36
-mo = rd_u32 add off 40
-ml = rd_u32 add off 44
-po = rd_u32 add off 48
-pl = rd_u32 add off 52
 if or gt ulong so sb gt ulong sl sub sb ulong so
 ret false
 end
 if or gt ulong ro sb gt ulong rl sub sb ulong ro
 ret false
 end
+put g_hslug_o i so
+put g_hslug_l i sl
+put g_hrel_o i ro
+put g_hrel_l i rl
+ret parse_he_sources i off sb
+end
+
+fn parse_he_sources i ulong off ulong sb ulong to bool
+mo = rd_u32 add off 40
+ml = rd_u32 add off 44
+po = rd_u32 add off 48
+pl = rd_u32 add off 52
 if gt ulong ml 0
 if or gt ulong mo sb gt ulong ml sub sb ulong mo
 ret false
@@ -1255,6 +1292,14 @@ end
 if or gt ulong po sb gt ulong pl sub sb ulong po
 ret false
 end
+put g_hmet_o i mo
+put g_hmet_l i ml
+put g_hpro_o i po
+put g_hpro_l i pl
+ret true
+end
+
+fn parse_he_flags i ulong off ulong to bool
 ep = get g_slab add off 56
 dp = get g_slab add off 57
 cc = get g_slab add off 58
@@ -1268,24 +1313,10 @@ end
 if or gt cc 8 gt cd 4
 ret false
 end
-put g_hmoff i uint moff
-put g_hmcnt i uint mcnt
-put g_hwt i rd_u32 add off 12
-put g_hgauge i and rd_u32 add off 16 3
-put g_ht i rd_i32 add off 20
-put g_hslug_o i so
-put g_hslug_l i sl
-put g_hrel_o i ro
-put g_hrel_l i rl
-put g_hmet_o i mo
-put g_hmet_l i ml
-put g_hpro_o i po
-put g_hpro_l i pl
 put g_hep i ep
 put g_hdisp i dp
 put g_hccls i cc
 put g_hcdisp i cd
-end
 ret true
 end
 
@@ -1366,6 +1397,14 @@ put g_meta 35 hh
 put g_meta 36 mm
 put g_meta 37 hoff
 put g_meta 38 moff
+ret parse_records_v2 noff eoff hoff moff sb
+end
+
+fn parse_records_v2 noff ulong eoff ulong hoff ulong moff ulong sb ulong to bool
+nn = get g_meta 1
+ee = get g_meta 2
+hh = get g_meta 35
+mm = get g_meta 36
 for i ulong mm bound 131072
 put g_hmem i rd_u32 add moff mul i 4
 end
@@ -2035,6 +2074,7 @@ rb_txt j_true
 else
 rb_txt j_false
 end
+dc_graph_id
 rb_txt j_gr3
 rb_u64 kept_n
 rb_txt j_gr4
@@ -2327,15 +2367,7 @@ rb_ch 93
 rb_ch 125
 end
 
-fn scan_loops2 emit bool to void
-nn = get g_meta 1
-for i ulong nn bound 16384
-v0 = add i 1
-p1 = ulong get g_u_head v0
-while ne p1 0 bound 65536
-he1 = sub p1 1
-v1 = ulong get g_u_to he1
-if gt v1 v0
+fn scan_parallel v0 ulong v1 ulong he1 ulong emit bool to void
 e1 = ulong get g_u_edge he1
 g1 = he_gauge he1
 p2 = ulong get g_u_next he1
@@ -2356,12 +2388,31 @@ end
 p2 = ulong get g_u_next he2
 end
 end
+
+fn scan_loops2 emit bool to void
+nn = get g_meta 1
+for i ulong nn bound 16384
+v0 = add i 1
+p1 = ulong get g_u_head v0
+while ne p1 0 bound 65536
+he1 = sub p1 1
+v1 = ulong get g_u_to he1
+if gt v1 v0
+scan_parallel v0 v1 he1 emit
+end
 p1 = ulong get g_u_next he1
 end
 end
 end
 
-fn scan_tri_v2 v0 ulong v1 ulong he01 ulong he12 ulong emit bool to void
+fn render_triangle he01 ulong he12 ulong he20 ulong to void
+v0 = ulong get g_u_to he20
+v1 = ulong get g_u_to he01
+v2 = ulong get g_u_to he12
+emit_loop3 v0 v1 v2 ulong get g_u_edge he01 ulong get g_u_edge he12 ulong get g_u_edge he20
+end
+
+fn scan_tri_v2 v0 ulong he01 ulong he12 ulong emit bool to void
 v2 = ulong get g_u_to he12
 p3 = ulong get g_u_head v2
 while ne p3 0 bound 65536
@@ -2371,13 +2422,27 @@ h = and add add he_gauge he01 he_gauge he12 he_gauge he20 3
 if ne h 0
 if emit
 put g_meta 32 h
-emit_loop3 v0 v1 v2 ulong get g_u_edge he01 ulong get g_u_edge he12 ulong get g_u_edge he20
+render_triangle he01 he12 he20
 else
 put g_meta 29 add get g_meta 29 1
 end
 end
 end
 p3 = ulong get g_u_next he20
+end
+end
+
+fn scan_tri_neighbors v0 ulong v1 ulong he01 ulong st uint emit bool to void
+p2 = ulong get g_u_head v1
+while ne p2 0 bound 65536
+he12 = sub p2 1
+v2 = ulong get g_u_to he12
+if gt v2 v1
+if eq get g_vis v2 st
+scan_tri_v2 v0 he01 he12 emit
+end
+end
+p2 = ulong get g_u_next he12
 end
 end
 
@@ -2400,44 +2465,69 @@ while ne p1 0 bound 65536
 he01 = sub p1 1
 v1 = ulong get g_u_to he01
 if gt v1 v0
-p2 = ulong get g_u_head v1
-while ne p2 0 bound 65536
-he12 = sub p2 1
-v2 = ulong get g_u_to he12
-if gt v2 v1
-if eq get g_vis v2 st
-scan_tri_v2 v0 v1 he01 he12 emit
-end
-end
-p2 = ulong get g_u_next he12
-end
+scan_tri_neighbors v0 v1 he01 st emit
 end
 p1 = ulong get g_u_next he01
 end
 end
 end
 
-fn scan_quad_v3 v0 ulong v1 ulong he01 ulong he12 ulong he23 ulong emit bool to void
-v2 = ulong get g_u_to he12
-v3 = ulong get g_u_to he23
-p4 = ulong get g_u_head v3
-while ne p4 0 bound 65536
-he30 = sub p4 1
-if eq ulong get g_u_to he30 v0
+fn scan_quad_close he01 ulong he12 ulong he23 ulong he30 ulong emit bool to void
 g12 = add he_gauge he01 he_gauge he12
 g34 = add he_gauge he23 he_gauge he30
 h = and add g12 g34 3
 if ne h 0
 if emit
-if emit_loop4_hdr v0 v1 v2 v3 h
-emit_loop4_edges ulong get g_u_edge he01 ulong get g_u_edge he12 ulong get g_u_edge he23 ulong get g_u_edge he30
-end
+render_quad he01 he12 he23 he30 h
 else
 put g_meta 29 add get g_meta 29 1
 end
 end
 end
+
+fn render_quad he01 ulong he12 ulong he23 ulong he30 ulong h ulong to void
+v0 = ulong get g_u_to he30
+v1 = ulong get g_u_to he01
+v2 = ulong get g_u_to he12
+v3 = ulong get g_u_to he23
+if emit_loop4_hdr v0 v1 v2 v3 h
+render_quad_edges he01 he12 he23 he30
+end
+end
+
+fn render_quad_edges he01 ulong he12 ulong he23 ulong he30 ulong to void
+emit_loop4_edges ulong get g_u_edge he01 ulong get g_u_edge he12 ulong get g_u_edge he23 ulong get g_u_edge he30
+end
+
+fn scan_quad_v3 v0 ulong he01 ulong he12 ulong he23 ulong emit bool to void
+v3 = ulong get g_u_to he23
+p4 = ulong get g_u_head v3
+while ne p4 0 bound 65536
+he30 = sub p4 1
+if eq ulong get g_u_to he30 v0
+scan_quad_close he01 he12 he23 he30 emit
+end
 p4 = ulong get g_u_next he30
+end
+end
+
+fn scan_quad_mid v0 ulong he01 ulong he12 ulong st uint emit bool to void
+v1 = ulong get g_u_to he01
+v2 = ulong get g_u_to he12
+p3 = ulong get g_u_head v2
+while ne p3 0 bound 65536
+he23 = sub p3 1
+v3 = ulong get g_u_to he23
+if gt v3 v1
+if ne v3 v2
+if eq get g_vis v3 st
+if lt get g_meta 29 4000
+scan_quad_v3 v0 he01 he12 he23 emit
+end
+end
+end
+end
+p3 = ulong get g_u_next he23
 end
 end
 
@@ -2448,21 +2538,7 @@ he12 = sub p2 1
 v2 = ulong get g_u_to he12
 if gt v2 v0
 if ne v2 v1
-p3 = ulong get g_u_head v2
-while ne p3 0 bound 65536
-he23 = sub p3 1
-v3 = ulong get g_u_to he23
-if gt v3 v1
-if ne v3 v2
-if eq get g_vis v3 st
-if lt get g_meta 29 4000
-scan_quad_v3 v0 v1 he01 he12 he23 emit
-end
-end
-end
-end
-p3 = ulong get g_u_next he23
-end
+scan_quad_mid v0 he01 he12 st emit
 end
 end
 p2 = ulong get g_u_next he12
@@ -2567,20 +2643,8 @@ end
 
 note ======== Live Shortest Logic Path: /api/path?src=<a>&dst=<b> ========
 
-fn bfs_path src ulong dst ulong directed bool to bool
-st = next_stamp
-put g_vis src st
-put g_par_n src 0
-put g_par_e src 0
-put g_q 0 uint src
-qh = ulong 0
-qt = ulong 1
-while lt qh qt bound 16385
-u = ulong get g_q qh
-qh = add qh 1
-if eq u dst
-ret true
-end
+fn bfs_path_step u ulong st uint tail ulong directed bool to ulong
+qt = tail
 if directed
 ep = ulong get g_out_head u
 while ne ep 0 bound 65536
@@ -2610,6 +2674,24 @@ end
 ep = ulong get g_u_next he
 end
 end
+ret qt
+end
+
+fn bfs_path src ulong dst ulong directed bool to bool
+st = next_stamp
+put g_vis src st
+put g_par_n src 0
+put g_par_e src 0
+put g_q 0 uint src
+qh = ulong 0
+qt = ulong 1
+while lt qh qt bound 16385
+u = ulong get g_q qh
+qh = add qh 1
+if eq u dst
+ret true
+end
+qt = bfs_path_step u st qt directed
 end
 ret false
 end
@@ -2683,22 +2765,22 @@ end
 
 note ======== Live What-If Impact Cascade: /api/impact?id=<n> ========
 
-fn build_api_impact start ulong to void
-st = next_stamp
-put g_vis start st
-put g_depth start 0
-put g_q 0 uint start
-qh = ulong 0
-qt = ulong 1
-direct = ulong 0
-total = ulong 0
-breaks = ulong 0
-unlocks = ulong 0
-maxd = ulong 0
-while lt qh qt bound 16385
-u = ulong get g_q qh
-qh = add qh 1
-du = ulong get g_depth u
+fn impact_visit v ulong du ulong e ulong qt ulong to void
+rel = get g_erel e
+dv = add du 1
+put g_depth v uint dv
+put g_in_edge v uint e
+ef = uint 1
+if or eq rel 5 ne get g_egauge e 0
+ef = 2
+end
+put g_eff v ef
+put g_fwd_list sub qt 1 uint v
+put g_q qt uint v
+end
+
+fn impact_step u ulong du ulong st uint tail ulong to ulong
+qt = tail
 ep = ulong get g_out_head u
 while ne ep 0 bound 65536
 e = sub ep 1
@@ -2707,32 +2789,49 @@ if ge rel 2
 v = ulong get g_edst e
 if ne get g_vis v st
 put g_vis v st
-dv = add du 1
-put g_depth v uint dv
-put g_in_edge v uint e
+impact_visit v du e qt
+qt = add qt 1
+end
+end
+ep = ulong get g_out_next e
+end
+ret qt
+end
+
+fn build_api_impact start ulong to void
+st = next_stamp
+put g_vis start st
+put g_depth start 0
+put g_q 0 uint start
+qh = ulong 0
+qt = ulong 1
+while lt qh qt bound 16385
+u = ulong get g_q qh
+qh = add qh 1
+du = ulong get g_depth u
+qt = impact_step u du st qt
+end
+impact_summary start sub qt 1
+end
+
+fn impact_summary start ulong total ulong to void
+direct = ulong 0
+breaks = ulong 0
+maxd = ulong 0
+for i ulong total bound 16384
+v = ulong get g_fwd_list i
+dv = ulong get g_depth v
 if gt dv maxd
 maxd = dv
 end
 if eq dv 1
 direct = add direct 1
 end
-ef = uint 1
-if or eq rel 5 ne get g_egauge e 0
-ef = 2
+if eq get g_eff v 2
 breaks = add breaks 1
-else
-unlocks = add unlocks 1
-end
-put g_eff v ef
-put g_fwd_list total uint v
-total = add total 1
-put g_q qt uint v
-qt = add qt 1
 end
 end
-ep = ulong get g_out_next e
-end
-end
+unlocks = sub total breaks
 rb_reset
 rb_txt j_im1
 rb_u64 start
@@ -2965,6 +3064,14 @@ end
 ret is_om3_om4_text ulong get g_nmet_o nid ulong get g_nmet_l nid
 end
 
+fn edge_mentions e ulong token view uchar * to bool
+po = ulong get g_epro_o e
+pl = ulong get g_epro_l e
+mo = ulong get g_emet_o e
+ml = ulong get g_emet_l e
+ret or pool_has_substr_txt po pl token pool_has_substr_txt mo ml token
+end
+
 fn gap_scan_marks to void
 nn = get g_meta 1
 ee = get g_meta 2
@@ -2975,16 +3082,12 @@ cite_e = ulong 0
 for e ulong ee bound 65536
 s = ulong get g_esrc e
 d = ulong get g_edst e
-po = ulong get g_epro_o e
-pl = ulong get g_epro_l e
-mo = ulong get g_emet_o e
-ml = ulong get g_emet_l e
-if or pool_has_substr_txt po pl gp_cite pool_has_substr_txt mo ml gp_cite
+if edge_mentions e gp_cite
 cite_e = add cite_e 1
 put g_mark s or get g_mark s uint 1
 put g_mark d or get g_mark d uint 1
 end
-if or pool_has_substr_txt po pl gp_rtrunc pool_has_substr_txt mo ml gp_rtrunc
+if edge_mentions e gp_rtrunc
 put g_mark d or get g_mark d uint 2
 end
 if eq get g_nkind s 2
@@ -2996,20 +3099,7 @@ end
 put g_gapc 3 cite_e
 end
 
-fn gap_classify_nodes to void
-nn = get g_meta 1
-for i ulong 10
-if ne i 3
-put g_gapc i 0
-end
-end
-km = get g_meta 27
-hk = get g_gapc 10
-hp = get g_gapc 11
-for i ulong nn bound 16384
-nid = add i 1
-so = ulong get g_nslug_o nid
-sl = ulong get g_nslug_l nid
+fn classify_gap nid ulong so ulong sl ulong to uint
 mk = get g_mark nid
 if or pool_has_substr_txt ulong get g_nmet_o nid ulong get g_nmet_l nid gp_rtrunc pool_has_substr_txt ulong get g_nsrc_o nid ulong get g_nsrc_l nid gp_rtrunc
 mk = or mk uint 2
@@ -3024,14 +3114,29 @@ if or eq get g_ndisp nid 6 eq get g_nep nid 5
 mk = or mk uint 32
 end
 put g_mark nid mk
+ret mk
+end
+
+fn gap_classify_nodes to void
+nn = get g_meta 1
+for i ulong 10
+if ne i 3
+put g_gapc i 0
+end
+end
+for i ulong nn bound 16384
+nid = add i 1
+so = ulong get g_nslug_o nid
+sl = ulong get g_nslug_l nid
+mk = classify_gap nid so sl
 keep = true
-if ne hk 0
+if ne get g_gapc 10 0
 bit = shl ulong 1 ulong get g_nkind nid
-if eq and km bit 0
+if eq and get g_meta 27 bit 0
 keep = false
 end
 end
-if and keep ne hp 0
+if and keep ne get g_gapc 11 0
 if not pool_starts_with_qfilt so sl
 keep = false
 end
@@ -3810,6 +3915,26 @@ end
 put g_drmeta 1 p
 end
 
+fn dr_reply fd int is_stage bool trc long arc long to void
+rb_reset
+rb_txt j_dr_t1
+if is_stage
+rb_txt qv_stage
+else
+rb_txt qv_dry
+end
+rb_txt j_dr_t2
+for i ulong get g_drmeta 1 bound 128
+rb_ch get g_drid i
+end
+rb_txt j_dr_t3
+rb_u64 ulong trc
+rb_txt j_dr_t4
+rb_u64 ulong arc
+rb_ch 125
+send_json_buf fd st_200
+end
+
 fn handle_droid_post fd int po ulong pl ulong to void
 if req_eq po pl p_dr_rl
 ok = load_slab
@@ -3902,23 +4027,7 @@ arc = dr_pkt_exec
 end
 
 ul = unlink dr_lck 0 len dr_lck
-rb_reset
-rb_txt j_dr_t1
-if is_stage
-rb_txt qv_stage
-else
-rb_txt qv_dry
-end
-rb_txt j_dr_t2
-for i ulong get g_drmeta 1 bound 128
-rb_ch get g_drid i
-end
-rb_txt j_dr_t3
-rb_u64 ulong trc
-rb_txt j_dr_t4
-rb_u64 ulong arc
-rb_ch 125
-send_json_buf fd st_200
+dr_reply fd is_stage trc arc
 ret
 end
 
@@ -3963,6 +4072,157 @@ end
 end
 end
 
+note Execute only the operator-supplied collider. Accept no executable or slab path from HTTP.
+note The child revalidates the slab and returns a report with its own content hash.
+fn dc_server_init to void
+put g_dcmeta 0 0
+if lt argcnt 5
+ret
+end
+n = argread 4 g_dcargv 4 1024
+if or le n 0 ge n 1024
+ret
+end
+put g_dcargv 0 2
+put g_dcargv 1 0
+put g_dcargv 2 uchar and ulong n 255
+put g_dcargv 3 uchar shr ulong n 8
+p = add 4 ulong n
+k = get g_meta 21
+put g_dcargv p uchar and k 255
+put g_dcargv add p 1 uchar shr k 8
+p = add p 2
+for i ulong k bound 1024
+put g_dcargv add p i get g_slabp i
+end
+put g_dcmeta 0 add p k
+end
+
+fn dc_server_hex off ulong v uint to void
+for i ulong 8
+sh = mul 4 sub 7 i
+put g_dcid add off i get dc_digits ulong and shr v uint sh 15
+end
+end
+
+fn dc_server_id to void
+dc_server_hex 0 rd_u32 92
+put g_dcid 8 45
+dc_server_hex 9 rd_u32 88
+end
+
+fn dc_graph_id to void
+if eq get g_meta 34 2
+dc_server_id
+rb_txt dc_crc
+for i ulong 17
+rb_ch get g_dcid i
+end
+rb_ch 34
+end
+end
+
+note Bounded result pipe. Refuse a partial response even if its prefix matches.
+fn dc_capture fd int to bool
+rb_reset
+n = ulong 0
+while lt n MAX_RESP bound 65536
+r = read fd g_resp n sub MAX_RESP n
+if lt r 0
+ret false
+end
+if eq r 0
+put g_meta 9 n
+ret true
+end
+n = add n ulong r
+end
+ret false
+end
+
+fn dc_matches to bool
+n = get g_meta 9
+if lt n add len dc_prefix 21
+ret false
+end
+for i ulong len dc_prefix
+if ne get g_resp i get dc_prefix i
+ret false
+end
+end
+dc_server_id
+for i ulong 17
+if ne get g_resp add len dc_prefix i get g_dcid i
+ret false
+end
+end
+if ne get g_resp add len dc_prefix 17 34
+ret false
+end
+ret and eq get g_resp sub n 2 125 eq get g_resp sub n 1 10
+end
+
+fn dc_descriptor start ulong to int
+v = uint 0
+for i ulong 4
+v = or v shl uint get g_dcfds add start i uint mul i 8
+end
+ret int v
+end
+
+fn dc_compute to bool
+if lt pipefds g_dcfds 0 8 524288 0
+ret false
+end
+rfd = dc_descriptor 0
+wfd = dc_descriptor 4
+pid = fork
+if eq pid 0
+c = fclose rfd
+if lt dupfd wfd 1 0 0
+exit 70
+end
+c = fclose wfd
+rc = execprog g_dcargv 0 get g_dcmeta 0
+exit 70
+end
+c = fclose wfd
+if lt pid 0
+c = fclose rfd
+ret false
+end
+ok = dc_capture rfd
+c = fclose rfd
+w = waitpid int pid g_wst 0 4 0
+if ne w pid
+ret false
+end
+if or ne get g_wst 0 0 ne get g_wst 1 0
+ret false
+end
+ret ok
+end
+
+fn serve_discovery fd int to void
+if ne get g_meta 34 2
+send_json_lit fd st_409 dc_legacy
+ret
+end
+if eq get g_dcmeta 0 0
+send_json_lit fd dc_unavail dc_missing
+ret
+end
+if not dc_compute
+send_json_lit fd st_500 dc_rejected
+ret
+end
+if not dc_matches
+send_json_lit fd st_409 dc_changed
+ret
+end
+send_json_buf fd st_200
+end
+
 fn dispatch_api fd int po ulong pl ulong to void
 if eq get g_meta 8 0
 send_json_lit fd st_500 j_err_slab
@@ -3976,6 +4236,10 @@ end
 if req_eq po pl p_hlth
 build_api_health
 send_json_buf fd st_200
+ret
+end
+if req_eq po pl p_discovery
+serve_discovery fd
 ret
 end
 if req_eq po pl p_graph
@@ -4185,6 +4449,7 @@ end
 fn main to int
 crc_init
 init_paths
+dc_server_init
 ok = load_slab
 if not ok
 w = write 2 t_eslab 0 len t_eslab

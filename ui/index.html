@@ -526,6 +526,59 @@ input[type="range"]::-webkit-slider-thumb {
 #prompt-scope { accent-color: var(--emerald); vertical-align: middle; margin-right: 5px; }
 #prompt-confirm { font-weight: 600; padding: 8px 14px; }
 
+/* Principia reads the snapshot in a separate native process. */
+.prompt-actions { flex-wrap: wrap; }
+.run-collider { color: #bae6fd; background: #0b2035; border-color: #245176; white-space: nowrap; }
+.run-collider:hover { border-color: var(--accent); color: #fff; }
+#collider-dialog {
+  margin: auto; width: min(810px, 96vw); max-height: 93dvh; overflow: auto;
+  border: 1px solid #344a63; border-radius: 16px; color: var(--text);
+  background: #0b111d; box-shadow: 0 26px 100px #000c; user-select: text;
+}
+#collider-dialog::backdrop { background: rgba(2,6,15,.8); }
+#collider-dialog :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+#collider-dialog [hidden] { display: none; }
+.coll-header { padding: 17px 21px 0; background: #0e1827; border-bottom: 1px solid var(--border); }
+.coll-kicker { color: #7dd3fc; font: 600 11px var(--mono); letter-spacing: .1em; }
+#collider-title { font-size: 20px; margin: 3px 0 9px; letter-spacing: -.02em; }
+#collider-context { font-size: 12px; color: var(--text-soft); overflow-wrap: anywhere; }
+#collider-tabs { display: flex; gap: 15px; flex-wrap: wrap; margin-top: 9px; }
+#collider-tabs button { color: #a5b9d3; padding: 9px 2px; border: 0; border-radius: 0; background: transparent; font-weight: 600; }
+#collider-tabs button[aria-pressed=true] { color: #7dd3fc; box-shadow: 0 2px #38bdf8; }
+#collider-body { padding: 16px 21px; overflow-wrap: anywhere; }
+#collider-body p { line-height: 1.52; color: #c0cfe3; margin: 5px 0 10px; }
+#collider-body h3 { font-size: 17px; margin: 0 0 5px; }
+#collider-body h4 { font-size: 13px; margin: 13px 0 4px; }
+#collider-body a { color: #7dd3fc; }
+#collider-body details { padding-top: 8px; }
+#collider-body summary { color: #b3e5ff; cursor: pointer; font-weight: 600; }
+.coll-metrics { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(136px,100%),1fr)); gap: 8px; margin: 13px 0; }
+.coll-stat { padding: 10px 12px; background: #101e2f; border: 1px solid #21364e; border-radius: 9px; color: #baccdf; font-size: 12px; }
+.coll-stat b { display: block; color: #e1f4ff; font: 650 19px var(--mono); margin-bottom: 2px; }
+.coll-route { list-style: none; margin-top: 9px; display: grid; gap: 4px; }
+.coll-route li { display: grid; grid-template-columns: 65px minmax(0,1fr) auto; gap: 9px;
+  padding: 7px 8px; border-radius: 6px; border: 1px solid #233249; background: #101a28; align-items: center; }
+.coll-route li.mark { background: #252315; border-color: #61502e; }
+.coll-route span { font: 11px/1.45 var(--mono); color: #a8c8e2; }
+.coll-route button { scroll-margin-bottom: 160px; white-space: normal; text-align: left; font-size: 12px; padding: 2px 0; background: transparent; border: none; }
+.coll-route button:hover { color: var(--accent); text-decoration: underline; }
+.coll-route small { color: #fcd38c; }
+.coll-selection { border-left: 2px solid var(--gold); padding: 4px 11px; margin-block: 10px; background: #1a1b1c; }
+.coll-samples { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 10px; margin-block: 12px; }
+.coll-samples pre { padding: 10px; text-align: center; color: #99f6e4; background: #0b2230; border: 1px solid #1e4250; border-radius: 8px; font: 13px/1.45 var(--mono); }
+.coll-footer { position: sticky; bottom: 0; padding: 12px 21px 14px; background: #0e1827; border-top: 1px solid var(--border-hi); }
+.coll-footer a { color: #99d8f9; font-size: 12px; }
+#collider-hash { margin-top: 10px; color: #97adc8; font: 11px/1.5 var(--mono); overflow-wrap: anywhere; }
+@media (max-width: 600px) {
+  .coll-header, #collider-body, .coll-footer { padding-inline: 13px; }
+  .coll-footer { position: static; }
+  #collider-tabs { gap: 9px; }
+  #collider-tabs button { font-size: 11px; }
+  .coll-route li { grid-template-columns: 50px minmax(0,1fr); gap: 3px 6px; }
+  .coll-route li > span:last-child { grid-column: 2; }
+  .coll-samples pre { font-size: 11px; padding-inline: 2px; }
+}
+
 /* Artisan A10 Composition Surface */
 .art-seg { display: flex; gap: 4px; }
 .art-seg button { flex: 1; padding: 5px 8px; font-size: 11px; border-radius: 6px; cursor: pointer; transition: all .15s; }
@@ -948,7 +1001,7 @@ input[type="range"]::-webkit-slider-thumb {
           <button id="btn-close-help">Close</button>
         </div>
         <div class="card-sub">
-          Instead of making you hunt through <span id="help-node-count">all</span> nodes, the explorer runs live graph algorithms (minimum cycle hitting set, longest causal spine, split-brain convergence, cross-domain motif detection, and TF-IDF unlinked-match mining) directly on your verified <code id="help-format-lbl">OM4D01/OM4D02</code> graph and draws each discovered pattern cleanly.
+          Instead of making you hunt through <span id="help-node-count">all</span> nodes, the explorer runs live graph algorithms (greedy short-cycle coverage, longest causal spine, split-brain convergence, cross-domain motif detection, and TF-IDF unlinked-match mining) directly on your verified <code id="help-format-lbl">OM4D01/OM4D02</code> graph and draws each discovered pattern cleanly.
         </div>
         <div class="help-grid">
           <div class="help-row"><strong>1. Patterns Found (Default)</strong>Pick any of the <span id="help-pat-count">discovered</span> patterns on the left to see its exact visual proof diagram + plain-English action brief on the right.</div>
@@ -1073,6 +1126,13 @@ input[type="range"]::-webkit-slider-thumb {
     </section>
 
     <section class="tab-panel" id="panel-holonomy">
+      <div class="card">
+        <div class="prompt-line">
+          <strong>Check longer cycles</strong>
+          <button type="button" id="run-collider" class="run-collider">Run Collider</button>
+        </div>
+        <div class="card-sub">Test the full graph, compare evidence and inspect a shortest nonzero walk. Read-only.</div>
+      </div>
       <div class="card accent-card" id="droid-control-card">
         <div class="sec-title" style="margin-bottom:4px;color:#bae6fd;">
           <span>Qwen4 Z_4 Triage Droid (Pure OM-2)</span>
@@ -1111,7 +1171,7 @@ input[type="range"]::-webkit-slider-thumb {
       </details>
 
       <details class="filter-box" id="loops-details" open>
-        <summary>Z_4 Holonomy Investigation Candidates (<span id="loops-sum-cnt">0</span>)</summary>
+        <summary>Z_4 loops of length 2–4 (<span id="loops-sum-cnt">0</span>)</summary>
         <div style="font-size:11px;color:#fde68a;margin-bottom:8px;">
           Tagged <code>INVESTIGATION_CANDIDATE</code> (<code>validated_contradiction=false</code>): nonzero <code>Z_4</code> loop holonomy signals gauge tension requiring review, NEVER automatic contradiction.
         </div>
@@ -1198,6 +1258,31 @@ input[type="range"]::-webkit-slider-thumb {
   </aside>
 </div>
 
+<dialog id="collider-dialog" aria-labelledby="collider-title">
+  <header class="coll-header">
+    <div class="prompt-line">
+      <span class="coll-kicker">OMEGA PRINCIPIA · OM4D02</span>
+      <button type="button" id="collider-close">Close</button>
+    </div>
+    <h2 id="collider-title">Mathematical discovery</h2>
+    <div id="collider-context"></div>
+    <nav id="collider-tabs" aria-label="Collider test" hidden>
+      <button type="button" data-scope="active">Active graph</button>
+      <button type="button" data-scope="evidence">Measured + proved</button>
+      <button type="button" data-scope="all">Full history</button>
+      <button type="button" data-scope="signs">Three-way effects</button>
+    </nav>
+  </header>
+  <div id="collider-body" aria-live="polite"></div>
+  <footer class="coll-footer" id="collider-footer" hidden>
+    <div class="prompt-line">
+      <div id="collider-prompt"></div>
+      <a id="collider-save" download>Save report · JSON</a>
+    </div>
+    <div id="collider-hash"></div>
+  </footer>
+</dialog>
+
 <dialog id="prompt-dialog" aria-labelledby="prompt-title" aria-describedby="prompt-target">
   <div class="prompt-line">
     <h2 id="prompt-title">Agent prompt</h2>
@@ -1220,7 +1305,9 @@ input[type="range"]::-webkit-slider-thumb {
 <p id="task-report" data-scope="review">Return the verdict, exact source references, checks and observed results, any diff, and what remains unverified.</p>
 <p id="task-loom-om4d02-observatory" data-scope="act">Trace one displayed claim from its proof or receipt through the strand and its complete hyperedge. Check for a counterexample. Flag the first unsupported step, keeping evidence type, claim disposition and operational status separate.</p>
 <p id="task-om3-om4-gap-radar" data-scope="act">Check /api/gaps against the current papers, capsules and queue receipts. Take one missing capsule first, otherwise one regressing queue entry. Verify it in the owning project and test the smallest remedy against individual retention checks. If neither remains, verify the evidence that closed the gap.</p>
-<p id="task-leverage-hitting-set" data-scope="review">Recompute open loop coverage from /api/holonomy after excluding superseded records. Verify the first proposed hub against its incident edges. If there are no open loops, explain which explicit tensions remain outside them. A nonzero Z_4 loop alone proves no contradiction.</p>
+<p id="task-leverage-hitting-set" data-scope="review">Recompute coverage of the displayed length 2 to 4 loops from /api/holonomy. Check longer cycles with /api/discovery before calling the active graph consistent. Keep explicit tensions distinct from gauge conflicts.</p>
+<p id="task-collider-walk" data-scope="review">Match the snapshot SHA-256 at /api/discovery. Replay the selected Z_4 scope in Omega Principia with sh run_collider.sh --om4d02 and the local slab path. Verify each signed edge against the ordered /api/graph edges, reverse the gain on negative IDs and check the sum modulo four. Compare the full, active and evidence-only results. Independently test the listed single-edge omissions in memory. A nonzero walk is an INVESTIGATION_CANDIDATE. Never alter the graph or infer which assertion is false.</p>
+<p id="task-collider-signs" data-scope="review">Reproduce the finite sign-table search in Omega Principia. Check the two witnesses for identical column means and pair products, then compare their triple products. Check the uniform eight-row control. Identify what joint measurement would test the selected analogy or hyperedge. Do not transfer a result from the sign model to a real system without evidence.</p>
 <p id="task-master-causal-spine" data-scope="act">Replay the displayed chain in order. Verify each timestamp, direction and citation or code dependency against the source. Identify the first unsupported hop and the longest segment that survives without thematic shortcuts.</p>
 <p id="task-weight-surgery-ancestry" data-scope="act">Trace a claimed proof dependency from the cited Principia paper to the actual Cortex, Conductor or Loom implementation. Show the exact import or usage. Keep analogies thematic unless a direct dependency is demonstrated.</p>
 <p id="task-principia-loom-total-weave" data-scope="act">Reconcile /api/gaps with the paper catalog and strand manifest by DOI. Check for missing, duplicated or misassigned papers. Trace one disputed mapping to its receipt. Coverage alone says nothing about behavioral retention.</p>
@@ -1517,6 +1604,238 @@ input[type="range"]::-webkit-slider-thumb {
     const {src, dst, rel, weight, holonomy, prov} = e;
     return {src, dst, rel, weight, holonomy, ...evidenceFields(e), prov: prov || null};
   }
+  // The native Open Collider computes the labels, witnesses, counts and counterfactuals.
+  // All indices here are display lookups into the complete, ordered /api/graph snapshot.
+  let reportRequest = 0;
+  let reportURL = null;
+  function clearReport() {
+    ++reportRequest;
+    if (reportURL) URL.revokeObjectURL(reportURL);
+    reportURL = null;
+    document.getElementById('collider-save').removeAttribute('href');
+    document.getElementById('collider-footer').hidden = true;
+    document.getElementById('collider-tabs').hidden = true;
+    document.getElementById('collider-prompt').replaceChildren();
+    document.getElementById('collider-body').replaceChildren();
+  }
+  function colliderButton(host, selected) {
+    const group = host.querySelector?.('.prompt-actions');
+    if (!group || state.format !== 'OM4D02') return;
+    const button = document.createElement('button');
+    button.className = 'run-collider';
+    button.type = 'button';
+    button.textContent = 'Run Collider';
+    button.title = 'Run the native read-only tests on this snapshot. No graph edits or publication.';
+    button.onclick = event => {
+      event.stopPropagation();
+      openCollider(selected);
+    };
+    group.appendChild(button);
+  }
+  function collElement(parent, tag, text, cls) {
+    const el = document.createElement(tag);
+    if (text != null) el.textContent = String(text);
+    if (cls) el.className = cls;
+    parent.appendChild(el);
+    return el;
+  }
+  function collStats(parent, pairs) {
+    const container = collElement(parent, 'div', null, 'coll-metrics');
+    for (const [name, value] of pairs) {
+      const box = collElement(container, 'div', null, 'coll-stat');
+      collElement(box, 'b', value);
+      collElement(box, 'span', name);
+    }
+  }
+  function rowForEdge(e) {
+    const same = candidate => ['src','dst','rel','weight','holonomy','prov','metric','t','disposition','epistemic_state']
+      .every(key => candidate[key] === e[key]);
+    const first = state.edges.findIndex(same);
+    return first >= 0 && !state.edges.some((x, idx) => idx !== first && same(x)) ? first + 1 : null;
+  }
+  function walkRecord(signedId) {
+    const id = Math.abs(signedId);
+    const e = state.edges[id - 1];
+    if (!e) throw new Error('The report references an unknown edge. Reload the graph.');
+    const from = signedId > 0 ? e.src : e.dst;
+    const to = signedId > 0 ? e.dst : e.src;
+    return {signedId, from, to, edge: e};
+  }
+  function renderWalk(container, ids, repairs, selectedEdge) {
+    const list = collElement(container, 'ol', null, 'coll-route');
+    for (const signedId of ids) {
+      const {from, to, edge} = walkRecord(signedId);
+      const id = Math.abs(signedId);
+      const single = repairs?.includes(id);
+      const li = collElement(list, 'li', null, single || id === selectedEdge ? 'mark' : '');
+      collElement(li, 'span', (signedId > 0 ? '+' : '−') + id);
+      const line = collElement(li, 'div');
+      const name = key => '#' + key + ' ' + cleanShortTitle(state.nodeById.get(key), 45);
+      const jump = collElement(line, 'button', name(from) + ' → ' + name(to));
+      jump.title = nodeRef(from) + ' → ' + nodeRef(to);
+      jump.onclick = () => {
+        document.getElementById('collider-dialog').close();
+        openNodeInFlow(from);
+      };
+      if (single) collElement(line, 'small', 'Single omission restores consistency');
+      collElement(li, 'span', edge.rel + (signedId < 0 ? ' · reverse' : '') + ' · ' + edge.epistemic_state);
+    }
+  }
+  function graphResult(body, scope, report, selected) {
+    const lane = report[scope];
+    const show = lane.shortest_search_complete;
+    const skipped = lane.consistent && !lane.edges;
+    const title = skipped ? 'No eligible equations in this view' : lane.consistent
+      ? 'One labeling satisfies every retained equation'
+      : show ? 'Shortest nonzero walk · ' + lane.shortest_nonzero + ' edges'
+        : 'Nonzero cycle found · shortest length unresolved';
+    collElement(body, 'h3', title);
+    const summary = {
+      active: 'Exclude superseded and rejected records, including the sources of supersession links.',
+      evidence: 'Keep the active vertices and only those edges marked MEASURED or FORMALLY_PROVED. This filter reads the recorded status of the edge.',
+      all: 'Include every pairwise record, including superseded and rejected history.'
+    };
+    collElement(body, 'p', summary[scope]);
+    const best = lane.deletion_optimum == null ? lane.deletion_lower + '–' + lane.deletion_upper : lane.deletion_optimum;
+    collStats(body, [['Equations', lane.edges], ['Components', lane.components],
+      ['Explicit tensions', lane.tensions], [lane.deletion_optimum == null ? 'Omission bounds' : 'Minimum omissions', best]]);
+    const edgeId = selected.edge && rowForEdge(selected.edge);
+    const repairs = lane.single_edge_repairs;
+    if (selected.edge) {
+      const detail = !edgeId ? 'The selected row is ambiguous in this snapshot.'
+        : lane.residuals[edgeId - 1] === 'x' ? 'This filter excludes the selected edge.'
+        : lane.consistent ? 'This edge fits the labeling in this view.'
+        : repairs == null ? 'The single-edge search reached its limit.'
+        : repairs.includes(edgeId) ? 'Omitting just this edge in the model restores consistency.'
+        : 'Omitting just this edge leaves a nonzero cycle.';
+      collElement(body, 'div', (edgeId ? 'Edge ' + edgeId + ' · ' : '') + detail, 'coll-selection');
+    }
+    if (skipped) {
+      collElement(body, 'p', 'There is no constraint here to test. Broaden the filter to include more evidence.');
+    } else if (lane.consistent) {
+      collElement(body, 'p', 'The labels in the report satisfy x(target) − x(source) = gain modulo four. Claim-level disputes still require a source check.');
+    } else {
+      const examples = repairs?.map(id => '#' + id).join(', ');
+      const explanation = repairs == null ? 'Single-edge tests are incomplete.'
+        : examples ? 'Omitting any one of ' + examples + ' restores consistency. These are the only such single-edge choices.'
+        : 'No single edge omission restores consistency.';
+      collElement(body, 'p', explanation + ' All omissions are simulations. A nonzero sum identifies a set of constraints to investigate. It cannot settle which source is right.');
+      if (show && lane.shortest_walk) {
+        collElement(body, 'h4', 'Witness · sum ' + lane.shortest_flux + ' mod 4');
+        collElement(body, 'p', 'A minus sign means the walk traverses that edge in reverse. Choose a step to inspect its starting node.');
+        renderWalk(body, lane.shortest_walk, repairs, edgeId);
+        if (lane.height_certificate) {
+          const cert = lane.height_certificate;
+          collElement(body, 'p', 'Minimum length checked twice. In the downloaded heights, each fitted edge changes height by at most one. Edge #' + cert.edge + ' closes the gap. The lower bound is ' + cert.lower_bound + ' steps.');
+        }
+      } else if (!show) {
+        collElement(body, 'p', 'The search stopped after 128 starting vertices. The report includes the independently checked cycle witnesses.');
+        const first = lane.cycles.find(c => c.walk);
+        if (first) renderWalk(body, first.walk, repairs, edgeId);
+      }
+    }
+    const notes = collElement(body, 'details');
+    collElement(notes, 'summary', 'How to read the result');
+    collElement(notes, 'p', 'Each oriented pair adds a constraint in Z₄. A conflicting closed walk prevents a global labeling. Disjoint walks give a lower bound on the number of equations that must be omitted. A tested labeling gives the upper bound. The separate shortest-walk search follows every possible running sum at each vertex.');
+    collElement(notes, 'p', 'The active and evidence filters can give different answers. A relation may be hypothetical, historical or based on a thematic link. Hyperedges stay separate throughout. The sign tables illustrate a separate mathematical question.');
+    return {task: 'collider-walk', title,
+      records: {scope, selection: selected.edge ? relationEvidence(selected.edge) : selected.pattern?.id,
+        selected_edge_id: edgeId || undefined, retained_equations: lane.edges,
+        shortest_search_complete: show, consistent: lane.consistent, shortest_flux: lane.shortest_flux,
+        certificate_edge: lane.height_certificate?.edge,
+        length_lower_bound: lane.height_certificate?.lower_bound,
+        signed_walk: lane.shortest_walk && lane.shortest_walk.length > 128
+          ? 'See shortest_walk in the selected /api/discovery scope' : lane.shortest_walk,
+        witness_first_32: lane.shortest_walk?.slice(0, 32).map(id => {
+          const {from, to, edge} = walkRecord(id);
+          return {id, from: nodeRef(from), to: nodeRef(to), ...relationEvidence(edge)};
+        }), minimum_omissions: lane.deletion_optimum, single_omissions: repairs,
+        validated_contradiction: false}};
+  }
+  function signResult(body, report, selected) {
+    const test = report.sign_test;
+    const row = test.rows.find(r => r.n === 4);
+    const title = 'Pairwise cancellation can hide a three-way effect';
+    collElement(body, 'h3', title);
+    collElement(body, 'p', 'If each column has mean zero and each pair has dot product zero, must the sum of the three-way products also vanish?');
+    collStats(body, [['Four-row tables', row.searched], ['Balanced & orthogonal', row.balanced_orthogonal],
+      ['Nonzero triples', row.nonzero_triple], ['Largest absolute sum', test.max_abs_triple]]);
+    const samples = collElement(body, 'div', null, 'coll-samples');
+    for (const [matrix, direction] of [[test.positive_rows, '+'], [test.negative_rows, '−']]) {
+      const rows = matrix.map(values => values.map(x => x === 1 ? '+1' : '−1').join('   '));
+      collElement(samples, 'pre', ['A    B    C', ...rows, '', 'Σ ABC = ' + direction + test.max_abs_triple].join('\n'));
+    }
+    collElement(body, 'p', 'The two tables agree on every single and pair measurement but have opposite triple sums. No table with one to three rows passed the same balance and orthogonality tests.');
+    const joint = selected.hyperedge;
+    if (joint) {
+      collElement(body, 'h4', joint.slug + ' · ' + joint.epistemic_state);
+      collElement(body, 'p', 'Recorded joint relation · ' + joint.rel + ' · ' + joint.members.length + ' members. ' + (joint.metric || 'No joint metric supplied.'));
+    }
+    collElement(body, 'p', 'The snapshot keeps ' + report.snapshot.hyperedges + ' hyperedges intact, including ' + report.higher_order.triples.length + ' triples. This sign model cannot establish a mechanism in a real hyperedge, a neural network, a lattice or a decoder.');
+    return {task: 'collider-signs', title,
+      records: {selection: selected.pattern?.id, sign_test: test, hyperedge: joint ? hyperedgeBrief(joint).records : undefined,
+        transfer: 'UNTESTED', inferred_from_pairs: false}};
+  }
+  async function openCollider(selected = {}, initialScope) {
+    const dialog = document.getElementById('collider-dialog');
+    const body = document.getElementById('collider-body');
+    const tabs = document.getElementById('collider-tabs');
+    clearReport();
+    const ticket = reportRequest;
+    const crc = state.snapshotCRC;
+    const preferred = selected.hyperedge || selected.pattern?.id === 'universal-decoupling-motif'
+      ? 'signs' : selected.edge && !isActiveTensionEdge(selected.edge) ? 'all' : 'active';
+    const subject = selected.edge ? conflictBrief(selected.edge).title
+      : selected.hyperedge?.slug || selected.pattern?.title || 'Live graph';
+    document.getElementById('collider-context').textContent = subject;
+    document.getElementById('collider-close').onclick = () => dialog.close();
+    dialog.onclose = () => { if (!dialog.open) clearReport(); };
+    if (!dialog.open) dialog.showModal();
+    collElement(body, 'p', 'Verifying the OM4D02 snapshot and running the native Collider…');
+    try {
+      const response = await fetch('/api/discovery', {cache: 'no-store'});
+      if (!response.ok) throw new Error(response.status === 409 ? 'Snapshot changed or incompatible. Reload the explorer to try again.'
+        : response.status === 503 || response.status === 404 ? 'The native OM4D02 Collider is unavailable on this server.'
+        : 'The Collider could not verify this snapshot. No result is available.');
+      const raw = await response.text();
+      const report = JSON.parse(raw);
+      if (ticket !== reportRequest || !dialog.open) return;
+      if (report.schema !== 'OM4D02_DISCOVERY_V1' || !crc || report.snapshot?.crc32c !== crc ||
+          state.snapshotCRC !== crc || report.snapshot.edges !== state.edges.length ||
+          report.snapshot.nodes !== state.nodes.length || report.snapshot.hyperedges !== state.hyperedges.length) {
+        throw new Error('Snapshot mismatch. Reload the explorer before comparing equations.');
+      }
+      const show = scope => {
+        body.replaceChildren();
+        for (const btn of tabs.querySelectorAll('button')) btn.setAttribute('aria-pressed', String(scope === btn.dataset.scope));
+        const result = scope === 'signs' ? signResult(body, report, selected) : graphResult(body, scope, report, selected);
+        const target = selected.edge ? conflictBrief(selected.edge) : selected.hyperedge ? hyperedgeBrief(selected.hyperedge)
+          : selected.pattern ? patternBrief(selected.pattern) : null;
+        result.urls = ['/?collider=' + scope, '/api/discovery', '/api/graph', ...(target ? [target.urls[0]] : [])];
+        result.records.snapshot = report.snapshot;
+        result.records.local_replay = 'cd "$HOME/workspace/omega-principia" && sh run_collider.sh --om4d02 "$HOME/workspace/omega-mind4d/data/mindmap.om4d2"';
+        result.records.context = subject;
+        showPromptButtons('collider-prompt', () => result);
+        dialog.scrollTop = 0;
+      };
+      tabs.hidden = false;
+      for (const btn of tabs.querySelectorAll('button')) btn.onclick = () => show(btn.dataset.scope);
+      show(['signs', 'active', 'all', 'evidence'].includes(initialScope) ? initialScope : preferred);
+      reportURL = URL.createObjectURL(new Blob([raw], {type: 'application/json'}));
+      const save = document.getElementById('collider-save');
+      save.href = reportURL;
+      save.download = 'om4d02-' + report.snapshot.sha256.slice(0, 12) + '.json';
+      document.getElementById('collider-hash').textContent = 'Slab SHA-256 · ' + report.snapshot.sha256;
+      document.getElementById('collider-footer').hidden = false;
+    } catch (error) {
+      if (ticket !== reportRequest || !dialog.open) return;
+      clearReport();
+      collElement(body, 'p', error.message);
+      const retry = collElement(body, 'button', 'Retry');
+      retry.onclick = () => openCollider(selected, initialScope);
+    }
+  }
+
   function patternBrief(pat) {
     const refs = [...new Set(pat.evidenceIds)].map(nodeRef);
     return {
@@ -1668,6 +1987,7 @@ input[type="range"]::-webkit-slider-thumb {
     ref.textContent = '#' + e.src + ' → ' + nodeRef(e.dst) + (dest?.metric ? ' · ' + dest.metric : '');
     host.appendChild(ref);
     addPromptButtons(host, () => conflictBrief(e));
+    colliderButton(host, {edge: e});
   }
 
   function cleanShortTitle(n, maxLen = 46) {
@@ -1825,29 +2145,29 @@ input[type="range"]::-webkit-slider-thumb {
 
     patterns.push({
       id: 'leverage-hitting-set',
-      sources: ['/api/holonomy'],
+      sources: ['/api/holonomy', '/api/discovery'],
       openEdges: activeTensions.map(e => [nodeRef(e.src), e.rel, nodeRef(e.dst)]),
-      tag: activeTensionLoops.length === 0 ? 'TENSION CLEAR' : 'LEVERAGE BOTTLENECK',
+      tag: activeTensionLoops.length === 0 ? 'SHORT CYCLE CHECK' : 'LEVERAGE BOTTLENECK',
       sev: activeTensionLoops.length === 0 ? 'sev-teal' : 'sev-crit',
-      metric: activeTensionLoops.length === 0 ? '0 open loops' : `${topK} fix${topK === 1 ? '' : 'es'} = ${topKPct}%`,
+      metric: activeTensionLoops.length === 0 ? '0 open · lengths 2–4' : `${topK} fix${topK === 1 ? '' : 'es'} = ${topKPct}%`,
       title: activeTensionLoops.length === 0
-        ? `0 Active Open Z_4 Tension Loops Across ${activeTensions.length} Open Edges`
-        : `Focus ${topK} Active Hub${topK === 1 ? '' : 's'} to Collapse ${topKPct}% of Active Z_4 Tension Loops`,
+        ? `No open Z_4 loops of length 2–4 across ${activeTensions.length} open edges`
+        : `${topK} hub${topK === 1 ? '' : 's'} cover ${topKPct}% of displayed short Z_4 loops`,
       subtitle: activeTensionLoops.length === 0
         ? `${supersededHistoryLoops.length} superseded historical + ${pureSupersedesLoops.length} pure supersedes evolution cycles separated.`
         : `Greedy hitting set over ${activeTensionLoops.length} active open Z_4 cycles (${supersededHistoryLoops.length} superseded + ${pureSupersedesLoops.length} pure supersedes separated).`,
       finding: activeTensionLoops.length === 0
-        ? `Across ${state.nodes.length} nodes and ${loops.length} total Z_4 holonomy cycles (INVESTIGATION_CANDIDATE, validated_contradiction=false), 0 cycles touch active non-superseded tension edges (${activeTensions.length} open tension edges, ${supersededTensions.length} superseded historical tension edges). The remaining ${loops.length} Z_4 cycles consist of ${supersededHistoryLoops.length} superseded historical tension loops, ${pureSupersedesLoops.length} pure supersedes (gauge=1) evolution loops, and ${otherHolonomyLoops.length} other non-tension cycles.`
-        : `Across ${state.nodes.length} nodes and ${loops.length} total Z_4 holonomy cycles (INVESTIGATION_CANDIDATE, validated_contradiction=false), separating ${supersededHistoryLoops.length} superseded historical loops and ${pureSupersedesLoops.length} pure supersedes (gauge=1) evolution loops${otherHolonomyLoops.length ? ` (+ ${otherHolonomyLoops.length} non-tension cycles)` : ''} isolates ${activeTensionLoops.length} active open tension loops across ${activeTensions.length} active non-superseded tension edges (${supersededTensions.length} historical tension edges excluded). Focusing on ${topK} non-superseded hub${topK === 1 ? '' : 's'} (${hitSet.slice(0, topK).map(h => h.node ? cleanShortTitle(h.node, 30) : '#' + h.id).join(', ')}) covers ${topKCum} of ${activeTensionLoops.length} active loops (${topKPct}%), and ${hitSet.length} hub${hitSet.length === 1 ? '' : 's'} cover ${cumLoops}/${activeTensionLoops.length} (${topAllPct}%).`,
-      unlock: `Instead of conflating ${loops.length} Z_4 investigation cycles (including ${pureSupersedesLoops.length} normal supersedes evolutions and ${supersededHistoryLoops.length} closed history loops) with active contradictions, you get a clean non-superseded Fix-First ranking over the ${activeTensionLoops.length} active open Z_4 loops.`,
+        ? `Across ${state.nodes.length} nodes and ${loops.length} displayed Z_4 holonomy cycles of length 2–4 (INVESTIGATION_CANDIDATE, validated_contradiction=false), 0 cycles touch active non-superseded tension edges (${activeTensions.length} open tension edges, ${supersededTensions.length} superseded historical tension edges). The remaining ${loops.length} Z_4 cycles consist of ${supersededHistoryLoops.length} superseded historical tension loops, ${pureSupersedesLoops.length} pure supersedes (gauge=1) evolution loops, and ${otherHolonomyLoops.length} other non-tension cycles.`
+        : `Across ${state.nodes.length} nodes and ${loops.length} displayed Z_4 holonomy cycles of length 2–4 (INVESTIGATION_CANDIDATE, validated_contradiction=false), separating ${supersededHistoryLoops.length} superseded historical loops and ${pureSupersedesLoops.length} pure supersedes (gauge=1) evolution loops${otherHolonomyLoops.length ? ` (+ ${otherHolonomyLoops.length} non-tension cycles)` : ''} isolates ${activeTensionLoops.length} active open tension loops across ${activeTensions.length} active non-superseded tension edges (${supersededTensions.length} historical tension edges excluded). Focusing on ${topK} non-superseded hub${topK === 1 ? '' : 's'} (${hitSet.slice(0, topK).map(h => h.node ? cleanShortTitle(h.node, 30) : '#' + h.id).join(', ')}) covers ${topKCum} of ${activeTensionLoops.length} active loops (${topKPct}%), and ${hitSet.length} hub${hitSet.length === 1 ? '' : 's'} cover ${cumLoops}/${activeTensionLoops.length} (${topAllPct}%).`,
+      unlock: 'This ranking covers only the short loops returned by the explorer. Run Collider to check global consistency and look for longer cycles.',
       action: p1ActionItems.length
         ? p1ActionItems.join(' ')
-        : 'No active open Z_4 tension hubs require triage; audit historical superseded chains in the Conflicts tab if needed.',
+        : 'Run Collider to check longer cycles. Inspect the evidence status of each relation before changing anything.',
       evidenceIds: hitSet.map(h => h.id),
       mapLens: 'tensions',
       buildScene() {
         const banners = [
-          { x: -345, y: -376, text: hitSet.length ? `TOP ${hitSet.length} ACTIVE HUBS (NON-SUPERSEDED)` : 'NO ACTIVE Z_4 TENSION LOOPS', color: hitSet.length ? '#fb7185' : '#2dd4bf' },
+          { x: -345, y: -376, text: hitSet.length ? `TOP ${hitSet.length} ACTIVE HUBS (NON-SUPERSEDED)` : 'NO OPEN Z_4 LOOPS OF LENGTH 2–4', color: hitSet.length ? '#fb7185' : '#2dd4bf' },
           { x: 345,  y: -376, text: 'ACTIVE TENSIONS & COVERED LOOP EDGES', color: '#f5b841' }
         ];
         const cards = [], links = [];
@@ -1858,7 +2178,7 @@ input[type="range"]::-webkit-slider-thumb {
             cards.push({
               id: n.id, x: idx === 0 ? -200 : 200, y: 0, w: 320, h: 84,
               accent: '#2dd4bf', bg: '#101a2c',
-              badge: `0 ACTIVE OPEN LOOPS · ${supersededHistoryLoops.length} HIST / ${pureSupersedesLoops.length} EVOL`
+              badge: `0 OPEN SHORT LOOPS · ${supersededHistoryLoops.length} HIST / ${pureSupersedesLoops.length} EVOL`
             });
           });
           return finalizeScene(banners, cards, links);
@@ -2241,7 +2561,7 @@ input[type="range"]::-webkit-slider-thumb {
       {
         label: '2. 4D LATTICE YANG-MILLS (GB10)', color: '#38bdf8',
         slugs: ['paper:paper572', 'paper:paper576', 'paper:paper577', 'paper:ym-volume-25136494'],
-        roles: ['Live 48-SM Coupled Lattice', 'Wall Hit (beta=6.0 Corr.)', 'Decoupled Fix (1/16 ISOL-2)', 'Verified Continuum Closure']
+        roles: ['Live 48-SM Coupled Lattice', 'Wall Hit (beta=6.0 Corr.)', 'Decoupled Fix (1/16 ISOL-2)', 'Thermal volume bound']
       },
       {
         label: '3. TIMELESS CODE GENERATION', color: '#34d399',
@@ -2254,22 +2574,22 @@ input[type="range"]::-webkit-slider-thumb {
 
     patterns.push({
       id: 'universal-decoupling-motif',
-      tag: 'CROSS-DOMAIN LAW',
+      tag: 'CROSS-DOMAIN HYPOTHESIS',
       sev: 'sev-violet',
-      metric: '3 domains · 1 law',
-      title: `The "Decoupling Wall" Pattern Repeats Across 3 Different Fields`,
-      subtitle: `Neural weights, Yang-Mills gauge theory, and code decoding all hit and broke the same wall.`,
-      finding: `Comparing your highest-impact breakthroughs across Cortex, Yang-Mills physics, and code generation exposes an identical 4-stage mathematical signature: (1) dense coupled updates trigger a correlation or superposition wall (86x XOR rival spike in L11, beta=6.0 touching-block wall in SU(3), prefix-masked impossibility in decoding); (2) every breakthrough comes from sparse orthogonal/vertex-disjoint subspace separation backed by exact integer arithmetic.`,
-      unlock: `This is your strongest candidate for a first Universal Intermediate Representation primitive inside Cortex: an Orthogonal Decoupling Compiler Pass reusable across model editing, physics colliders, and program synthesis.`,
-      action: `Codify this shared Gram-Schmidt + RNS exact-margin separator as Mechanism #1 in Cortex's reusable capability registry, starting with M1's remaining two-digit gap.`,
+      metric: '3 domains · open question',
+      title: 'Does the “Decoupling Wall” have one explanation?',
+      subtitle: 'Neural weights, lattice gauge theory and code generation use different forms of separation.',
+      finding: 'The examples compare interference between neural edits, overlap between lattice blocks and dependencies in a decoder. The lattice result bounds volume growth. A continuum mass gap remains open. None of these results establishes a shared law.',
+      unlock: 'The Collider tests a narrower question. Can pairwise cancellation rule out a three-way effect? Compare two explicit tables before proposing a shared mechanism.',
+      action: 'Run Collider and inspect Three-way effects. State which variables correspond to the columns in each domain, then identify a joint measurement that would falsify the proposed transfer.',
       evidenceIds: motifIds,
       mapLens: 'cortex-xor',
       buildScene() {
         const banners = [
           { x: -426, y: -288, text: 'STAGE 1: COUPLED SYSTEM', color: '#94a3b8' },
           { x: -142, y: -288, text: 'STAGE 2: INTERFERENCE WALL', color: '#ef4444' },
-          { x: 142,  y: -288, text: 'STAGE 3: DECOUPLED MECHANISM', color: '#38bdf8' },
-          { x: 426,  y: -288, text: 'STAGE 4: VERIFIED OUTCOME', color: '#34d399' }
+          { x: 142,  y: -288, text: 'STAGE 3: SEPARATION TEST', color: '#38bdf8' },
+          { x: 426,  y: -288, text: 'STAGE 4: REPORTED OUTCOME', color: '#34d399' }
         ];
         const cards = [], links = [];
         const xs = [-426, -142, 142, 426];
@@ -3127,6 +3447,7 @@ input[type="range"]::-webkit-slider-thumb {
     `;
     document.getElementById('pb-title').textContent = pat.title;
     showPromptButtons('pb-prompt', () => patternBrief(pat));
+    colliderButton(document.getElementById('pb-prompt'), {pattern: pat});
     document.getElementById('panel-node').scrollTop = 0;
     document.getElementById('pb-finding').textContent = pat.finding;
     document.getElementById('pb-unlock').textContent = pat.unlock;
@@ -3983,6 +4304,7 @@ input[type="range"]::-webkit-slider-thumb {
     `;
     document.getElementById('nd-title').textContent = `${he.slug} (${he.rel || 'mobius-interaction'})`;
     showPromptButtons('nd-prompt', () => hyperedgeBrief(he));
+    colliderButton(document.getElementById('nd-prompt'), {hyperedge: he});
     document.getElementById('panel-node').scrollTop = 0;
     document.getElementById('nd-summary').textContent = `Explicit higher-order interaction over ${(he.members || []).length} distinct nodes (never flattened into pairwise edges). Gauge=${he.holonomy}, Weight=${he.weight}, Epoch t=${he.t}.`;
     document.getElementById('nd-source').textContent = he.prov || '(no provenance)';
@@ -5144,7 +5466,7 @@ input[type="range"]::-webkit-slider-thumb {
     mmCanvas.addEventListener('mousedown', e => { mmDrag = true; jumpMinimap(e); });
 
     window.addEventListener('keydown', e => {
-      if (document.getElementById('prompt-dialog').open) return;
+      if (document.getElementById('prompt-dialog').open || document.getElementById('collider-dialog').open) return;
       const tag = (e.target && e.target.tagName) || '';
       if (tag === 'INPUT' || tag === 'TEXTAREA') { if (e.key === 'Escape') e.target.blur(); return; }
       if (e.key === 'Escape') {
@@ -5176,6 +5498,7 @@ input[type="range"]::-webkit-slider-thumb {
     document.getElementById('btn-help').onclick = () => document.getElementById('help-modal').classList.toggle('show');
     document.getElementById('btn-close-help').onclick = () => document.getElementById('help-modal').classList.remove('show');
     document.getElementById('help-modal').onclick = e => { if (e.target.id === 'help-modal') e.target.classList.remove('show'); };
+    document.getElementById('run-collider').onclick = () => openCollider();
     document.getElementById('pill-loops').onclick = () => { selectPattern(0, true); activateTab('holonomy'); };
     document.getElementById('btn-all-domains').onclick = () => { state.activeDomainFilter = null; recomputeVisible(); fitCurrentView(); };
 
@@ -5340,6 +5663,9 @@ input[type="range"]::-webkit-slider-thumb {
     clearPath();
     const dialog = document.getElementById('prompt-dialog');
     if (dialog.open) dialog.close();
+    const collider = document.getElementById('collider-dialog');
+    if (collider.open) collider.close();
+    state.snapshotCRC = g.snapshot_crc32c;
     state.gaps = gp;
     state.format = g.format || (g.version === 2 ? 'OM4D02' : 'OM4D01');
     state.version = g.version || (state.format === 'OM4D02' ? 2 : 1);
@@ -5426,6 +5752,7 @@ input[type="range"]::-webkit-slider-thumb {
     setupInteractions();
     try {
       const [g, h, gp] = await Promise.all([apiJson('/api/graph'), apiJson('/api/holonomy'), apiJson('/api/gaps').catch(() => null)]);
+      state.snapshotCRC = g.snapshot_crc32c;
       state.gaps = gp;
       state.format = g.format || (g.version === 2 ? 'OM4D02' : 'OM4D01');
       state.version = g.version || (state.format === 'OM4D02' ? 2 : 1);
@@ -5532,6 +5859,7 @@ input[type="range"]::-webkit-slider-thumb {
         filterConflicts();
       }
 
+      if (params.has('collider')) openCollider({}, params.get('collider'));
       requestAnimationFrame(renderFrame);
       refreshDroidStatus();
       initArtisanSurface();

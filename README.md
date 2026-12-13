@@ -12,6 +12,24 @@ In the local explorer on port `18140`, choose a pattern and click **Copy agent p
 
 Prompts include local links and may include private source paths. Paste them into a trusted agent with access to the same projects and explorer. The [verification receipt](docs/evidence/agent-prompts/RECEIPT.md) covers rebuilding the prompt text and checking the live controls.
 
+## Run the mathematical collider
+
+Open **Run Collider** from a pattern, a conflict or a three-way record. Use `/?collider=active` for the full consistency check and `/?collider=signs` for a reproducible example of a three-way effect. Compare the active graph with **Evidence** and **All records**. Preview or copy a read-only task from the result. Download the JSON for an exact replay. Prompts and reports can identify private records.
+
+The old short-cycle scan checks two through four steps. A longer walk can still have nonzero sum. The full check shows signed steps, minimum omissions when proved, and which individual omissions would suffice. A nonzero walk is a reason to inspect the sources. The explorer does not delete edges, endorse a claim, or create a deposit.
+
+Use an adjacent checkout of Omega Principia with the OM4D02 reader. On AArch64 Linux, after building the server below, start an instance on an unused port.
+
+```sh
+p=../omega-principia
+sh "$p/verify_node.sh" --om4d02
+cat "$p/src/omsci_om4d02_defs.om" "$p/src/omsci_om4d02_reader.om" "$p/src/omsci_om4d02_collider.om" | "$HOME/canon/omega-mv/seed/out/omc" >build/om4d02
+chmod +x build/om4d02
+build/om4d-httpd "$PWD/data/mindmap.om4d2" "$PWD/ui/index.html" 18152 "$PWD/build/om4d02"
+```
+
+The optional fourth argument selects the trusted local program. The server supplies its fixed slab path. With the original three arguments the existing explorer continues to work and `GET /api/discovery` reports that the collider is unavailable. A changed snapshot returns a conflict. Both APIs return the paired CRC-32C values, and the discovery report also carries the full file SHA-256. See the [checks and replay instructions](docs/evidence/collider/RECEIPT.md).
+
 ## What This Unlocks
 
 - **100% backward-compatible `OM4D02` upgrade:** Existing `OM4D01` binary slabs continue to load, verify CRC-32C, run holonomy, and pass all `43/43` legacy checks untouched, with an explicit verified `om4d migrate` path into `OM4D02`.
@@ -58,7 +76,11 @@ chmod +x build/om4d
 chmod +x build/om4d_httpd
 cp build/om4d_httpd build/om4d-httpd
 
-# 3. Run all 8 positive & negative control suites (202/202 checks, zero-Lean PATH)
+# 3. Build the repository ingestion helper. The apply tests need both slab formats in data/.
+"$HOME/omega-mv/seed/out/omc" <om/ingest_repos.om >build/ingest_repos
+chmod +x build/ingest_repos
+
+# 4. Run the eight positive and negative control suites in a scratch checkout with isolated droid state.
 sh tests/test_core.sh
 env PATH=/usr/bin:/bin sh tests/test_om4d02.sh
 sh tests/test_patterns_ui.sh

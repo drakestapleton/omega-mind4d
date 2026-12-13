@@ -385,8 +385,9 @@ if (p1) {
 
   if (liveRef.activeLoops.length === 0) {
     assert(
-      p1.tag === 'TENSION CLEAR' && p1.sev === 'sev-teal' && (p1.evidenceIds || []).length === 0,
-      `Pattern 1 reports TENSION CLEAR (sev=${p1.sev}, evidenceIds=${(p1.evidenceIds || []).length} hubs) when 0 active loops remain`
+      p1.tag === 'SHORT CYCLE CHECK' && /2–4/.test(p1.title) && /Collider/.test(p1.unlock) &&
+        p1.sev === 'sev-teal' && (p1.evidenceIds || []).length === 0,
+      `Pattern 1 limits its zero result to the short scan (sev=${p1.sev}, evidenceIds=${(p1.evidenceIds || []).length} hubs)`
     );
   } else {
     assert(

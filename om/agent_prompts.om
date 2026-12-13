@@ -18,7 +18,9 @@ text report "report\tReturn the verdict, exact source references, checks and obs
 note One task per stable pattern ID. A changing sort order cannot change the task.
 text trace "loom-om4d02-observatory\tTrace one displayed claim from its proof or receipt through the strand and its complete hyperedge. Check for a counterexample. Flag the first unsupported step, keeping evidence type, claim disposition and operational status separate."
 text radar "om3-om4-gap-radar\tCheck /api/gaps against the current papers, capsules and queue receipts. Take one missing capsule first, otherwise one regressing queue entry. Verify it in the owning project and test the smallest remedy against individual retention checks. If neither remains, verify the evidence that closed the gap."
-text hubs "leverage-hitting-set\tRecompute open loop coverage from /api/holonomy after excluding superseded records. Verify the first proposed hub against its incident edges. If there are no open loops, explain which explicit tensions remain outside them. A nonzero Z_4 loop alone proves no contradiction."
+text hubs "leverage-hitting-set\tRecompute coverage of the displayed length 2 to 4 loops from /api/holonomy. Check longer cycles with /api/discovery before calling the active graph consistent. Keep explicit tensions distinct from gauge conflicts."
+text globalwalk "collider-walk\tMatch the snapshot SHA-256 at /api/discovery. Replay the selected Z_4 scope in Omega Principia with sh run_collider.sh --om4d02 and the local slab path. Verify each signed edge against the ordered /api/graph edges, reverse the gain on negative IDs and check the sum modulo four. Compare the full, active and evidence-only results. Independently test the listed single-edge omissions in memory. A nonzero walk is an INVESTIGATION_CANDIDATE. Never alter the graph or infer which assertion is false."
+text triplecheck "collider-signs\tReproduce the finite sign-table search in Omega Principia. Check the two witnesses for identical column means and pair products, then compare their triple products. Check the uniform eight-row control. Identify what joint measurement would test the selected analogy or hyperedge. Do not transfer a result from the sign model to a real system without evidence."
 text spine "master-causal-spine\tReplay the displayed chain in order. Verify each timestamp, direction and citation or code dependency against the source. Identify the first unsupported hop and the longest segment that survives without thematic shortcuts."
 text ancestry "weight-surgery-ancestry\tTrace a claimed proof dependency from the cited Principia paper to the actual Cortex, Conductor or Loom implementation. Show the exact import or usage. Keep analogies thematic unless a direct dependency is demonstrated."
 text weave "principia-loom-total-weave\tReconcile /api/gaps with the paper catalog and strand manifest by DOI. Check for missing, duplicated or misassigned papers. Trace one disputed mapping to its receipt. Coverage alone says nothing about behavioral retention."
@@ -107,6 +109,8 @@ row report false
 row trace true
 row radar true
 row hubs false
+row globalwalk false
+row triplecheck false
 row spine true
 row ancestry true
 row weave true
