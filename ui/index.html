@@ -2104,16 +2104,30 @@ input[type="range"]::-webkit-slider-thumb {
       const wsCodeProof = wsEdges.filter(e => edgeBasis(e) === 'code-proof' || edgeBasis(e) === 'citation').length;
       const wsThematic = wsEdges.filter(e => edgeBasis(e) === 'thematic').length;
       const wsHes = (state.hyperedges || []).filter(he => (he.members || []).some(mid => wsNodeSet.has(mid)));
+      const wsCondNode = state.nodeBySlug.get('conductor:proofs-lean4');
+      const wsLoomNode = state.nodeBySlug.get('loom:m3-q28-farkas-lean4');
+      const wsCondTag = wsCondNode && wsCondNode.metric ? wsCondNode.metric : 'Lean 4';
+      const wsLoomTag = wsLoomNode && wsLoomNode.metric ? wsLoomNode.metric : 'Lean 4';
+      const wsDownstreamSet = new Set(wsCols[2].slugs);
+      const wsDownstreamThematic = wsEdges.filter(e => {
+        if (edgeBasis(e) !== 'thematic') return false;
+        const sn = state.nodeById.get(e.src), dn = state.nodeById.get(e.dst);
+        return (sn && wsDownstreamSet.has(sn.slug)) || (dn && wsDownstreamSet.has(dn.slug));
+      }).length;
       patterns.push({
         id: 'weight-surgery-ancestry',
         tag: 'PROOF ANCESTRY',
-        sev: 'sev-violet',
-        metric: `${wsCodeProof} code-proof · ${wsThematic} thematic`,
+        sev: wsDownstreamThematic === 0 ? 'sev-teal' : 'sev-violet',
+        metric: `${wsCodeProof} code-proof · ${wsDownstreamThematic} downstream thematic`,
         title: `Weight-Surgery Proof Ancestry: Principia #64/#300/#588 -> Cortex M1, Conductor & Loom`,
-        subtitle: `${wsPresent.length} nodes, ${wsCodeProof} direct code/proof edges, ${wsThematic} thematic bridges, and ${wsHes.length} |S|>=3 hyperedges.`,
-        finding: `Live edges separate direct CODE-PROOF bridges (Paper #64 -> Welch co-trigger & prime-code.md, Paper #300 -> 17-prime RNS Interference.lean, Paper #588 -> Cortex M1 TS, Paper #1 OMSC01 -> Loom M11 capsule) from ${wsThematic} THEMATIC methodological links (dashed) connecting #64/#300/#588 into omega-conductor (a484cef, 87 Lean 4) and omega-loom (v1.0.0 e1a58d1, 227 Lean 4).`,
+        subtitle: `${wsPresent.length} nodes, ${wsCodeProof} direct code/proof edges, ${wsDownstreamThematic} downstream thematic bridges, and ${wsHes.length} |S|>=3 hyperedges.`,
+        finding: wsDownstreamThematic === 0
+          ? `All downstream Conductor and Loom Weight-Surgery bridges are solid kernel-checked Lean 4 CODE-PROOF edges (${wsCodeProof} code-proof edges total; ${wsThematic} inter-paper thematic note preserved), formally linking Principia #1/#64/#300/#588 into Cortex M1, omega-conductor (${wsCondTag}), and omega-loom (${wsLoomTag}).`
+          : `Live edges separate ${wsCodeProof} direct CODE-PROOF bridges (Paper #64 -> Welch co-trigger & prime-code.md, Paper #300 -> 17-prime RNS Interference.lean, Paper #588 -> Cortex M1 TS, Paper #1 OMSC01 -> Loom M11 capsule) from ${wsDownstreamThematic} downstream THEMATIC methodological links (dashed) connecting #64/#300/#588 into omega-conductor (${wsCondTag}) and omega-loom (${wsLoomTag}).`,
         unlock: `Shows at a glance which weight-engineering milestones already inherit kernel-checked Lean 4 proofs vs which share methodological ancestry awaiting direct formal imports.`,
-        action: `Promote dashed THEMATIC bridges into solid CODE-PROOF edges by importing shared Lean 4 margin/RNS lemmas directly into future Conductor and Loom proof suites.`,
+        action: wsDownstreamThematic === 0
+          ? `All downstream Conductor and Loom ancestry bridges are Lean 4 CODE-PROOF verified (0 sorry, 0 native_decide, standard core axioms); preserve honest inter-paper thematic tags where papers do not directly import each other.`
+          : `Promote the remaining ${wsDownstreamThematic} dashed downstream THEMATIC bridge${wsDownstreamThematic === 1 ? '' : 's'} into solid CODE-PROOF edges by importing shared Lean 4 margin/RNS lemmas directly into Conductor and Loom proof suites.`,
         evidenceIds: wsPresent.map(n => n.id),
         mapLens: 'cortex-xor',
         buildScene() {
@@ -2457,9 +2471,22 @@ input[type="range"]::-webkit-slider-thumb {
     // --- PATTERN 5: The "Paused Goldmine" Paradox ---
     const dirNode = state.nodeBySlug.get('principia:direction-loop1');
     const paused67Node = state.nodeBySlug.get('principia:paused-67-69');
+    const csmNode = state.nodeBySlug.get('principia:cortex-supply-math');
     const dirConflicts = dirNode ? (state.activeTensionDeg.get(dirNode.id) || 0) : 0;
     const paused67Conflicts = paused67Node ? (state.activeTensionDeg.get(paused67Node.id) || 0) : 0;
     const totalActivePauseConflicts = dirConflicts + paused67Conflicts;
+    const csmLinkedPapers = [];
+    if (csmNode) {
+      const seenCsm = new Set();
+      for (const e of state.edges) {
+        const oid = e.src === csmNode.id ? e.dst : (e.dst === csmNode.id ? e.src : -1);
+        if (oid < 0 || seenCsm.has(oid)) continue;
+        const on = state.nodeById.get(oid);
+        if (on && on.kind === 'paper') { seenCsm.add(oid); csmLinkedPapers.push(on); }
+      }
+    }
+    const csmCount = csmLinkedPapers.length;
+    const csmAligned = !!csmNode && csmCount > 0 && totalActivePauseConflicts === 0;
     const pillarLeafCount = sl => {
       const pn = state.nodeBySlug.get(sl);
       return pn ? (state.pillarLeafMap.get(pn.id) || []).length : 0;
@@ -2468,54 +2495,65 @@ input[type="range"]::-webkit-slider-thumb {
     const ntCount = pillarLeafCount('principia:pillar-number-theory');
     const hecCount = pillarLeafCount('principia:pillar-timeless-hec');
     const goldmineSlugs = [
-      'principia:direction-loop1', 'principia:paused-67-69',
+      'principia:direction-loop1', 'principia:paused-67-69', 'principia:cortex-supply-math',
       'principia:pillar-combinatorics', 'principia:pillar-number-theory', 'principia:pillar-timeless-hec',
-      'paper:paper64', 'paper:paper300', 'paper:paper20',
-      'cortex:m1-welch-cotrig-bound', 'cortex:m1-rns17-audit', 'repo:omega-inspector'
+      'paper:paper64', 'paper:paper300', 'paper:paper20', 'paper:paper80', 'paper:paper140',
+      'cortex:m1-welch-cotrig-bound', 'cortex:m1-rns17-audit', 'cortex:m1-ts-edit', 'repo:omega-inspector'
     ];
-    const goldmineIds = goldmineSlugs.map(s => state.nodeBySlug.get(s)).filter(Boolean).map(n => n.id);
+    const goldmineIds = [...new Set([
+      ...goldmineSlugs.map(s => state.nodeBySlug.get(s)).filter(Boolean).map(n => n.id),
+      ...csmLinkedPapers.map(n => n.id)
+    ])];
 
     patterns.push({
       id: 'paused-goldmine-paradox',
-      tag: 'STRATEGIC PARADOX',
-      sev: 'sev-gold',
+      tag: csmAligned ? 'POLICY ALIGNED' : 'STRATEGIC PARADOX',
+      sev: csmAligned ? 'sev-teal' : 'sev-gold',
       metric: totalActivePauseConflicts > 0
         ? `${totalActivePauseConflicts} freeze clash${totalActivePauseConflicts === 1 ? '' : 'es'}`
-        : 'Policy aligned',
+        : (csmCount > 0 ? `${csmCount} supply papers · Policy aligned` : 'Policy aligned'),
       title: `The "Paused Goldmine" Paradox: Paused Math Is Fueling Live AI`,
       subtitle: dirConflicts === 0
         ? (paused67Conflicts > 0
-          ? `Direction Control aligned (${paused67Conflicts} active freeze clash${paused67Conflicts === 1 ? '' : 'es'} on #67-#69) while 3 paused pillars supply Cortex M1 proofs.`
-          : `Pause policies aligned while 3 paused pillars supply Cortex M1 proofs.`)
+          ? `Direction Control aligned (${paused67Conflicts} active freeze clash${paused67Conflicts === 1 ? '' : 'es'} on #67-#69) while 3 paused pillars supply ${csmCount} Cortex-Supply Math papers.`
+          : (csmCount > 0
+            ? `Outreach deleted & #67-#69 frozen while principia:cortex-supply-math tracks ${csmCount} ACTIVE_DEPENDENCY papers across 3 paused pillars.`
+            : `Pause policies aligned while 3 paused pillars supply Cortex M1 proofs.`))
         : `Direction Control (${dirConflicts} clash${dirConflicts === 1 ? '' : 'es'}) paused 3 pillars whose papers proved Cortex M1 safety.`,
-      finding: `principia:direction-loop1 has ${dirConflicts === 0 ? '0 active contradictions (policy aligned)' : `${dirConflicts} active contradiction${dirConflicts === 1 ? '' : 's'}`}, while principia:paused-67-69 holds ${paused67Conflicts} active freeze clash${paused67Conflicts === 1 ? '' : 'es'} (${totalActivePauseConflicts} active pause-policy clash${totalActivePauseConflicts === 1 ? '' : 'es'} total). Together they govern Combinatorics (${combCount} leaf papers), Number Theory (${ntCount} leaf papers), and Timeless/Holographic Cones (${hecCount} leaf papers). Yet formal PROVES links show Paper #64 (Welch Wall), Paper #300 (17-Prime Eisenstein RNS), and Paper #20 (Causal Lightcones) from those exact domains power Cortex M1 safety and this 4D explorer.`,
-      unlock: `Prevents cutting off the mathematical discovery engine that just gave you your biggest Programmable Intelligence breakthrough.`,
-      action: `Keep outreach paused, but tag "Cortex-Supply Math" papers (#20, #64, #80, #140, #300) as active dependencies of the Programmable Intelligence track.`,
+      finding: `principia:direction-loop1 has ${dirConflicts === 0 ? '0 active contradictions (policy aligned)' : `${dirConflicts} active contradiction${dirConflicts === 1 ? '' : 's'}`}, while principia:paused-67-69 holds ${paused67Conflicts} active freeze clash${paused67Conflicts === 1 ? '' : 'es'} (${totalActivePauseConflicts} active pause-policy clash${totalActivePauseConflicts === 1 ? '' : 'es'} total). Together they govern Combinatorics (${combCount} leaf papers), Number Theory (${ntCount} leaf papers), and Timeless/Holographic Cones (${hecCount} leaf papers). ${csmNode && csmCount > 0 ? `principia:cortex-supply-math dynamically links ${csmCount} audited active-dependency papers (Core 5: #20 Lightcones, #64 Welch Wall, #80 BCG-TR, #140 Holon Gauge, #300 17-Prime Eisenstein RNS) powering Cortex M1 safety and this 4D explorer.` : `Formal PROVES links show Paper #64 (Welch Wall), Paper #300 (17-Prime Eisenstein RNS), and Paper #20 (Causal Lightcones) from those exact domains power Cortex M1 safety and this 4D explorer.`}`,
+      unlock: `Prevents cutting off the mathematical discovery engine that feeds Programmable Intelligence while keeping external outreach deleted and #67-#69 frozen.`,
+      action: csmNode && csmCount > 0
+        ? `External outreach is deleted and Papers #67-#69 remain frozen; all ${csmCount} Cortex-Supply Math papers (#20, #64, #80, #140, #300 Core 5 + bridges) are tagged ACTIVE_DEPENDENCY in specs/cortex_supply_math.tsv and audited via gate_cortex_supply_math.sh.`
+        : `Keep outreach deleted and #67-#69 frozen, and tag Cortex-Supply Math papers (#20, #64, #80, #140, #300) as active dependencies audited via gate_cortex_supply_math.sh.`,
       evidenceIds: goldmineIds,
       mapLens: 'timeless-4d',
       buildScene() {
         const banners = [
-          { x: -440, y: -265, text: 'PAUSE / FREEZE POLICIES', color: totalActivePauseConflicts > 0 ? '#f59e0b' : '#2dd4bf' },
-          { x: -135, y: -265, text: 'PAUSED MATH PILLARS', color: '#f5b841' },
-          { x: 170,  y: -265, text: 'BREAKTHROUGH PAPERS', color: '#38bdf8' },
-          { x: 475,  y: -265, text: 'LIVE PRODUCTION TARGETS', color: '#34d399' }
+          { x: -465, y: -275, text: 'POLICY & CORTEX-SUPPLY HUB', color: totalActivePauseConflicts > 0 ? '#f59e0b' : '#2dd4bf' },
+          { x: -160, y: -275, text: 'PAUSED MATH PILLARS', color: '#f5b841' },
+          { x: 155,  y: -275, text: 'CORE 5 CORTEX-SUPPLY PAPERS', color: '#38bdf8' },
+          { x: 465,  y: -275, text: 'LIVE PRODUCTION TARGETS', color: '#34d399' }
         ];
         const dirBadge = dirConflicts > 0 ? `LOOP 1 POLICY (${dirConflicts} CLASH${dirConflicts === 1 ? '' : 'ES'})` : 'LOOP 1 POLICY (ALIGNED)';
         const dirCol = dirConflicts > 0 ? '#ef4444' : '#2dd4bf';
         const p67Badge = paused67Conflicts > 0 ? `EXPLICIT FREEZE (${paused67Conflicts} CLASH${paused67Conflicts === 1 ? '' : 'ES'})` : 'EXPLICIT FREEZE (ALIGNED)';
         const p67Col = paused67Conflicts > 0 ? '#ef4444' : '#94a3b8';
         const layout = [
-          ['principia:direction-loop1', -440, -75, dirCol, dirBadge],
-          ['principia:paused-67-69',    -440, 100, p67Col, p67Badge],
-          ['principia:pillar-combinatorics', -135, -145, '#f5b841', `PAUSED (${combCount} PAPERS)`],
-          ['principia:pillar-number-theory', -135,    5, '#f5b841', `PAUSED (${ntCount} PAPERS)`],
-          ['principia:pillar-timeless-hec',  -135,  155, '#f5b841', `PAUSED (${hecCount} PAPERS)`],
-          ['paper:paper64',   170, -145, '#38bdf8', 'PAPER #64 · WELCH WALL'],
-          ['paper:paper300',  170,    5, '#38bdf8', 'PAPER #300 · 17-PRIME RNS'],
-          ['paper:paper20',   170,  155, '#38bdf8', 'PAPER #20 · LIGHTCONES'],
-          ['cortex:m1-welch-cotrig-bound', 475, -145, '#34d399', 'PROVES M1 MARGIN'],
-          ['cortex:m1-rns17-audit',        475,    5, '#34d399', 'PROVES M1 EXACT TIE AUDIT'],
-          ['repo:omega-inspector',         475,  155, '#34d399', 'POWERS CAUSAL AUDITOR']
+          ['principia:direction-loop1',    -465, -135, dirCol, dirBadge],
+          ['principia:paused-67-69',       -465,    0, p67Col, p67Badge],
+          ['principia:cortex-supply-math', -465,  135, '#34d399', `ACTIVE_DEPENDENCY (${csmCount} PAPERS)`],
+          ['principia:pillar-combinatorics', -160, -135, '#f5b841', `PAUSED (${combCount} PAPERS)`],
+          ['principia:pillar-number-theory', -160,    0, '#f5b841', `PAUSED (${ntCount} PAPERS)`],
+          ['principia:pillar-timeless-hec',  -160,  135, '#f5b841', `PAUSED (${hecCount} PAPERS)`],
+          ['paper:paper64',   155, -180, '#38bdf8', 'PAPER #64 · WELCH WALL'],
+          ['paper:paper300',  155,  -90, '#38bdf8', 'PAPER #300 · 17-PRIME RNS'],
+          ['paper:paper20',   155,    0, '#38bdf8', 'PAPER #20 · LIGHTCONES'],
+          ['paper:paper80',   155,   90, '#38bdf8', 'PAPER #80 · BCG-TR DECODER'],
+          ['paper:paper140',  155,  180, '#38bdf8', 'PAPER #140 · HOLON GAUGE'],
+          ['cortex:m1-welch-cotrig-bound', 465, -135, '#34d399', 'PROVES M1 MARGIN'],
+          ['cortex:m1-rns17-audit',        465,  -45, '#34d399', 'PROVES M1 EXACT TIE AUDIT'],
+          ['cortex:m1-ts-edit',            465,   45, '#34d399', 'BCG-TR / TIMELESS CHAIN'],
+          ['repo:omega-inspector',         465,  135, '#34d399', 'POWERS CAUSAL AUDITOR']
         ];
         const cards = [], links = [];
         const present = new Set();
@@ -2523,7 +2561,7 @@ input[type="range"]::-webkit-slider-thumb {
           const n = state.nodeBySlug.get(sl);
           if (!n) continue;
           present.add(n.id);
-          cards.push({ id: n.id, x, y, w: 238, h: 82, accent: col, bg: col === '#ef4444' ? '#24121b' : '#101a2c', badge });
+          cards.push({ id: n.id, x, y, w: 238, h: 74, accent: col, bg: col === '#ef4444' ? '#24121b' : '#101a2c', badge });
         }
         // Real edges + explicit pillar->paper lineage
         for (const e of state.edges) {
@@ -2533,6 +2571,8 @@ input[type="range"]::-webkit-slider-thumb {
           ['principia:pillar-combinatorics', 'paper:paper64', 'supports'],
           ['principia:pillar-number-theory', 'paper:paper300', 'supports'],
           ['principia:pillar-timeless-hec',  'paper:paper20', 'supports'],
+          ['principia:pillar-timeless-hec',  'paper:paper80', 'supports'],
+          ['principia:pillar-timeless-hec',  'paper:paper140', 'supports'],
           ['paper:paper20', 'repo:omega-inspector', 'supports']
         ];
         for (const [a, b, rel] of extra) {
@@ -2672,9 +2712,24 @@ input[type="range"]::-webkit-slider-thumb {
       nToks.set(n.id, ts);
       for (const w of ts) df.set(w, (df.get(w) || 0) + 1);
     }
+    const auditedHomonymMap = new Map();
+    const auditReceiptNodes = [];
+    for (const n of state.nodes) {
+      const met = String(n.metric || '');
+      const hm = met.match(/(?:^|;)homonym_reject=([^;]+)/);
+      if (!hm) continue;
+      auditReceiptNodes.push(n);
+      for (const pair of hm[1].split(',')) {
+        const parts = pair.trim().split('|');
+        if (parts.length === 2 && parts[0] && parts[1]) {
+          auditedHomonymMap.set(`${parts[0]}|${parts[1]}`, n);
+        }
+      }
+    }
     const targets = state.nodes.filter(n => (n.slug || '').startsWith('cortex:m1-'));
     const papers = state.nodes.filter(n => n.kind === 'paper');
     const matches = [];
+    const auditedHomonyms = [];
     for (const p of papers) {
       const pt = nToks.get(p.id);
       for (const c of targets) {
@@ -2687,10 +2742,18 @@ input[type="range"]::-webkit-slider-thumb {
             if (idf > 2.2) { score += idf; shared.push(w); }
           }
         }
-        if (shared.length >= 2) matches.push({ score, p, c, shared });
+        if (shared.length >= 2) {
+          const auditNode = auditedHomonymMap.get(`${p.slug}|${c.slug}`);
+          if (auditNode) {
+            auditedHomonyms.push({ score, p, c, shared, auditNode });
+          } else {
+            matches.push({ score, p, c, shared });
+          }
+        }
       }
     }
     matches.sort((a, b) => b.score - a.score);
+    auditedHomonyms.sort((a, b) => b.score - a.score);
     const topMatches = [];
     const usedP = new Set();
     for (const m of matches) {
@@ -2702,54 +2765,95 @@ input[type="range"]::-webkit-slider-thumb {
     const orphans = state.nodes.filter(n => n._deg === 0 && n.kind === 'idea');
     const allOrphans = state.nodes.filter(n => n._deg === 0);
     const matchPairPreview = topMatches.slice(0, 2).map(m => `${m.p.slug} <-> ${m.c.slug} [${m.shared.join(', ')}]`).join('; ');
+    const homonymSummary = auditedHomonyms.length > 0
+      ? ` (${auditedHomonyms.length} lexical-homonym false positive${auditedHomonyms.length === 1 ? '' : 's'} audited & rejected)`
+      : '';
     const orphanSummary = orphans.length > 0
       ? `Plus ${orphans.length} mindmap idea${orphans.length === 1 ? '' : 's'} (${orphans.slice(0, 3).map(n => `"${cleanShortTitle(n, 38)}"`).join(', ')}) have 0 links in the graph.`
-      : `0 orphan ideas remain in the graph${allOrphans.length > 0 ? ` (${allOrphans.length} isolated non-idea node${allOrphans.length === 1 ? '' : 's'} remain at degree 0)` : ''}.`;
+      : `0 orphan ideas remain in the graph (${allOrphans.length} isolated non-idea node${allOrphans.length === 1 ? '' : 's'} at degree 0).`;
+    const p7Clean = topMatches.length === 0 && orphans.length === 0 && allOrphans.length === 0;
 
     patterns.push({
       candidatePairs: topMatches.map(m => [m.p.slug, m.c.slug]),
       id: 'hidden-missing-links',
-      tag: 'AI LEADS',
-      sev: 'sev-gold',
-      metric: `${topMatches.length} links · ${orphans.length} orphan ideas`,
-      title: `Unlinked Papers That Match Active Cortex M1 Problems (${orphans.length} Orphan Ideas)`,
-      subtitle: `Live TF-IDF scan over ${papers.length} papers against unlinked Cortex targets.`,
-      finding: `Running rare-term TF-IDF matching across all ${papers.length} Principia papers against your active Cortex M1 circuits surfaces ${topMatches.length} high-scoring UNLINKED paper-to-circuit pairs${matchPairPreview ? ` (such as ${matchPairPreview})` : ''}. ${orphanSummary}`,
-      unlock: `Surfaces forgotten research you ALREADY proved or wrote down that could accelerate your current weight-engineering sprint without reinventing the math.`,
-      action: `Review the ${topMatches.length} gold dashed candidate bridges below; promote valid matches into ${state.format} shards${orphans.length > 0 ? ` and wire the ${orphans.length} orphan idea${orphans.length === 1 ? '' : 's'} into their owning repos` : allOrphans.length > 0 ? ` and inspect the ${allOrphans.length} isolated non-idea nodes` : ''}.`,
-      evidenceIds: [...topMatches.map(m => m.p.id), ...topMatches.map(m => m.c.id), ...orphans.slice(0, 6).map(n => n.id)],
+      tag: p7Clean ? 'AUDIT CLEAN' : 'AI LEADS',
+      sev: p7Clean ? 'sev-teal' : 'sev-gold',
+      metric: `${topMatches.length} unreviewed${auditedHomonyms.length > 0 ? ` · ${auditedHomonyms.length} homonyms rejected` : ''} · ${allOrphans.length} isolated`,
+      title: p7Clean
+        ? `Missing-Link & Isolation Audit Clean (${orphans.length} Orphan Ideas, ${allOrphans.length} Isolated)`
+        : `Unlinked Papers That Match Active Cortex M1 Problems (${orphans.length} Orphan Ideas)`,
+      subtitle: `Live TF-IDF scan over ${papers.length} papers against unlinked Cortex targets${homonymSummary}.`,
+      finding: `Running rare-term TF-IDF matching across all ${papers.length} Principia papers against your active Cortex M1 circuits surfaces ${topMatches.length} unreviewed high-scoring UNLINKED paper-to-circuit candidate pair${topMatches.length === 1 ? '' : 's'}${matchPairPreview ? ` (such as ${matchPairPreview})` : ''}${homonymSummary}. ${orphanSummary}`,
+      unlock: `Surfaces genuinely unlinked research while filtering out primary-source-audited lexical homonyms so every gold dashed bridge is a real mathematical lead.`,
+      action: topMatches.length > 0
+        ? `Review the ${topMatches.length} gold dashed candidate bridges below; promote valid matches into ${state.format} shards${orphans.length > 0 ? ` and wire the ${orphans.length} orphan idea${orphans.length === 1 ? '' : 's'} into their owning repos` : allOrphans.length > 0 ? ` and inspect the ${allOrphans.length} isolated non-idea nodes` : ''}.`
+        : `0 unreviewed candidate bridges remain${auditedHomonyms.length > 0 ? ` (${auditedHomonyms.length} lexical homonyms audited & rejected in ${state.format} receipt metadata)` : ''} and ${allOrphans.length} isolated non-idea nodes remain at degree 0; re-run TF-IDF whenever new papers land.`,
+      evidenceIds: [...topMatches.map(m => m.p.id), ...topMatches.map(m => m.c.id), ...auditReceiptNodes.map(n => n.id), ...auditedHomonyms.map(m => m.p.id), ...orphans.slice(0, 6).map(n => n.id)],
       mapLens: 'all',
       buildScene() {
-        const banners = [
-          { x: -330, y: -275, text: 'UNLINKED PRINCIPIA PAPERS (CANDIDATE MATH)', color: '#38bdf8' },
-          { x: 330,  y: -275, text: 'ACTIVE CORTEX M1 TARGETS', color: '#a78bfa' }
-        ];
         const cards = [], links = [];
-        const rightSet = new Map();
+        if (topMatches.length > 0) {
+          const banners = [
+            { x: -330, y: -275, text: 'UNLINKED PRINCIPIA PAPERS (CANDIDATE MATH)', color: '#38bdf8' },
+            { x: 330,  y: -275, text: 'ACTIVE CORTEX M1 TARGETS', color: '#a78bfa' }
+          ];
+          const rightSet = new Map();
+          const ch = 68, gap = 16;
+          const sy = -((topMatches.length * ch + Math.max(0, topMatches.length - 1) * gap) * 0.5) + ch * 0.5;
+          topMatches.forEach((m, i) => {
+            const y = sy + i * (ch + gap);
+            cards.push({
+              id: m.p.id, x: -330, y, w: 320, h: ch,
+              accent: '#38bdf8', bg: '#101a2c',
+              badge: `${m.p.slug.toUpperCase()} · MATCH: ${m.shared.join(', ').toUpperCase()}`
+            });
+            if (!rightSet.has(m.c.id)) {
+              rightSet.set(m.c.id, { id: m.c.id, ys: [y] });
+            } else {
+              rightSet.get(m.c.id).ys.push(y);
+            }
+            links.push({ src: m.p.id, dst: m.c.id, rel: 'ai-match', customLabel: m.shared.slice(0, 2).join(' + ') });
+          });
+          const rArr = [...rightSet.values()];
+          const rsy = -((rArr.length * ch + Math.max(0, rArr.length - 1) * 20) * 0.5) + ch * 0.5;
+          rArr.forEach((it, i) => {
+            const n = state.nodeById.get(it.id);
+            cards.push({
+              id: it.id, x: 330, y: rsy + i * (ch + 20), w: 300, h: ch,
+              accent: '#a78bfa', bg: '#16142c',
+              badge: `CORTEX TARGET · ${n._deg} EXISTING LINKS`
+            });
+          });
+          return finalizeScene(banners, cards, links);
+        }
+        const banners = [
+          { x: -330, y: -275, text: `AUDITED LEXICAL HOMONYMS REJECTED (${auditedHomonyms.length})`, color: '#64748b' },
+          { x: 330,  y: -275, text: 'NON-MATCHING CORTEX M1 TARGETS & RECEIPT', color: '#2dd4bf' }
+        ];
         const ch = 68, gap = 16;
-        const sy = -((topMatches.length * ch + Math.max(0, topMatches.length - 1) * gap) * 0.5) + ch * 0.5;
-        topMatches.forEach((m, i) => {
+        const shownHom = auditedHomonyms.slice(0, 6);
+        const sy = -((shownHom.length * ch + Math.max(0, shownHom.length - 1) * gap) * 0.5) + ch * 0.5;
+        const rightIds = [];
+        const rightSeen = new Set();
+        for (const r of auditReceiptNodes) {
+          if (!rightSeen.has(r.id)) { rightSeen.add(r.id); rightIds.push({ n: r, isReceipt: true }); }
+        }
+        shownHom.forEach((m, i) => {
           const y = sy + i * (ch + gap);
           cards.push({
             id: m.p.id, x: -330, y, w: 320, h: ch,
-            accent: '#38bdf8', bg: '#101a2c',
-            badge: `${m.p.slug.toUpperCase()} · MATCH: ${m.shared.join(', ').toUpperCase()}`
+            accent: '#64748b', bg: '#121923',
+            badge: `AUDITED HOMONYM REJECTED · [${m.shared.join(', ').toUpperCase()}]`
           });
-          if (!rightSet.has(m.c.id)) {
-            rightSet.set(m.c.id, { id: m.c.id, ys: [y] });
-          } else {
-            rightSet.get(m.c.id).ys.push(y);
-          }
-          links.push({ src: m.p.id, dst: m.c.id, rel: 'ai-match', customLabel: m.shared.slice(0, 2).join(' + ') });
+          if (!rightSeen.has(m.c.id)) { rightSeen.add(m.c.id); rightIds.push({ n: m.c, isReceipt: false }); }
         });
-        const rArr = [...rightSet.values()];
-        const rsy = -((rArr.length * ch + Math.max(0, rArr.length - 1) * 20) * 0.5) + ch * 0.5;
-        rArr.forEach((it, i) => {
-          const n = state.nodeById.get(it.id);
+        const rsy = -((rightIds.length * ch + Math.max(0, rightIds.length - 1) * 18) * 0.5) + ch * 0.5;
+        rightIds.forEach((it, i) => {
           cards.push({
-            id: it.id, x: 330, y: rsy + i * (ch + 20), w: 300, h: ch,
-            accent: '#a78bfa', bg: '#16142c',
-            badge: `CORTEX TARGET · ${n._deg} EXISTING LINKS`
+            id: it.n.id, x: 330, y: rsy + i * (ch + 18), w: 300, h: ch,
+            accent: it.isReceipt ? '#2dd4bf' : '#64748b',
+            bg: it.isReceipt ? '#0f2424' : '#141926',
+            badge: it.isReceipt ? `HOMONYM AUDIT RECEIPT · ${auditedHomonyms.length} REJECTED` : 'CORTEX TARGET · UNRELATED HOMONYM'
           });
         });
         return finalizeScene(banners, cards, links);

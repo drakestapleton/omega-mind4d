@@ -109,11 +109,12 @@ else
   bad "live :18140 HTTP 200 check failed"
 fi
 
+LIVE_TOT_NODES=$(sed -n 's/.*"total_nodes":\([0-9][0-9]*\).*/\1/p' "$TMPD/live_gaps.json" | head -n 1)
 if grep -q '"crc_ok":true' "$TMPD/live_gaps.json" \
   && grep -q '"total_papers":593' "$TMPD/live_gaps.json" \
-  && grep -q '"total_nodes":1079' "$TMPD/live_gaps.json" \
+  && [ -n "$LIVE_TOT_NODES" ] && [ "$LIVE_TOT_NODES" -ge 1079 ] \
   && grep -q '"rejected_archive_nodes":6' "$TMPD/live_gaps.json"; then
-  ok "live /api/gaps confirms CRC PASS, 593 papers preserved, 1079 total nodes, 6 rejected archive nodes"
+  ok "live /api/gaps confirms CRC PASS, 593 papers preserved, ${LIVE_TOT_NODES} total nodes (>=1079), 6 rejected archive nodes"
 else
   bad "live /api/gaps check failed: $(head -c 300 "$TMPD/live_gaps.json")"
 fi

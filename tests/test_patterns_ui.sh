@@ -460,6 +460,19 @@ if (p4) {
   );
 }
 
+// D3b. Pattern 2B (weight-surgery-ancestry)
+const pWs = liveState.patterns.find(p => p.id === 'weight-surgery-ancestry');
+assert(!!pWs, 'Pattern 2B (weight-surgery-ancestry) present');
+if (pWs) {
+  const wsTxt = patText(pWs);
+  const wsHe = (liveState.hyperedges || []).find(h => h.slug === 'he:weight-surgery-ancestry-bridge');
+  assert(
+    pWs.sev === 'sev-teal' && pWs.metric.includes('0 downstream thematic') &&
+    wsHe && wsHe.epistemic_state === 'FORMALLY_PROVED' && /All downstream Conductor and Loom/i.test(wsTxt),
+    `Pattern 2B (weight-surgery-ancestry) promotes all 6 downstream edges + hyperedge to solid Lean 4 CODE-PROOF (sev=${pWs.sev}, metric=${pWs.metric})`
+  );
+}
+
 // D4. Pattern 5 (paused-goldmine-paradox)
 const p5 = liveState.patterns.find(p => p.id === 'paused-goldmine-paradox');
 assert(!!p5, 'Pattern 5 (paused-goldmine-paradox) present');
@@ -483,6 +496,28 @@ if (p5) {
     p5SceneStr.includes(String(cCnt)) && p5SceneStr.includes(String(nCnt)) && p5SceneStr.includes(String(tCnt)) &&
     !/\b57 papers\b|\b24 papers\b|\b22 papers\b|\+185\b/.test(p5Txt + '\n' + p5SceneStr),
     `Pattern 5 uses consistent live state.pillarLeafMap counts (${cCnt}/${nCnt}/${tCnt}) across finding and buildScene()`
+  );
+  const csmNode = liveState.nodeBySlug.get('principia:cortex-supply-math');
+  const csmCardIds = new Set(s5.cards.map(c => c.id));
+  const core5Slugs = ['paper:paper20', 'paper:paper64', 'paper:paper80', 'paper:paper140', 'paper:paper300'];
+  const core5Present = core5Slugs.every(sl => {
+    const nd = liveState.nodeBySlug.get(sl);
+    return nd && csmCardIds.has(nd.id);
+  });
+  const csmSeen = new Set();
+  if (csmNode) {
+    for (const e of liveState.edges) {
+      const oid = e.src === csmNode.id ? e.dst : (e.dst === csmNode.id ? e.src : -1);
+      if (oid < 0) continue;
+      const on = liveState.nodeById.get(oid);
+      if (on && on.kind === 'paper') csmSeen.add(oid);
+    }
+  }
+  assert(
+    !!csmNode && csmCardIds.has(csmNode.id) && core5Present && csmSeen.size >= 12 &&
+    p5.finding.includes(String(csmSeen.size)) && p5SceneStr.includes(String(csmSeen.size)) &&
+    p5.action.includes('gate_cortex_supply_math.sh') && /Outreach.*deleted|#67-#69.*frozen/i.test(p5.action),
+    `Pattern 5 renders principia:cortex-supply-math + Core 5 dynamically (${csmSeen.size} linked supply papers, gate_cortex_supply_math.sh)`
   );
 }
 
@@ -517,6 +552,15 @@ if (p7) {
     p7Txt.includes('0 orphan ideas') &&
     !/Local open-source math model on our own engine|Inertial Alignment|OM4D01 shards/i.test(p7Txt),
     'Pattern 7 reports 0 orphan ideas with zero hardcoded stale orphan titles or "OM4D01 shards"'
+  );
+  const s7 = p7.buildScene();
+  const liveIso = liveState.nodes.filter(n => n._deg === 0).length;
+  const liveAiLinks = s7.links.filter(l => l.rel === 'ai-match').length;
+  assert(
+    liveIso === 0 && liveAiLinks === 0 &&
+    /5 lexical-homonym false positives audited & rejected/i.test(p7Txt) &&
+    /0 isolated non-idea nodes/i.test(p7Txt),
+    `Pattern 7 closes isolated nodes (${liveIso}) and filters 5 audited lexical homonyms (unreviewed gold ai-match links=${liveAiLinks})`
   );
 }
 
@@ -719,6 +763,50 @@ if (p7) {
   assert(
     /\b3\s+(?:Principia\s+)?papers\b/i.test(p7Txt) && !/\b590\b/.test(p7Txt),
     'NC5-P7: synthetic 3-paper fixture reports 3 papers dynamically and NOT hardcoded 590'
+  );
+}
+
+// NC6-P7: Pattern 7 distinguishes audited lexical homonyms from genuinely unreviewed TF-IDF candidates
+{
+  const mkGraph = withAudit => {
+    const nodes = [
+      { id: 1, slug: 'paper:syn1', title: 'Synthetic RareAlpha RareBeta Lattice Homonym', kind: 'paper', x: 0, y: 0, z: 3, t: 10, disposition: 'ACTIVE', epistemic_state: 'FORMALLY_PROVED' },
+      { id: 2, slug: 'cortex:m1-syn', title: 'Synthetic RareAlpha RareBeta Circuit Target', kind: 'cortex-circuit', x: 10, y: 0, z: 3, t: 20, disposition: 'ACTIVE', epistemic_state: 'MEASURED' }
+    ];
+    for (let i = 3; i <= 30; i++) {
+      nodes.push({ id: i, slug: `note:pad${i}`, title: `Unrelated Background Padding Topic${i}`, kind: 'note', x: i * 5, y: 0, z: 2, t: 10 + i, disposition: 'ACTIVE', epistemic_state: 'MEASURED' });
+    }
+    const edges = [];
+    for (let i = 1; i < 30; i++) {
+      if (i === 1) continue;
+      edges.push({ src: 3, dst: i, rel: 'supports', weight: 900, holonomy: 0, t: 40, disposition: 'ACTIVE' });
+    }
+    edges.push({ src: 1, dst: 3, rel: 'supports', weight: 900, holonomy: 0, t: 40, disposition: 'ACTIVE' });
+    if (withAudit) {
+      nodes.push({
+        id: 31, slug: 'receipt:syn-homonym', title: 'Synthetic Homonym Audit', kind: 'receipt',
+        x: 20, y: 0, z: 2, t: 50, disposition: 'ACTIVE', epistemic_state: 'MEASURED',
+        metric: 'homonym_reject=paper:syn1|cortex:m1-syn'
+      });
+      edges.push({ src: 3, dst: 31, rel: 'supports', weight: 900, holonomy: 0, t: 50, disposition: 'ACTIVE' });
+    }
+    return { version: 2, format: 'OM4D02', crc_ok: true, nodes, edges, hyperedges: [] };
+  };
+  const hUn = createMockHarness();
+  const sUn = loadSlab(hUn.api, mkGraph(false), { loops: [], tensions: [] });
+  const p7Un = sUn.patterns.find(p => p.id === 'hidden-missing-links');
+  const scUn = p7Un.buildScene();
+  assert(
+    scUn.links.filter(l => l.rel === 'ai-match').length === 1 && /1 unreviewed/i.test(patText(p7Un)),
+    'NC6-P7a: unreviewed TF-IDF candidate surfaces as 1 gold dashed ai-match link when not audited'
+  );
+  const hAu = createMockHarness();
+  const sAu = loadSlab(hAu.api, mkGraph(true), { loops: [], tensions: [] });
+  const p7Au = sAu.patterns.find(p => p.id === 'hidden-missing-links');
+  const scAu = p7Au.buildScene();
+  assert(
+    scAu.links.filter(l => l.rel === 'ai-match').length === 0 && /1 lexical-homonym false positive audited & rejected/i.test(patText(p7Au)),
+    'NC6-P7b: audited lexical homonym receipt suppresses gold dashed ai-match link and reports 1 audited rejection'
   );
 }
 

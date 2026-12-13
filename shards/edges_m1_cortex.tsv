@@ -50,3 +50,15 @@ paper:paper494	cortex:m1-rns17-audit	supports	750	0	basis=thematic|doi:10.5281/z
 paper:paper287	cortex:m1-rns17-audit	supports	750	0	basis=thematic|doi:10.5281/zenodo.24803608|file:/home/drakestapleton/workspace/omega-principia/docs/index.html
 paper:paper293	cortex:m1-rns17-audit	supports	750	0	basis=thematic|doi:10.5281/zenodo.24804634|file:/home/drakestapleton/workspace/omega-principia/docs/index.html
 paper:paper191	cortex:m1-welch-cotrig-bound	supports	750	0	basis=thematic|doi:10.5281/zenodo.24768119|file:/home/drakestapleton/workspace/omega-principia/docs/index.html
+# --- Verified Cortex-Supply Math & P7 Audit Paper -> Cortex M1 Bridges (2026-12-13) ---
+paper:paper295	cortex:m1-rns17-audit	supports	750	0	basis=thematic|doi:10.5281/zenodo.24805125|file:/home/drakestapleton/workspace/omega-principia/specs/cortex_supply_math.tsv
+paper:paper320	cortex:m1-welch-cotrig-bound	supports	720	0	basis=thematic|doi:10.5281/zenodo.24813401|file:/home/drakestapleton/workspace/omega-principia/docs/index.html#L482
+paper:paper80	cortex:m1-c5-baseline	supports	750	0	basis=thematic|doi:10.5281/zenodo.24736819|file:/home/drakestapleton/workspace/omega-principia/specs/cortex_supply_math.tsv
+paper:paper60	cortex:m1-ts-edit	supports	750	0	basis=thematic|doi:10.5281/zenodo.24729443|file:/home/drakestapleton/workspace/omega-principia/specs/cortex_supply_math.tsv
+paper:paper61	cortex:m1-ts-edit	supports	750	0	basis=thematic|doi:10.5281/zenodo.24729428|file:/home/drakestapleton/workspace/omega-principia/specs/cortex_supply_math.tsv
+paper:paper65	cortex:m1-ts-edit	supports	750	0	basis=thematic|doi:10.5281/zenodo.24729407|file:/home/drakestapleton/workspace/omega-principia/specs/cortex_supply_math.tsv
+paper:paper80	cortex:m1-ts-edit	supports	780	0	basis=thematic|doi:10.5281/zenodo.24736819|file:/home/drakestapleton/workspace/omega-principia/specs/cortex_supply_math.tsv
+paper:paper80	cortex:m1-d-array-safeguard	supports	750	0	basis=thematic|doi:10.5281/zenodo.24736819|file:/home/drakestapleton/workspace/omega-principia/specs/cortex_supply_math.tsv
+paper:paper145	cortex:m1-ts-edit	supports	750	0	basis=thematic|doi:10.5281/zenodo.24755073|file:/home/drakestapleton/workspace/omega-principia/specs/cortex_supply_math.tsv
+paper:paper20	cortex:m1-interference-lean	supports	780	0	basis=thematic|doi:10.5281/zenodo.24730084|file:/home/drakestapleton/workspace/omega-principia/specs/cortex_supply_math.tsv
+paper:paper140	cortex:m1-interference-lean	supports	780	0	basis=thematic|doi:10.5281/zenodo.24754384|file:/home/drakestapleton/workspace/omega-principia/specs/cortex_supply_math.tsv

@@ -123,3 +123,11 @@ repo:omega-mind4d	repo:omega-loom	depends-on	990	0	basis=code-proof|file:/home/d
 repo:omega-loom	pin:omc-6ac2b1e7	supports	990	0	basis=code-proof|file:/home/drakestapleton/workspace/omega-loom/PIN
 repo:omega-loom	repo:omega-inspector	supports	990	0	basis=code-proof|file:/home/drakestapleton/workspace/omega-loom/RECEIPT.md#L7
 repo:omega-loom	principia:pillar-selfplay-ai	supports	980	0	basis=code-proof|file:/home/drakestapleton/workspace/omega-loom/RECEIPT.md#L1
+# --- P7 Primary-Source Repo Isolation Closure (2026-12-13) ---
+repo:omega-mv	repo:omega-dnn	depends-on	950	0	git:/home/drakestapleton/git/omega-dnn.git@09cca5950cc8:PINS|file:/home/drakestapleton/omega-mv/si/STACK.tsv#L25
+repo:omega-bridge	repo:omega-dnn	depends-on	920	0	git:/home/drakestapleton/git/omega-dnn.git@09cca5950cc8:PINS
+repo:omega-mv	repo:aien-protocols-mv	depends-on	940	0	file:/home/drakestapleton/omega-mv/si/STACK.tsv#L30
+repo:aien-protocols-mv	repo:sovereign-intelligence	depends-on	930	0	git:/home/drakestapleton/git/aien-protocols-mv.git@c2fbd6efd17b:README.md#L5
+repo:aien-protocols-mv	repo:aien-architecture-mv	supports	900	0	git:/home/drakestapleton/git/aien-protocols-mv.git@c2fbd6efd17b:README.md#L7
+repo:omega-mv	repo:hive-view	depends-on	950	0	git:/home/drakestapleton/git/hive-view.git@ca5dc9efabda:omega-mv.lock#L2|file:/home/drakestapleton/omega-mv/si/STACK.tsv#L23
+repo:omega-mv	repo:omega-mission	depends-on	950	0	git:/home/drakestapleton/git/omega-mission.git@1f8afb2c9424:build.sh#L5-L12|file:/home/drakestapleton/omega-mv/si/STACK.tsv#L22

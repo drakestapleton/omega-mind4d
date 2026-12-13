@@ -105,3 +105,12 @@ receipt:omega-mv-pure-om-gpu-m12	paper:paper591	supports	990	0	basis=code-proof|
 repo:CUDApp	receipt:omega-mv-pure-om-gpu-m12	supersedes	980	1	file:/home/drakestapleton/.gemini/config/skills/public-messaging-and-sites/SKILL.md#L9
 drift:cudapp-lock	receipt:omega-mv-pure-om-gpu-m12	supersedes	980	1	file:/home/drakestapleton/.gemini/config/skills/aien-repositories/SKILL.md#L120
 repo:physics-mv	receipt:omega-mv-pure-om-gpu-m12	supersedes	970	1	file:/home/drakestapleton/omega-mv/si/STACK.tsv#L79
+# --- P7 Primary-Source Session Isolation Closure (2026-12-13) ---
+repo:interplane.io	session:codex-omega-pocket-web	depends-on	960	0	file:/home/drakestapleton/handoffs/omega-pocket-web-de479eb8f371/PUBLISHED.de479eb8f371.md#L3
+repo:omega-mv	session:codex-omega-pocket-web	depends-on	940	0	git:/home/drakestapleton/git/omega-pocket-web.git@de479eb8:VERIFY.md#L21
+repo:omega-principia	session:codex-omega-pocket-web	supports	900	0	git:/home/drakestapleton/git/omega-pocket-web.git@de479eb8:README.md#L26
+repo:omega-mv	session:codex-hop-personal	depends-on	950	0	git:/home/drakestapleton/git/hop.git@3d84889:Omega/README.md#L7-L11
+repo:omega-principia	session:codex-hop-personal	supports	900	0	git:/home/drakestapleton/git/hop.git@3d84889:Omega/DESKTOP.md#L29
+note:forge-interplane-git-first	session:agy-a6698b3a-drakestapleton-com	depends-on	940	0	git:/home/drakestapleton/git/drakestapleton.com.git@80eec6a:HANDOFF.md#L8
+repo:aienos.com	session:agy-a6698b3a-drakestapleton-com	supports	900	0	git:/home/drakestapleton/git/drakestapleton.com.git@80eec6a:HANDOFF.md#L18
+repo:interplane.io	session:agy-a6698b3a-drakestapleton-com	supports	900	0	git:/home/drakestapleton/git/drakestapleton.com.git@80eec6a:HANDOFF.md#L18
