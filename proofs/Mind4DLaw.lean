@@ -1038,7 +1038,264 @@ theorem neg_ctrl_crc32c_single_bit_flip_detected :
   exact h
 
 -- ============================================================
--- 7. Axiom Audit Gate (Standard Core Axioms Only)
+-- 7. OM4D02 Epistemic Non-Promotion, Hyperedge & Holonomy Separation Laws
+-- ============================================================
+
+inductive EpistemicState where
+  | formallyProved
+  | measured
+  | inferred
+  | hypothesized
+  | contradicted
+  | untested
+  deriving DecidableEq
+
+def EpistemicState.toCode : EpistemicState → Nat
+  | .formallyProved => 1
+  | .measured       => 2
+  | .inferred       => 3
+  | .hypothesized   => 4
+  | .contradicted   => 5
+  | .untested       => 6
+
+theorem epistemicState_toCode_injective (a b : EpistemicState) (h : a.toCode = b.toCode) : a = b := by
+  cases a <;> cases b <;> simp [EpistemicState.toCode] at h ⊢
+
+inductive Disposition where
+  | active
+  | conditional
+  | investigationCandidate
+  | quarantined
+  | superseded
+  | rejectedArchive
+  | supported
+  | contradicted
+  | inconclusive
+  | unresolved
+  deriving DecidableEq
+
+def Disposition.toCode : Disposition → Nat
+  | .active                 => 1
+  | .conditional            => 2
+  | .investigationCandidate => 3
+  | .quarantined            => 4
+  | .superseded             => 5
+  | .rejectedArchive        => 6
+  | .supported              => 7
+  | .contradicted           => 8
+  | .inconclusive           => 9
+  | .unresolved             => 10
+
+theorem disposition_toCode_injective (a b : Disposition) (h : a.toCode = b.toCode) : a = b := by
+  cases a <;> cases b <;> simp [Disposition.toCode] at h ⊢
+
+inductive ClaimDisposition where
+  | unspecified
+  | supported
+  | contradicted
+  | inconclusive
+  | unresolved
+  deriving DecidableEq
+
+def ClaimDisposition.toCode : ClaimDisposition → Nat
+  | .unspecified  => 0
+  | .supported    => 1
+  | .contradicted => 2
+  | .inconclusive => 3
+  | .unresolved   => 4
+
+theorem claimDisposition_toCode_injective (a b : ClaimDisposition) (h : a.toCode = b.toCode) : a = b := by
+  cases a <;> cases b <;> simp [ClaimDisposition.toCode] at h ⊢
+
+inductive CompClass where
+  | unknown
+  | essential
+  | redundant
+  | identity
+  | dormant
+  | conditional
+  | cooperative
+  | interfering
+  | reconstructible
+  deriving DecidableEq
+
+def CompClass.toCode : CompClass → Nat
+  | .unknown         => 0
+  | .essential       => 1
+  | .redundant       => 2
+  | .identity        => 3
+  | .dormant         => 4
+  | .conditional     => 5
+  | .cooperative     => 6
+  | .interfering     => 7
+  | .reconstructible => 8
+
+theorem compClass_toCode_injective (a b : CompClass) (h : a.toCode = b.toCode) : a = b := by
+  cases a <;> cases b <;> simp [CompClass.toCode] at h ⊢
+
+/-- Exact formalization of the OM4D02 fail-closed epistemic non-promotion contract (`spec/OM4D02.md` §3.2). -/
+def ValidEpistemic (ep : EpistemicState) (disp : Disposition) (cdisp : ClaimDisposition) (z : Int) : Prop :=
+  match ep with
+  | .formallyProved => z = 3 ∧ disp ≠ .rejectedArchive ∧ disp ≠ .contradicted ∧ cdisp ≠ .contradicted
+  | .measured       => 1 ≤ z ∧ z ≤ 2
+  | .inferred       => 1 ≤ z ∧ z ≤ 2
+  | .hypothesized   => z = 0 ∧ disp ≠ .supported ∧ cdisp ≠ .supported
+  | .contradicted   => 2 ≤ z ∧ z ≤ 3
+  | .untested       => z = 0 ∧ disp ≠ .supported ∧ cdisp ≠ .supported
+
+/-- Orthogonality: a `MEASURED` claim (`z = 2`) independently admits all 4 claim dispositions. -/
+theorem epistemic_orthogonal_to_claim_disposition (cd : ClaimDisposition) :
+    ValidEpistemic .measured .active cd 2 := by
+  simp [ValidEpistemic]
+
+/-- Non-Promotion Law 1: `z = 2` (measured) can NEVER promote to `FORMALLY_PROVED`. -/
+theorem measured_cannot_promote_to_proved (disp : Disposition) (cd : ClaimDisposition) :
+    ¬ ValidEpistemic .formallyProved disp cd 2 := by
+  intro ⟨hz, _⟩
+  omega
+
+/-- Non-Promotion Law 2: `UNTESTED` can NEVER carry `SUPPORTED` disposition. -/
+theorem untested_cannot_be_supported (z : Int) (cd : ClaimDisposition) :
+    ¬ ValidEpistemic .untested .supported cd z := by
+  intro ⟨_, hns, _⟩
+  exact hns rfl
+
+/-- Non-Promotion Law 3: `HYPOTHESIZED` can NEVER carry `SUPPORTED` claim disposition. -/
+theorem hypothesized_cannot_be_supported (disp : Disposition) (z : Int) :
+    ¬ ValidEpistemic .hypothesized disp .supported z := by
+  intro ⟨_, _, hns⟩
+  exact hns rfl
+
+/-- Valid `OM4D02` hyperedge (`|S| >= 3`, `<= 64`, pairwise distinct members). -/
+def ValidHyperedge {V : Type} (members : List V) : Prop :=
+  3 ≤ members.length ∧ members.length ≤ 64 ∧ members.Nodup
+
+theorem hyperedge_arity_ge_three {V : Type} (members : List V) (h : ValidHyperedge members) :
+    3 ≤ members.length :=
+  h.1
+
+/-- Higher-Order Mobius Non-Collapsibility Theorem:
+    the 3-way AND interaction `f(a,b,c) = 1 iff a ∧ b ∧ c` has identically ZERO
+    1-way and pairwise Mobius interactions (`I_0 = I_1 = I_2 = I_01 = I_02 = I_12 = 0`),
+    yet nonzero 3-way Mobius interaction `I_012 = 1 ≠ 0`, proving higher-order
+    `|S| >= 3` hyperedges cannot be faithfully collapsed into pairwise edges. -/
+def tripleAnd (a b c : Bool) : Int :=
+  if a && b && c then 1 else 0
+
+def mobiusPair01 (f : Bool → Bool → Bool → Int) : Int :=
+  f true true false - f true false false - f false true false + f false false false
+
+def mobiusPair02 (f : Bool → Bool → Bool → Int) : Int :=
+  f true false true - f true false false - f false false true + f false false false
+
+def mobiusPair12 (f : Bool → Bool → Bool → Int) : Int :=
+  f false true true - f false true false - f false false true + f false false false
+
+def mobiusTriple012 (f : Bool → Bool → Bool → Int) : Int :=
+  f true true true
+  - f true true false - f true false true - f false true true
+  + f true false false + f false true false + f false false true
+  - f false false false
+
+theorem mobius_triple_non_collapsible :
+    mobiusPair01 tripleAnd = 0 ∧
+    mobiusPair02 tripleAnd = 0 ∧
+    mobiusPair12 tripleAnd = 0 ∧
+    mobiusTriple012 tripleAnd = 1 ∧
+    mobiusTriple012 tripleAnd ≠ 0 := by
+  decide
+
+/-- Holonomy classification separates `Z_4` loop holonomy from explicit claim-level contradictions. -/
+inductive HolonomyTag where
+  | flatZero
+  | investigationCandidate
+  deriving DecidableEq
+
+def classifyCycleHolonomy {V : Type} (w : List (Step V)) : HolonomyTag :=
+  if walkHolonomy w = 0 then .flatZero else .investigationCandidate
+
+theorem nonzero_holonomy_tagged_investigation_candidate {V : Type} (w : List (Step V))
+    (hne : walkHolonomy w ≠ 0) :
+    classifyCycleHolonomy w = .investigationCandidate := by
+  simp [classifyCycleHolonomy, hne]
+
+/-- OM4D02 binary slab section offsets (`spec/OM4D02.md` §4):
+    Header `[0, 96)`, Nodes `[96, +80*N)`, Edges `[..., +64*E)`,
+    Hyperedges `[..., +64*H)`, HeMembers `[..., +4*M)`, Strings `[..., +S)`. -/
+def header2Bytes : Nat := 96
+def node2RecBytes : Nat := 80
+def edge2RecBytes : Nat := 64
+def heRecBytes : Nat := 64
+
+def edges2Off (N : Nat) : Nat := header2Bytes + node2RecBytes * N
+def hyperedgesOff (N E : Nat) : Nat := edges2Off N + edge2RecBytes * E
+def heMembersOff (N E H : Nat) : Nat := hyperedgesOff N E + heRecBytes * H
+def str2Off (N E H M : Nat) : Nat := heMembersOff N E H + 4 * M
+def totalSlab2Size (N E H M S : Nat) : Nat := str2Off N E H M + S
+
+theorem slab2_layout_ordered (N E H M S : Nat) :
+    header2Bytes ≤ edges2Off N ∧
+    edges2Off N ≤ hyperedgesOff N E ∧
+    hyperedgesOff N E ≤ heMembersOff N E H ∧
+    heMembersOff N E H ≤ str2Off N E H M ∧
+    str2Off N E H M ≤ totalSlab2Size N E H M S := by
+  simp only [header2Bytes, node2RecBytes, edge2RecBytes, heRecBytes,
+             edges2Off, hyperedgesOff, heMembersOff, str2Off, totalSlab2Size]
+  omega
+
+theorem he_records_disjoint (N E H i j : Nat) (hi : i < H) (hj : j < H) (hne : i ≠ j) :
+    hyperedgesOff N E + heRecBytes * (i + 1) ≤ heMembersOff N E H ∧
+    hyperedgesOff N E + heRecBytes * (j + 1) ≤ heMembersOff N E H ∧
+    (hyperedgesOff N E + heRecBytes * (i + 1) ≤ hyperedgesOff N E + heRecBytes * j ∨
+     hyperedgesOff N E + heRecBytes * (j + 1) ≤ hyperedgesOff N E + heRecBytes * i) := by
+  simp only [header2Bytes, node2RecBytes, edge2RecBytes, heRecBytes,
+             edges2Off, hyperedgesOff, heMembersOff]
+  omega
+
+/-- Negative Control 8 (OM4D02): Attempting to promote `z=2` (`MEASURED`) to `FORMALLY_PROVED`
+    or `UNTESTED` to `SUPPORTED` is refused fail-closed. -/
+theorem neg_ctrl_om4d02_epistemic_promotion_refused :
+    ¬ ValidEpistemic .formallyProved .active .unspecified 2 ∧
+    ¬ ValidEpistemic .untested .supported .supported 0 :=
+  ⟨measured_cannot_promote_to_proved .active .unspecified,
+   untested_cannot_be_supported 0 .supported⟩
+
+/-- Negative Control 9 (OM4D02): Collapsing a hyperedge down to a pairwise 2-element list
+    violates `ValidHyperedge` (`|S| >= 3`). -/
+theorem neg_ctrl_om4d02_pairwise_hyperedge_refused :
+    ¬ ValidHyperedge ([0, 1] : List (Fin 3)) := by
+  intro ⟨hlen, _⟩
+  simp at hlen
+
+/-- Negative Control 10 (OM4D02): A closed 3-cycle with `supersedes` (`gauge=1`) and two
+    `supports` (`gauge=0`) has nonzero holonomy `H = 1 ≠ 0` yet contains ZERO `contradicts`
+    edges, refuting automatic promotion of nonzero holonomy to validated contradiction. -/
+theorem neg_ctrl_om4d02_holonomy_not_auto_contradiction :
+    let e01 : GaugeEdge (Fin 3) := ⟨0, 1, .supersedes, 1⟩
+    let e12 : GaugeEdge (Fin 3) := ⟨1, 2, .supports, 0⟩
+    let e20 : GaugeEdge (Fin 3) := ⟨2, 0, .supports, 0⟩
+    let tri : List (Step (Fin 3)) := [⟨e01, .fwd⟩, ⟨e12, .fwd⟩, ⟨e20, .fwd⟩]
+    IsWalk (0 : Fin 3) 0 tri ∧
+    walkHolonomy tri = 1 ∧
+    classifyCycleHolonomy tri = .investigationCandidate ∧
+    (∀ s ∈ tri, s.edge.rel ≠ .contradicts) := by
+  refine ⟨⟨rfl, rfl, rfl, rfl⟩, by decide, by decide, ?_⟩
+  intro s hs
+  simp only [List.mem_cons, List.not_mem_nil, or_false] at hs
+  rcases hs with rfl | rfl | rfl <;> decide
+
+/-- Negative Control 11 (OM4D02): Flipping 1 bit in the OM4D02 magic header (`"OM4D02\0\0"`,
+    byte 5 `'2' (0x32) -> '3' (0x33)`) strictly changes its Castagnoli CRC-32C digest. -/
+theorem neg_ctrl_om4d02_magic_bit_flip :
+    let cleanMagic   : List (BitVec 8) := [0x4F#8, 0x4D#8, 0x34#8, 0x44#8, 0x30#8, 0x32#8, 0x00#8, 0x00#8]
+    let flippedMagic : List (BitVec 8) := [0x4F#8, 0x4D#8, 0x34#8, 0x44#8, 0x30#8, 0x33#8, 0x00#8, 0x00#8]
+    crc32c flippedMagic ≠ crc32c cleanMagic := by
+  have h := crc32c_single_bit_flip_detected
+    [0x4F#8, 0x4D#8, 0x34#8, 0x44#8, 0x30#8] [0x00#8, 0x00#8] 0x32#8 0 (by omega)
+  exact h
+
+-- ============================================================
+-- 8. Axiom Audit Gate (Standard Core Axioms Only)
 -- ============================================================
 
 #print axioms nodeKind_toCode_injective
@@ -1092,5 +1349,22 @@ theorem neg_ctrl_crc32c_single_bit_flip_detected :
 #print axioms neg_ctrl_nonzero_holonomy_refutes_global_labeling
 #print axioms neg_ctrl_nonzero_4cycle_interference_refutes_labeling
 #print axioms neg_ctrl_crc32c_single_bit_flip_detected
+#print axioms epistemicState_toCode_injective
+#print axioms disposition_toCode_injective
+#print axioms claimDisposition_toCode_injective
+#print axioms compClass_toCode_injective
+#print axioms epistemic_orthogonal_to_claim_disposition
+#print axioms measured_cannot_promote_to_proved
+#print axioms untested_cannot_be_supported
+#print axioms hypothesized_cannot_be_supported
+#print axioms hyperedge_arity_ge_three
+#print axioms mobius_triple_non_collapsible
+#print axioms nonzero_holonomy_tagged_investigation_candidate
+#print axioms slab2_layout_ordered
+#print axioms he_records_disjoint
+#print axioms neg_ctrl_om4d02_epistemic_promotion_refused
+#print axioms neg_ctrl_om4d02_pairwise_hyperedge_refused
+#print axioms neg_ctrl_om4d02_holonomy_not_auto_contradiction
+#print axioms neg_ctrl_om4d02_magic_bit_flip
 
 end Mind4DLaw

@@ -1,15 +1,17 @@
 om2
 note SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 note om4d_httpd.om -- Pure seeded OM-2 HTTP/1.1 server for the Local 4D Visual Explorer
-note Serves ui/index.html and live OM4D01 graph/cone/holonomy/path/impact JSON on 127.0.0.1:18140.
-note Build: /home/drakestapleton/omega-mv/seed/out/omc < om/om4d_httpd.om > build/om4d-httpd
-note Run:   ./build/om4d-httpd [slab_path] [ui_path] [port]
+note Serves ui/index.html and live OM4D01/OM4D02 graph/cone/holonomy/path/impact JSON on 127.0.0.1:18140.
+note Build: /home/drakestapleton/omega-mv/seed/out/omc < om/om4d_httpd.om > build/om4d_httpd
+note Run:   ./build/om4d_httpd [slab_path] [ui_path] [port]
 
 const MAX_NODES ulong 16384
 const MAX_EDGES ulong 65536
-const MAX_SLAB ulong 12582912
+const MAX_HE ulong 16384
+const MAX_HMEM ulong 131072
+const MAX_SLAB ulong 16777216
 const MAX_RESP ulong 8388608
-const MAX_UI ulong 524288
+const MAX_UI ulong 1048576
 const MAX_REQ ulong 16384
 const MAX_LOOPS_JSON ulong 512
 const LOOPBACK_IP uint 2130706433
@@ -18,6 +20,7 @@ const DEFAULT_PORT ulong 18140
 text def_slab "data/mindmap.om4d"
 text def_ui "ui/index.html"
 text om4d_magic "OM4D01"
+text om4d_magic2 "OM4D02"
 
 text m_get "GET"
 text m_head "HEAD"
@@ -56,6 +59,35 @@ text r_prv "proves"
 text r_int "interferes-with"
 text r_unk "unknown"
 
+text ep_fp "FORMALLY_PROVED"
+text ep_ms "MEASURED"
+text ep_in "INFERRED"
+text ep_hy "HYPOTHESIZED"
+text ep_co "CONTRADICTED"
+text ep_un "UNTESTED"
+
+text dp_act "ACTIVE"
+text dp_cnd "CONDITIONAL"
+text dp_inv "INVESTIGATION_CANDIDATE"
+text dp_qur "QUARANTINED"
+text dp_sup "SUPERSEDED"
+text dp_rej "REJECTED_ARCHIVE"
+text dp_spt "SUPPORTED"
+text dp_con "CONTRADICTED"
+text dp_inc "INCONCLUSIVE"
+text dp_unr "UNRESOLVED"
+text dp_uns "UNSPECIFIED"
+
+text cc_unk "Unknown"
+text cc_ess "Essential"
+text cc_red "Redundant"
+text cc_idn "Identity"
+text cc_dor "Dormant"
+text cc_cnd "Conditional"
+text cc_cop "Cooperative"
+text cc_int "Interfering"
+text cc_rec "Reconstructible"
+
 text ct_html "text/html; charset=utf-8"
 text ct_json "application/json; charset=utf-8"
 text st_200 "HTTP/1.1 200 OK"
@@ -87,19 +119,25 @@ text j_brk "breaks"
 text t_hex "0123456789abcdef"
 
 text j_hlth1 "{\"status\":\"ok\",\"port\":"
+text j_hlth_v ",\"version\":"
+text j_hlth_f ",\"format\":"
 text j_hlth2 ",\"crc_ok\":"
 text j_hlth3 ",\"node_count\":"
 text j_hlth4 ",\"edge_count\":"
+text j_hlth_h ",\"hyperedge_count\":"
 text j_hlth5 ",\"holonomy_loops\":"
+text j_hlth_hc ",\"holonomy_class\":\"INVESTIGATION_CANDIDATE\""
 
 text j_gr1 "{\"slab\":"
 text j_gr2 ",\"crc_ok\":"
 text j_gr3 ",\"node_count\":"
 text j_gr4 ",\"edge_count\":"
+text j_gr4h ",\"hyperedge_count\":"
 text j_gr5 ",\"t_min\":"
 text j_gr6 ",\"t_max\":"
 text j_gr7 ",\"nodes\":["
 text j_gr8 "],\"edges\":["
+text j_gr9 "],\"hyperedges\":["
 
 text j_n1 "{\"id\":"
 text j_n2 ",\"slug\":"
@@ -110,13 +148,25 @@ text j_n6 ",\"y\":"
 text j_n7 ",\"z\":"
 text j_n8 ",\"t\":"
 text j_n9 ",\"source\":"
+text j_m_ep ",\"epistemic_state\":"
+text j_m_dp ",\"disposition\":"
+text j_m_cd ",\"claim_disposition\":"
+text j_m_cc ",\"comp_class\":"
+text j_m_mt ",\"metric\":"
 
 text j_e1 "{\"src\":"
 text j_e2 ",\"dst\":"
 text j_e3 ",\"rel\":"
 text j_e4 ",\"weight\":"
 text j_e5 ",\"holonomy\":"
+text j_e5t ",\"t\":"
 text j_e6 ",\"prov\":"
+
+text j_h1 "{\"id\":"
+text j_h2 ",\"slug\":"
+text j_h3 ",\"members\":["
+text j_h4 "],\"member_slugs\":["
+text j_h5 "],\"rel\":"
 
 text j_cn1 "{\"id\":"
 text j_cn2 ",\"slug\":"
@@ -128,11 +178,16 @@ text j_cn7 "],\"forward_count\":"
 text j_cn8 ",\"backward_count\":"
 
 text j_ho1 "{\"loop_count\":"
+text j_ho1b ",\"investigation_candidate_loops\":"
+text j_ho1c ",\"holonomy_class\":\"INVESTIGATION_CANDIDATE\",\"contradiction_edge_count\":"
+text j_ho1d ",\"interference_edge_count\":"
 text j_ho2 ",\"tension_edge_count\":"
+text j_ho2h ",\"hyperedge_count\":"
 text j_ho3 ",\"loops\":["
 text j_ho4 "],\"tensions\":["
 text j_lp1 "{\"kind\":"
 text j_lp2 ",\"holonomy\":"
+text j_lp2b ",\"disposition\":\"INVESTIGATION_CANDIDATE\",\"validated_contradiction\":false"
 text j_lp3 ",\"nodes\":["
 text j_lp4 "],\"edges\":["
 
@@ -162,13 +217,13 @@ text t_rdy1 "READY 127.0.0.1:"
 text t_rdy2 " nodes="
 text t_rdy3 " edges="
 text t_rdy4 " crc_ok="
-text t_ebind "om4d-httpd: bind/listen failed\n"
-text t_eslab "om4d-httpd: failed to load valid OM4D01 slab\n"
+text t_ebind "om4d_httpd: bind/listen failed\n"
+text t_eslab "om4d_httpd: failed to load valid OM4D01/OM4D02 slab\n"
 
 note Global buffers and state tables
-global g_slab uchar 12582912
+global g_slab uchar 16777216
 global g_resp uchar 8388608
-global g_ui uchar 524288
+global g_ui uchar 1048576
 global g_req uchar 16384
 global g_hdr uchar 1024
 global g_num uchar 32
@@ -187,8 +242,8 @@ note 8:crc_ok 9:resp_len 10:port 11:holo_loops 12:slab_mtime 13:slab_sz
 note 14:req_len 15:meth_off 16:meth_len 17:path_off 18:path_len 19:qry_off
 note 20:qry_len 21:slabp_len 22:uip_len 23:active_kids 24:qlen1 25:qlen2
 note 26:qfilt_len 27:qkind_mask 28:loop_emit 29:loop_total 30:tens_total 31:is_head
-note 32:tri_h 33:slab_mns
-global g_meta ulong 40
+note 32:tri_h 33:slab_mns 34:slab_ver 35:H 36:M 37:he_off 38:hm_off 39:contra_cnt 40:interf_cnt
+global g_meta ulong 48
 
 note g_lmeta: 0:t_min 1:t_max 2:f_tmin 3:f_tmax 4:has_tmin 5:has_tmax 6:tmp0 7:tmp1
 global g_lmeta long 8
@@ -205,6 +260,13 @@ global g_ntit_o uint 16385
 global g_ntit_l uint 16385
 global g_nsrc_o uint 16385
 global g_nsrc_l uint 16385
+global g_nmet_o uint 16385
+global g_nmet_l uint 16385
+global g_nep uchar 16385
+global g_ndisp uchar 16385
+global g_nccls uchar 16385
+global g_ncdisp uchar 16385
+global g_nsup uint 16385
 global g_nkeep uchar 16385
 
 note Edge tables (0-indexed 0..E-1)
@@ -213,8 +275,35 @@ global g_edst uint 65536
 global g_erel uint 65536
 global g_ewt uint 65536
 global g_egauge uint 65536
+global g_et int 65536
 global g_epro_o uint 65536
 global g_epro_l uint 65536
+global g_emet_o uint 65536
+global g_emet_l uint 65536
+global g_eep uchar 65536
+global g_edisp uchar 65536
+global g_eccls uchar 65536
+global g_ecdisp uchar 65536
+
+note OM4D02 Hyperedge tables (0-indexed 0..H-1)
+global g_hmoff uint 16384
+global g_hmcnt uint 16384
+global g_hwt uint 16384
+global g_hgauge uint 16384
+global g_ht int 16384
+global g_hslug_o uint 16384
+global g_hslug_l uint 16384
+global g_hrel_o uint 16384
+global g_hrel_l uint 16384
+global g_hmet_o uint 16384
+global g_hmet_l uint 16384
+global g_hpro_o uint 16384
+global g_hpro_l uint 16384
+global g_hep uchar 16384
+global g_hdisp uchar 16384
+global g_hccls uchar 16384
+global g_hcdisp uchar 16384
+global g_hmem uint 131072
 
 note Adjacency tables
 global g_out_head uint 16385
@@ -334,7 +423,7 @@ end
 if gt off sub MAX_SLAB n
 ret 0
 end
-for i ulong n bound 12582912
+for i ulong n bound 16777216
 b = uint get g_slab add off i
 idx = ulong and xor c b 255
 c = xor shr c 8 get g_crctab idx
@@ -516,6 +605,126 @@ end
 rb_jtxt r_unk
 end
 
+fn rb_ep e uchar to void
+if eq e 1
+rb_jtxt ep_fp
+ret
+end
+if eq e 2
+rb_jtxt ep_ms
+ret
+end
+if eq e 3
+rb_jtxt ep_in
+ret
+end
+if eq e 4
+rb_jtxt ep_hy
+ret
+end
+if eq e 5
+rb_jtxt ep_co
+ret
+end
+rb_jtxt ep_un
+end
+
+fn rb_disp d uchar to void
+if eq d 1
+rb_jtxt dp_act
+ret
+end
+if eq d 2
+rb_jtxt dp_cnd
+ret
+end
+if eq d 3
+rb_jtxt dp_inv
+ret
+end
+if eq d 4
+rb_jtxt dp_qur
+ret
+end
+if eq d 5
+rb_jtxt dp_sup
+ret
+end
+if eq d 6
+rb_jtxt dp_rej
+ret
+end
+if eq d 7
+rb_jtxt dp_spt
+ret
+end
+if eq d 8
+rb_jtxt dp_con
+ret
+end
+if eq d 9
+rb_jtxt dp_inc
+ret
+end
+rb_jtxt dp_unr
+end
+
+fn rb_cdisp d uchar to void
+if eq d 1
+rb_jtxt dp_spt
+ret
+end
+if eq d 2
+rb_jtxt dp_con
+ret
+end
+if eq d 3
+rb_jtxt dp_inc
+ret
+end
+if eq d 4
+rb_jtxt dp_unr
+ret
+end
+rb_jtxt dp_uns
+end
+
+fn rb_ccls c uchar to void
+if eq c 1
+rb_jtxt cc_ess
+ret
+end
+if eq c 2
+rb_jtxt cc_red
+ret
+end
+if eq c 3
+rb_jtxt cc_idn
+ret
+end
+if eq c 4
+rb_jtxt cc_dor
+ret
+end
+if eq c 5
+rb_jtxt cc_cnd
+ret
+end
+if eq c 6
+rb_jtxt cc_cop
+ret
+end
+if eq c 7
+rb_jtxt cc_int
+ret
+end
+if eq c 8
+rb_jtxt cc_rec
+ret
+end
+rb_jtxt cc_unk
+end
+
 note ======== Slab loader, CRC-32C verifier, and adjacency builder ========
 
 fn build_adj to void
@@ -660,13 +869,411 @@ end
 ret eq get g_slab 7 0
 end
 
-fn parse_slab slen ulong to bool
-if lt slen 64
+fn check_magic2 to bool
+for i ulong 6
+if ne get g_slab i get om4d_magic2 i
 ret false
 end
-if not check_magic
+end
+if ne get g_slab 6 0
 ret false
 end
+ret eq get g_slab 7 0
+end
+
+fn fill_v1_meta nn ulong ee ulong to void
+for i ulong add nn 1 bound 16385
+put g_nsup i 0
+end
+for e ulong ee bound 65536
+if eq get g_erel e 3
+put g_nsup ulong get g_esrc e get g_edst e
+end
+end
+for i ulong nn bound 16384
+id = add i 1
+put g_nmet_o id 0
+put g_nmet_l id 0
+zv = long get g_nz id
+ep = uchar 4
+if ge zv 3
+ep = 1
+else
+if eq zv 2
+ep = 2
+else
+if eq zv 1
+ep = 3
+end
+end
+end
+put g_nep id ep
+if ne get g_nsup id 0
+put g_ndisp id 5
+else
+put g_ndisp id 1
+end
+put g_nccls id 0
+put g_ncdisp id 0
+end
+for e ulong ee bound 65536
+s = ulong get g_esrc e
+d = ulong get g_edst e
+r = get g_erel e
+put g_emet_o e 0
+put g_emet_l e 0
+ts = get g_nt s
+td = get g_nt d
+if ge td ts
+put g_et e td
+else
+put g_et e ts
+end
+eep = uchar 2
+if eq r 4
+if eq get g_nep s 1
+eep = 1
+end
+else
+if ne r 1
+zs = long get g_nz s
+zd = long get g_nz d
+zm = zs
+if lt zd zm
+zm = zd
+end
+if eq zm 1
+eep = 3
+else
+if le zm 0
+eep = 4
+end
+end
+end
+end
+put g_eep e eep
+put g_edisp e 1
+put g_eccls e 0
+put g_ecdisp e 0
+end
+end
+
+fn parse_nodes_v2 noff ulong nn ulong sb ulong to bool
+tmin = long 2147483647
+tmax = long -2147483648
+for i ulong nn bound 16384
+off = add noff mul i 80
+rcrc = rd_u32 add off 76
+if ne rcrc crc_slab off 76
+ret false
+end
+id = ulong rd_u32 off
+if ne id add i 1
+ret false
+end
+put g_nkind id rd_u32 add off 4
+put g_nx id rd_i32 add off 8
+put g_ny id rd_i32 add off 12
+put g_nz id rd_i32 add off 16
+tv = rd_i32 add off 20
+put g_nt id tv
+if lt long tv tmin
+tmin = long tv
+end
+if gt long tv tmax
+tmax = long tv
+end
+so = rd_u32 add off 32
+sl = rd_u32 add off 36
+tio = rd_u32 add off 40
+tl = rd_u32 add off 44
+po = rd_u32 add off 48
+pl = rd_u32 add off 52
+mo = rd_u32 add off 56
+ml = rd_u32 add off 60
+if or gt ulong so sb gt ulong sl sub sb ulong so
+ret false
+end
+if or gt ulong tio sb gt ulong tl sub sb ulong tio
+ret false
+end
+if or gt ulong po sb gt ulong pl sub sb ulong po
+ret false
+end
+if gt ulong ml 0
+if or gt ulong mo sb gt ulong ml sub sb ulong mo
+ret false
+end
+end
+ep = get g_slab add off 64
+dp = get g_slab add off 65
+cc = get g_slab add off 66
+cd = get g_slab add off 67
+if or eq ep 0 gt ep 6
+ret false
+end
+if or eq dp 0 gt dp 10
+ret false
+end
+if or gt cc 8 gt cd 4
+ret false
+end
+put g_nslug_o id so
+put g_nslug_l id sl
+put g_ntit_o id tio
+put g_ntit_l id tl
+put g_nsrc_o id po
+put g_nsrc_l id pl
+put g_nmet_o id mo
+put g_nmet_l id ml
+put g_nep id ep
+put g_ndisp id dp
+put g_nccls id cc
+put g_ncdisp id cd
+end
+if eq nn 0
+tmin = 0
+tmax = 100
+end
+put g_lmeta 0 tmin
+put g_lmeta 1 tmax
+ret true
+end
+
+fn parse_edges_v2 eoff ulong ee ulong nn ulong sb ulong to bool
+for i ulong ee bound 65536
+off = add eoff mul i 64
+rcrc = rd_u32 add off 60
+if ne rcrc crc_slab off 60
+ret false
+end
+s = rd_u32 off
+d = rd_u32 add off 4
+if or eq s 0 gt ulong s nn
+ret false
+end
+if or eq d 0 gt ulong d nn
+ret false
+end
+po = rd_u32 add off 20
+pl = rd_u32 add off 24
+mo = rd_u32 add off 28
+ml = rd_u32 add off 32
+if or gt ulong po sb gt ulong pl sub sb ulong po
+ret false
+end
+if gt ulong ml 0
+if or gt ulong mo sb gt ulong ml sub sb ulong mo
+ret false
+end
+end
+ep = get g_slab add off 36
+dp = get g_slab add off 37
+cc = get g_slab add off 38
+cd = get g_slab add off 39
+if or eq ep 0 gt ep 6
+ret false
+end
+if or eq dp 0 gt dp 10
+ret false
+end
+if or gt cc 8 gt cd 4
+ret false
+end
+put g_esrc i s
+put g_edst i d
+put g_erel i rd_u32 add off 8
+put g_ewt i rd_u32 add off 12
+put g_egauge i and rd_u32 add off 16 3
+put g_epro_o i po
+put g_epro_l i pl
+put g_emet_o i mo
+put g_emet_l i ml
+put g_eep i ep
+put g_edisp i dp
+put g_eccls i cc
+put g_ecdisp i cd
+put g_et i rd_i32 add off 52
+end
+ret true
+end
+
+fn parse_he_v2 hoff ulong hh ulong nn ulong sb ulong to bool
+mc_tot = get g_meta 36
+for i ulong hh bound 16384
+off = add hoff mul i 64
+rcrc = rd_u32 add off 60
+if ne rcrc crc_slab off 60
+ret false
+end
+if ne ulong rd_u32 off add i 1
+ret false
+end
+moff = ulong rd_u32 add off 4
+mcnt = ulong rd_u32 add off 8
+if or lt mcnt 3 gt mcnt 64
+ret false
+end
+if or gt moff mc_tot gt mcnt sub mc_tot moff
+ret false
+end
+for j ulong mcnt bound 64
+u = ulong get g_hmem add moff j
+if or eq u 0 gt u nn
+ret false
+end
+end
+so = rd_u32 add off 24
+sl = rd_u32 add off 28
+ro = rd_u32 add off 32
+rl = rd_u32 add off 36
+mo = rd_u32 add off 40
+ml = rd_u32 add off 44
+po = rd_u32 add off 48
+pl = rd_u32 add off 52
+if or gt ulong so sb gt ulong sl sub sb ulong so
+ret false
+end
+if or gt ulong ro sb gt ulong rl sub sb ulong ro
+ret false
+end
+if gt ulong ml 0
+if or gt ulong mo sb gt ulong ml sub sb ulong mo
+ret false
+end
+end
+if or gt ulong po sb gt ulong pl sub sb ulong po
+ret false
+end
+ep = get g_slab add off 56
+dp = get g_slab add off 57
+cc = get g_slab add off 58
+cd = get g_slab add off 59
+if or eq ep 0 gt ep 6
+ret false
+end
+if or eq dp 0 gt dp 10
+ret false
+end
+if or gt cc 8 gt cd 4
+ret false
+end
+put g_hmoff i uint moff
+put g_hmcnt i uint mcnt
+put g_hwt i rd_u32 add off 12
+put g_hgauge i and rd_u32 add off 16 3
+put g_ht i rd_i32 add off 20
+put g_hslug_o i so
+put g_hslug_l i sl
+put g_hrel_o i ro
+put g_hrel_l i rl
+put g_hmet_o i mo
+put g_hmet_l i ml
+put g_hpro_o i po
+put g_hpro_l i pl
+put g_hep i ep
+put g_hdisp i dp
+put g_hccls i cc
+put g_hcdisp i cd
+end
+ret true
+end
+
+fn parse_slab_v2 slen ulong to bool
+if lt slen 96
+ret false
+end
+if ne rd_u32 8 2
+ret false
+end
+if ne rd_u32 12 0
+ret false
+end
+if ne rd_u64 80 0
+ret false
+end
+hcrc = rd_u32 92
+if ne hcrc crc_slab 0 92
+ret false
+end
+nn = ulong rd_u32 16
+ee = ulong rd_u32 20
+hh = ulong rd_u32 24
+mm = ulong rd_u32 28
+sb = ulong rd_u32 32
+if or gt nn MAX_NODES gt ee MAX_EDGES
+ret false
+end
+if or gt hh MAX_HE gt mm MAX_HMEM
+ret false
+end
+if gt sb 8388608
+ret false
+end
+noff = rd_u64 40
+eoff = rd_u64 48
+hoff = rd_u64 56
+moff = rd_u64 64
+soff = rd_u64 72
+if ne noff 96
+ret false
+end
+if ne eoff add 96 mul nn 80
+ret false
+end
+if ne hoff add eoff mul ee 64
+ret false
+end
+if ne moff add hoff mul hh 64
+ret false
+end
+if ne soff add moff mul mm 4
+ret false
+end
+if ne slen add soff sb
+ret false
+end
+pcrc = rd_u32 88
+if eq slen 96
+if ne pcrc 0
+ret false
+end
+else
+if ne pcrc crc_slab 96 sub slen 96
+ret false
+end
+end
+put g_meta 0 slen
+put g_meta 1 nn
+put g_meta 2 ee
+put g_meta 3 sb
+put g_meta 4 noff
+put g_meta 5 eoff
+put g_meta 6 soff
+put g_meta 7 ulong rd_u32 36
+put g_meta 34 2
+put g_meta 35 hh
+put g_meta 36 mm
+put g_meta 37 hoff
+put g_meta 38 moff
+for i ulong mm bound 131072
+put g_hmem i rd_u32 add moff mul i 4
+end
+if not parse_nodes_v2 noff nn sb
+ret false
+end
+if not parse_edges_v2 eoff ee nn sb
+ret false
+end
+if not parse_he_v2 hoff hh nn sb
+ret false
+end
+build_adj
+put g_meta 8 1
+ret true
+end
+
+fn parse_slab_v1 slen ulong to bool
 if ne rd_u32 8 1
 ret false
 end
@@ -719,15 +1326,32 @@ put g_meta 4 noff
 put g_meta 5 eoff
 put g_meta 6 soff
 put g_meta 7 ulong rd_u32 28
+put g_meta 34 1
+put g_meta 35 0
+put g_meta 36 0
 if not parse_nodes noff nn sb
 ret false
 end
 if not parse_edges eoff ee nn sb
 ret false
 end
+fill_v1_meta nn ee
 build_adj
 put g_meta 8 1
 ret true
+end
+
+fn parse_slab slen ulong to bool
+if lt slen 64
+ret false
+end
+if check_magic
+ret parse_slab_v1 slen
+end
+if check_magic2
+ret parse_slab_v2 slen
+end
+ret false
 end
 
 fn load_slab to bool
@@ -1096,6 +1720,16 @@ rb_txt j_n8
 rb_i64 long get g_nt nid
 rb_txt j_n9
 rb_jpool ulong get g_nsrc_o nid ulong get g_nsrc_l nid
+rb_txt j_m_ep
+rb_ep get g_nep nid
+rb_txt j_m_dp
+rb_disp get g_ndisp nid
+rb_txt j_m_cd
+rb_cdisp get g_ncdisp nid
+rb_txt j_m_cc
+rb_ccls get g_nccls nid
+rb_txt j_m_mt
+rb_jpool ulong get g_nmet_o nid ulong get g_nmet_l nid
 rb_ch 125
 end
 
@@ -1110,8 +1744,77 @@ rb_txt j_e4
 rb_u64 ulong get g_ewt e
 rb_txt j_e5
 rb_u64 ulong get g_egauge e
+rb_txt j_e5t
+rb_i64 long get g_et e
 rb_txt j_e6
 rb_jpool ulong get g_epro_o e ulong get g_epro_l e
+rb_txt j_m_ep
+rb_ep get g_eep e
+rb_txt j_m_dp
+rb_disp get g_edisp e
+rb_txt j_m_cd
+rb_cdisp get g_ecdisp e
+rb_txt j_m_cc
+rb_ccls get g_eccls e
+rb_txt j_m_mt
+rb_jpool ulong get g_emet_o e ulong get g_emet_l e
+rb_ch 125
+end
+
+fn he_kept h ulong to bool
+mo = ulong get g_hmoff h
+mc = ulong get g_hmcnt h
+for j ulong mc bound 64
+u = ulong get g_hmem add mo j
+if ne get g_nkeep u 1
+ret false
+end
+end
+ret true
+end
+
+fn emit_hyperedge h ulong to void
+mo = ulong get g_hmoff h
+mc = ulong get g_hmcnt h
+rb_txt j_h1
+rb_u64 add h 1
+rb_txt j_h2
+rb_jpool ulong get g_hslug_o h ulong get g_hslug_l h
+rb_txt j_h3
+for j ulong mc bound 64
+if gt j 0
+rb_ch 44
+end
+rb_u64 ulong get g_hmem add mo j
+end
+rb_txt j_h4
+for j ulong mc bound 64
+if gt j 0
+rb_ch 44
+end
+u = ulong get g_hmem add mo j
+rb_jpool ulong get g_nslug_o u ulong get g_nslug_l u
+end
+rb_txt j_h5
+rb_jpool ulong get g_hrel_o h ulong get g_hrel_l h
+rb_txt j_e4
+rb_u64 ulong get g_hwt h
+rb_txt j_e5
+rb_u64 ulong get g_hgauge h
+rb_txt j_e5t
+rb_i64 long get g_ht h
+rb_txt j_e6
+rb_jpool ulong get g_hpro_o h ulong get g_hpro_l h
+rb_txt j_m_ep
+rb_ep get g_hep h
+rb_txt j_m_dp
+rb_disp get g_hdisp h
+rb_txt j_m_cd
+rb_cdisp get g_hcdisp h
+rb_txt j_m_cc
+rb_ccls get g_hccls h
+rb_txt j_m_mt
+rb_jpool ulong get g_hmet_o h ulong get g_hmet_l h
 rb_ch 125
 end
 
@@ -1198,9 +1901,24 @@ kept_e = add kept_e 1
 end
 end
 end
+hh = get g_meta 35
+kept_h = ulong 0
+for h ulong hh bound 16384
+if he_kept h
+kept_h = add kept_h 1
+end
+end
 rb_reset
 rb_txt j_gr1
 rb_jslabp
+rb_txt j_hlth_v
+rb_u64 get g_meta 34
+rb_txt j_hlth_f
+if eq get g_meta 34 2
+rb_jtxt om4d_magic2
+else
+rb_jtxt om4d_magic
+end
 rb_txt j_gr2
 if eq get g_meta 8 1
 rb_txt j_true
@@ -1211,6 +1929,8 @@ rb_txt j_gr3
 rb_u64 kept_n
 rb_txt j_gr4
 rb_u64 kept_e
+rb_txt j_gr4h
+rb_u64 kept_h
 rb_txt j_gr5
 rb_i64 get g_lmeta 0
 rb_txt j_gr6
@@ -1240,6 +1960,17 @@ end
 first = false
 emit_edge e
 end
+end
+end
+rb_txt j_gr9
+first = true
+for h ulong hh bound 16384
+if he_kept h
+if not first
+rb_ch 44
+end
+first = false
+emit_hyperedge h
 end
 end
 rb_ch 93
@@ -1402,6 +2133,7 @@ rb_txt j_lp1
 rb_jtxt j_two
 rb_txt j_lp2
 rb_u64 h
+rb_txt j_lp2b
 rb_txt j_lp3
 rb_u64 v0
 rb_ch 44
@@ -1429,6 +2161,7 @@ rb_txt j_lp1
 rb_jtxt j_tri
 rb_txt j_lp2
 rb_u64 h
+rb_txt j_lp2b
 rb_txt j_lp3
 rb_u64 v0
 rb_ch 44
@@ -1459,6 +2192,7 @@ rb_txt j_lp1
 rb_jtxt j_quad
 rb_txt j_lp2
 rb_u64 h
+rb_txt j_lp2b
 rb_txt j_lp3
 rb_u64 v0
 rb_ch 44
@@ -1656,12 +2390,22 @@ end
 fn count_tensions to ulong
 ee = get g_meta 2
 cnt = ulong 0
+cc = ulong 0
+ic = ulong 0
 for e ulong ee bound 65536
 r = get g_erel e
 if or eq r 1 eq r 5
 cnt = add cnt 1
 end
+if or eq r 1 eq get g_eep e 5
+cc = add cc 1
 end
+if eq r 5
+ic = add ic 1
+end
+end
+put g_meta 39 cc
+put g_meta 40 ic
 ret cnt
 end
 
@@ -1678,8 +2422,16 @@ put g_meta 30 ttot
 rb_reset
 rb_txt j_ho1
 rb_u64 ltot
+rb_txt j_ho1b
+rb_u64 ltot
+rb_txt j_ho1c
+rb_u64 get g_meta 39
+rb_txt j_ho1d
+rb_u64 get g_meta 40
 rb_txt j_ho2
 rb_u64 ttot
+rb_txt j_ho2h
+rb_u64 get g_meta 35
 rb_txt j_ho3
 put g_meta 29 0
 put g_meta 28 0
@@ -1928,6 +2680,14 @@ end
 rb_reset
 rb_txt j_hlth1
 rb_u64 get g_meta 10
+rb_txt j_hlth_v
+rb_u64 get g_meta 34
+rb_txt j_hlth_f
+if eq get g_meta 34 2
+rb_jtxt om4d_magic2
+else
+rb_jtxt om4d_magic
+end
 rb_txt j_hlth2
 if eq get g_meta 8 1
 rb_txt j_true
@@ -1938,8 +2698,11 @@ rb_txt j_hlth3
 rb_u64 get g_meta 1
 rb_txt j_hlth4
 rb_u64 get g_meta 2
+rb_txt j_hlth_h
+rb_u64 get g_meta 35
 rb_txt j_hlth5
 rb_u64 get g_meta 11
+rb_txt j_hlth_hc
 rb_ch 125
 end
 

@@ -1,10 +1,12 @@
 om2
 note SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
-note om4d_core.om -- Pure Seeded OM-2 core for OM4D01 4D Causal Cone + Z4 Gauge Holonomy slab.
+note om4d_core.om -- Pure Seeded OM-2 core for OM4D01/OM4D02 4D Causal Cone + Z4 Gauge Holonomy + Hyperedge slab.
 note All const, global, and text declarations appear before the first fn (decl_after_fn=0).
 
 const M4_MAX_NODES ulong 16384
 const M4_MAX_EDGES ulong 65536
+const M4_MAX_HE ulong 16384
+const M4_MAX_HMEM ulong 131072
 const M4_MAX_STR ulong 8388608
 const M4_MAX_FILE ulong 16777216
 const M4_HASH_CAP ulong 32768
@@ -14,10 +16,15 @@ const M4_C_CONE ulong 8192
 const M4_HDR_SZ ulong 64
 const M4_NODE_SZ ulong 64
 const M4_EDGE_SZ ulong 48
+const M4_HDR2_SZ ulong 96
+const M4_NODE2_SZ ulong 80
+const M4_EDGE2_SZ ulong 64
+const M4_HE_SZ ulong 64
 const M4_FNV_OFF ulong 14695981039346656037
 const M4_FNV_PRM ulong 1099511628211
 const M4_CRC_POLY uint 2197175160
 const M4_MAGIC_U64 ulong 0x313044344d4f
+const M4_MAGIC2_U64 ulong 0x323044344d4f
 const M4_OUT_CAP ulong 65536
 const M4_PATH_CAP ulong 4096
 
@@ -27,8 +34,13 @@ note 6=hdr_crc, 7=pay_crc, 8=slab_len, 9=tsv_len, 10=added_nodes, 11=skipped_nod
 note 12=added_edges, 13=skipped_edges, 14=causal_edges, 15=tension_edges
 note 16=nz_c2, 17=nz_c3, 18=nz_c4, 19=hol_fnv, 20=hol_print, 21=hol_shown
 note 22=p2_cnt, 23=export_mode, 24=parity_fnv, 25=u_total, 26=parse_ok, 27=parse_val_u
-note 28=parse_sign, 29=tmp_off, 30=tmp_len, 31=cur_line
-global m4_st ulong 48
+note 28=parse_sign, 29=tmp_off, 30=tmp_len, 31=cur_line, 32..36=hol_scratch
+note 37=slab_ver, 38=he_count, 39=he_mem_count, 40=added_he, 41=skipped_he
+note 42=contra_edges, 43=interf_edges, 44=tsv_cols, 45=tmp_ep, 46=tmp_disp
+note 47=tmp_ccls, 48=tmp_cdisp, 49=tmp_moff, 50=tmp_mlen, 51=tmp_poff, 52=tmp_plen
+note 53=tmp_t, 54=tmp_z, 55=tmp_wt, 56=tmp_g, 57=tmp_nmem, 58=tmp_soff, 59=tmp_slen
+note 60=tmp_roff, 61=tmp_rlen, 62=tmp_pass, 63=tmp_id
+global m4_st ulong 80
 global m4_i64 long 8
 
 note Output, path, and temporary buffers
@@ -39,7 +51,7 @@ global m4_pbuf2 uchar 4096
 global m4_renpkt uchar 4096
 global m4_argbuf uchar 4096
 global m4_qbuf uchar 4096
-global m4_rec uchar 64
+global m4_rec uchar 96
 
 note Dynamic run-time pools (enlarged on startup / demand)
 global m4_str uchar *
@@ -78,6 +90,45 @@ global e_poff uint 65537
 global e_plen uint 65537
 global e_fnv ulong 65537
 
+note OM4D02 Node metadata (1-based 1..M4_MAX_NODES)
+global n_moff uint 16385
+global n_mlen uint 16385
+global n_ep uchar 16385
+global n_disp uchar 16385
+global n_ccls uchar 16385
+global n_cdisp uchar 16385
+
+note OM4D02 Edge metadata (1-based 1..M4_MAX_EDGES)
+global e_moff uint 65537
+global e_mlen uint 65537
+global e_t long 65537
+global e_ep uchar 65537
+global e_disp uchar 65537
+global e_ccls uchar 65537
+global e_cdisp uchar 65537
+
+note OM4D02 Hyperedge tables (1-based 1..M4_MAX_HE)
+global h_moff uint 16385
+global h_mcnt uint 16385
+global h_wt uint 16385
+global h_g uint 16385
+global h_t long 16385
+global h_soff uint 16385
+global h_slen uint 16385
+global h_roff uint 16385
+global h_rlen uint 16385
+global h_mtoff uint 16385
+global h_mtlen uint 16385
+global h_poff uint 16385
+global h_plen uint 16385
+global h_ep uchar 16385
+global h_disp uchar 16385
+global h_ccls uchar 16385
+global h_cdisp uchar 16385
+global h_sfnv ulong 16385
+global h_mem uint 131073
+global he_tmp_m uint 65
+
 note Directed forward/backward CSR and undirected sorted CSR
 global f_off uint 16386
 global f_cur uint 16385
@@ -105,9 +156,9 @@ global p2_e1 uint 65537
 global p2_e2 uint 65537
 global p2_next uint 65537
 
-note TSV field slice offsets and lengths (up to 8 columns)
-global tsv_fo ulong 12
-global tsv_fl ulong 12
+note TSV field slice offsets and lengths (up to 16 columns)
+global tsv_fo ulong 16
+global tsv_fl ulong 16
 
 note Text constants
 text t_hex "0123456789abcdef"
@@ -139,9 +190,13 @@ text tr_int "interferes-with"
 
 note CLI subcommand names
 text tc_init "init"
+text tc_init2 "init2"
+text tc_migrate "migrate"
 text tc_ingest "ingest"
+text tc_ingest2 "ingest2"
 text tc_add_node "add-node"
 text tc_add_link "add-link"
+text tc_add_he "add-hyperedge"
 text tc_stats "stats"
 text tc_find "find"
 text tc_cone "cone"
@@ -152,15 +207,56 @@ text tc_verify "verify"
 text tc_export_om "export-om"
 text tc_export_json "export-json"
 
-note TSV headers
+note OM4D02 Epistemic state names (1..6)
+text tep_fp "FORMALLY_PROVED"
+text tep_ms "MEASURED"
+text tep_in "INFERRED"
+text tep_hy "HYPOTHESIZED"
+text tep_co "CONTRADICTED"
+text tep_un "UNTESTED"
+
+note OM4D02 Operational & claim disposition names (1..10)
+text tdp_act "ACTIVE"
+text tdp_cnd "CONDITIONAL"
+text tdp_inv "INVESTIGATION_CANDIDATE"
+text tdp_qur "QUARANTINED"
+text tdp_sup "SUPERSEDED"
+text tdp_rej "REJECTED_ARCHIVE"
+text tdp_spt "SUPPORTED"
+text tdp_con "CONTRADICTED"
+text tdp_inc "INCONCLUSIVE"
+text tdp_unr "UNRESOLVED"
+text tdp_uns "UNSPECIFIED"
+
+note OM4D02 9-class Computational Necessity names (0..8)
+text tcc_unk "Unknown"
+text tcc_ess "Essential"
+text tcc_red "Redundant"
+text tcc_idn "Identity"
+text tcc_dor "Dormant"
+text tcc_cnd "Conditional"
+text tcc_cop "Cooperative"
+text tcc_int "Interfering"
+text tcc_rec "Reconstructible"
+
+note OM4D02 unified TSV record types, headers, and inline tag prefixes
+text trt_node "NODE"
+text trt_edge "EDGE"
+text trt_he "HYPEREDGE"
+text tag_ccls "comp_class="
+text tag_nec "necessity="
+text tag_cdisp "claim_disposition="
 text th_nodes "slug\tkind\ttitle\tx_topic\ty_mech\tz_evid\tt_causal\tsource"
 text th_edges "src_slug\tdst_slug\trel_type\tweight_milli\tgauge\tprovenance"
+text th_om4d2_12 "record_type\tslug_or_src\tkind_or_dst\trel_or_title\tx_or_weight\ty_or_gauge\tz_evid\tt_causal\tepistemic_state\tdisposition\tsha256_or_metric\tprovenance"
+text th_om4d2_13 "record_type\tslug_or_src\tkind_or_dst\trel_or_title\tx_or_weight\ty_or_gauge\tz_evid\tt_causal\tepistemic_state\tdisposition\tsha256_or_metric\tprovenance\tcomp_class"
+text th_om4d2_14 "record_type\tslug_or_src\tkind_or_dst\trel_or_title\tx_or_weight\ty_or_gauge\tz_evid\tt_causal\tepistemic_state\tdisposition\tsha256_or_metric\tprovenance\tclaim_disposition\tcomp_class"
 
 note Error messages
-text err_usage "om4d: usage: om4d <init|ingest|add-node|add-link|stats|find|cone|holonomy|path|impact|verify|export-om|export-json> <slab> ...\n"
+text err_usage "om4d: usage: om4d <init|init2|migrate|ingest|ingest2|add-node|add-link|add-hyperedge|stats|find|cone|holonomy|path|impact|verify|export-om|export-json> <slab> ...\n"
 text err_io "om4d: error: I/O failure\n"
 text err_mem "om4d: error: pool allocation failure\n"
-text err_fmt "om4d: error: invalid OM4D01 format or bounds\n"
+text err_fmt "om4d: error: invalid OM4D01/OM4D02 format or bounds\n"
 text err_crc "om4d: error: CRC-32C integrity check failed\n"
 text err_fnv "om4d: error: FNV-64 content hash mismatch\n"
 text err_causal "om4d: error: causal lightcone violation\n"
@@ -170,26 +266,58 @@ text err_arg "om4d: error: invalid argument or field\n"
 text err_notfound "om4d: error: node not found\n"
 text err_tsv "om4d: error: invalid TSV header or row\n"
 text err_cap "om4d: error: capacity limit exceeded\n"
+text err_epistemic "om4d: error: epistemic non-promotion invariant violated\n"
+text err_he_arity "om4d: error: hyperedge requires 3..64 distinct existing members\n"
 text err_line_pfx "om4d: context: tsv_line="
 
 note Output labels
 text o_init_ok "INIT OK "
+text o_init2_ok "INIT2 OK "
+text o_mig_ok "MIGRATE OK src_version="
+text o_dst_ver " dst_version="
+text o_nodes_k " nodes="
 text o_verify_ok "VERIFY OK nodes="
 text o_ingest_ok "INGEST OK nodes="
+text o_ingest2_ok "INGEST2 OK nodes="
 text o_addn_ok "ADD_NODE OK id="
 text o_addl_ok "ADD_LINK OK edge_id="
+text o_addh_ok "ADD_HYPEREDGE OK he_id="
 text o_stats_hdr "STATS nodes="
 text o_edges_k " edges="
+text o_he_k " hyperedges="
+text o_hmem_k " he_members="
+text o_ver_k " version="
 text o_str_k " str_bytes="
 text o_ccone_k " lightcone_c="
 text o_hcrc_k " hdr_crc="
 text o_pcrc_k " pay_crc="
 text o_causal_k " causal_edges="
+text o_contra_k " contradiction_edges="
+text o_interf_k " interference_edges="
 text o_tens_k " tension_edges="
+text o_holcls_k " holonomy_class=INVESTIGATION_CANDIDATE"
 text o_added_n " added_nodes="
 text o_skip_n " skipped_nodes="
 text o_added_e " added_edges="
 text o_skip_e " skipped_edges="
+text o_added_h " added_hyperedges="
+text o_skip_h " skipped_hyperedges="
+text o_ep_hdr "EPISTEMIC FORMALLY_PROVED="
+text o_ep_ms " MEASURED="
+text o_ep_in " INFERRED="
+text o_ep_hy " HYPOTHESIZED="
+text o_ep_co " CONTRADICTED="
+text o_ep_un " UNTESTED="
+text o_cc_hdr "NECESSITY Essential="
+text o_cc_red " Redundant="
+text o_cc_idn " Identity="
+text o_cc_dor " Dormant="
+text o_cc_cnd " Conditional="
+text o_cc_cop " Cooperative="
+text o_cc_int " Interfering="
+text o_cc_rec " Reconstructible="
+text o_cc_unk " Unknown="
+text o_cyc_tag "\tINVESTIGATION_CANDIDATE\n"
 text o_kind_k " kind="
 text o_kinds_hdr "KINDS idea="
 text o_k_note " note="
@@ -229,7 +357,8 @@ text o_imp_unl " unlocks="
 text o_exp_ok "EXPORT_OM OK nodes="
 
 note JSON strings
-text j_start "{\"version\":1,\"lightcone_c\":8192,\"nodes\":[\n"
+text j_start1 "{\"version\":1,\"format\":\"OM4D01\",\"lightcone_c\":8192,\"nodes\":[\n"
+text j_start2 "{\"version\":2,\"format\":\"OM4D02\",\"lightcone_c\":8192,\"nodes\":[\n"
 text j_n0 "{\"id\":"
 text j_slug ",\"slug\":\""
 text j_title "\",\"title\":\""
@@ -239,6 +368,11 @@ text j_y ",\"y\":"
 text j_z ",\"z\":"
 text j_t ",\"t\":"
 text j_src ",\"source\":\""
+text j_ep "\",\"epistemic_state\":\""
+text j_dp "\",\"disposition\":\""
+text j_cdp "\",\"claim_disposition\":\""
+text j_cc "\",\"comp_class\":\""
+text j_met "\",\"metric\":\""
 text j_end "\"}"
 text j_mid "\n],\"edges\":[\n"
 text j_e0 "{\"id\":"
@@ -247,14 +381,24 @@ text j_edst ",\"dst\":"
 text j_erel ",\"rel\":\""
 text j_ewt "\",\"weight\":"
 text j_eg ",\"holonomy\":"
+text j_et ",\"t\":"
 text j_eprov ",\"prov\":\""
+text j_hmid "\n],\"hyperedges\":[\n"
+text j_h0 "{\"id\":"
+text j_hmem "\",\"members\":["
+text j_hmslg "],\"member_slugs\":["
+text j_hrel "],\"rel\":\""
 text j_tail "\n],\"stats\":{\"nodes\":"
 text j_st_e ",\"edges\":"
+text j_st_h ",\"hyperedges\":"
 text j_st_c ",\"causal\":"
+text j_st_con ",\"contradiction_edges\":"
+text j_st_int ",\"interference_edges\":"
 text j_st_t ",\"tension\":"
 text j_st_2 ",\"nz_c2\":"
 text j_st_3 ",\"nz_c3\":"
 text j_st_4 ",\"nz_c4\":"
+text j_st_hc ",\"holonomy_class\":\"INVESTIGATION_CANDIDATE\""
 text j_st_end "}}\n"
 
 note Generated OM-2 self-verifying export templates
@@ -520,6 +664,126 @@ fn m4_put_rel r ulong to void
   m4_puts tr_int
 end
 
+fn m4_put_ep e ulong to void
+  if eq e ulong 1
+    m4_puts tep_fp
+    ret
+  end
+  if eq e ulong 2
+    m4_puts tep_ms
+    ret
+  end
+  if eq e ulong 3
+    m4_puts tep_in
+    ret
+  end
+  if eq e ulong 4
+    m4_puts tep_hy
+    ret
+  end
+  if eq e ulong 5
+    m4_puts tep_co
+    ret
+  end
+  m4_puts tep_un
+end
+
+fn m4_put_disp d ulong to void
+  if eq d ulong 1
+    m4_puts tdp_act
+    ret
+  end
+  if eq d ulong 2
+    m4_puts tdp_cnd
+    ret
+  end
+  if eq d ulong 3
+    m4_puts tdp_inv
+    ret
+  end
+  if eq d ulong 4
+    m4_puts tdp_qur
+    ret
+  end
+  if eq d ulong 5
+    m4_puts tdp_sup
+    ret
+  end
+  if eq d ulong 6
+    m4_puts tdp_rej
+    ret
+  end
+  if eq d ulong 7
+    m4_puts tdp_spt
+    ret
+  end
+  if eq d ulong 8
+    m4_puts tdp_con
+    ret
+  end
+  if eq d ulong 9
+    m4_puts tdp_inc
+    ret
+  end
+  m4_puts tdp_unr
+end
+
+fn m4_put_cdisp d ulong to void
+  if eq d ulong 1
+    m4_puts tdp_spt
+    ret
+  end
+  if eq d ulong 2
+    m4_puts tdp_con
+    ret
+  end
+  if eq d ulong 3
+    m4_puts tdp_inc
+    ret
+  end
+  if eq d ulong 4
+    m4_puts tdp_unr
+    ret
+  end
+  m4_puts tdp_uns
+end
+
+fn m4_put_ccls c ulong to void
+  if eq c ulong 1
+    m4_puts tcc_ess
+    ret
+  end
+  if eq c ulong 2
+    m4_puts tcc_red
+    ret
+  end
+  if eq c ulong 3
+    m4_puts tcc_idn
+    ret
+  end
+  if eq c ulong 4
+    m4_puts tcc_dor
+    ret
+  end
+  if eq c ulong 5
+    m4_puts tcc_cnd
+    ret
+  end
+  if eq c ulong 6
+    m4_puts tcc_cop
+    ret
+  end
+  if eq c ulong 7
+    m4_puts tcc_int
+    ret
+  end
+  if eq c ulong 8
+    m4_puts tcc_rec
+    ret
+  end
+  m4_puts tcc_unk
+end
+
 note === CRC-32C (Castagnoli 0x82F63B78) ===
 
 fn m4_crc_init to void
@@ -571,7 +835,7 @@ end
 fn m4_crc_rec n ulong to uint
   m4_crc_reset
   s = get m4_crcst 0
-  for i ulong n bound 64
+  for i ulong n bound 96
     x = ulong and xor s uint get m4_rec i uint 255
     s = xor get m4_crctab x shr s uint 8
   end
@@ -898,6 +1162,273 @@ fn m4_default_gauge rel ulong to ulong
     ret ulong 1
   end
   ret ulong 0
+end
+
+fn m4_low_b c uchar to uchar
+  if ge c uchar 65
+    if le c uchar 90
+      ret add c uchar 32
+    end
+  end
+  ret c
+end
+
+fn m4_tsv_eq_text_ci off ulong n ulong t view uchar * to bool
+  if ne n len t
+    ret false
+  end
+  for i ulong n bound 256
+    if ne m4_low_b get m4_tsv add off i m4_low_b get t i
+      ret false
+    end
+  end
+  ret true
+end
+
+fn m4_tsv_has_pfx off ulong n ulong t view uchar * to bool
+  tl = len t
+  if lt n tl
+    ret false
+  end
+  for i ulong tl bound 64
+    if ne m4_low_b get m4_tsv add off i m4_low_b get t i
+      ret false
+    end
+  end
+  ret true
+end
+
+fn m4_parse_ep_tsv off ulong n ulong to ulong
+  if m4_tsv_eq_text off n tep_fp
+    ret ulong 1
+  end
+  if m4_tsv_eq_text off n tep_ms
+    ret ulong 2
+  end
+  if m4_tsv_eq_text off n tep_in
+    ret ulong 3
+  end
+  if m4_tsv_eq_text off n tep_hy
+    ret ulong 4
+  end
+  if m4_tsv_eq_text off n tep_co
+    ret ulong 5
+  end
+  if m4_tsv_eq_text off n tep_un
+    ret ulong 6
+  end
+  ret ulong 99
+end
+
+fn m4_parse_disp_tsv off ulong n ulong to ulong
+  if m4_tsv_eq_text off n tdp_act
+    ret ulong 1
+  end
+  if m4_tsv_eq_text off n tdp_cnd
+    ret ulong 2
+  end
+  if m4_tsv_eq_text off n tdp_inv
+    ret ulong 3
+  end
+  if m4_tsv_eq_text off n tdp_qur
+    ret ulong 4
+  end
+  if m4_tsv_eq_text off n tdp_sup
+    ret ulong 5
+  end
+  if m4_tsv_eq_text off n tdp_rej
+    ret ulong 6
+  end
+  if m4_tsv_eq_text off n tdp_spt
+    ret ulong 7
+  end
+  if m4_tsv_eq_text off n tdp_con
+    ret ulong 8
+  end
+  if m4_tsv_eq_text off n tdp_inc
+    ret ulong 9
+  end
+  if m4_tsv_eq_text off n tdp_unr
+    ret ulong 10
+  end
+  ret ulong 99
+end
+
+fn m4_parse_cdisp_tsv off ulong n ulong to ulong
+  if m4_tsv_eq_text off n tdp_uns
+    ret ulong 0
+  end
+  if m4_tsv_eq_text off n tdp_spt
+    ret ulong 1
+  end
+  if m4_tsv_eq_text off n tdp_con
+    ret ulong 2
+  end
+  if m4_tsv_eq_text off n tdp_inc
+    ret ulong 3
+  end
+  if m4_tsv_eq_text off n tdp_unr
+    ret ulong 4
+  end
+  ret ulong 99
+end
+
+fn m4_parse_ccls_tsv off ulong n ulong to ulong
+  if m4_tsv_eq_text_ci off n tcc_unk
+    ret ulong 0
+  end
+  if m4_tsv_eq_text_ci off n tcc_ess
+    ret ulong 1
+  end
+  if m4_tsv_eq_text_ci off n tcc_red
+    ret ulong 2
+  end
+  if m4_tsv_eq_text_ci off n tcc_idn
+    ret ulong 3
+  end
+  if m4_tsv_eq_text_ci off n tcc_dor
+    ret ulong 4
+  end
+  if m4_tsv_eq_text_ci off n tcc_cnd
+    ret ulong 5
+  end
+  if m4_tsv_eq_text_ci off n tcc_cop
+    ret ulong 6
+  end
+  if m4_tsv_eq_text_ci off n tcc_int
+    ret ulong 7
+  end
+  if m4_tsv_eq_text_ci off n tcc_rec
+    ret ulong 8
+  end
+  ret ulong 99
+end
+
+fn m4_auto_cdisp disp ulong cur ulong to ulong
+  if ne cur ulong 0
+    ret cur
+  end
+  if ge disp ulong 7
+    if le disp ulong 10
+      ret sub disp ulong 6
+    end
+  end
+  ret ulong 0
+end
+
+fn m4_default_ep_from_z zv long to ulong
+  if ge zv long 3
+    ret ulong 1
+  end
+  if eq zv long 2
+    ret ulong 2
+  end
+  if eq zv long 1
+    ret ulong 3
+  end
+  ret ulong 4
+end
+
+fn m4_check_epistemic_base ep ulong disp ulong cdisp ulong to void
+  if or eq ep ulong 0 gt ep ulong 6
+    m4_die err_epistemic 73
+  end
+  if or eq disp ulong 0 gt disp ulong 10
+    m4_die err_epistemic 73
+  end
+  if gt cdisp ulong 4
+    m4_die err_epistemic 73
+  end
+  if eq ep ulong 1
+    if or eq disp ulong 6 eq disp ulong 8
+      m4_die err_epistemic 73
+    end
+    if eq cdisp ulong 2
+      m4_die err_epistemic 73
+    end
+  end
+  if or eq ep ulong 4 eq ep ulong 6
+    if eq disp ulong 7
+      m4_die err_epistemic 73
+    end
+    if eq cdisp ulong 1
+      m4_die err_epistemic 73
+    end
+  end
+end
+
+fn m4_check_epistemic ep ulong disp ulong cdisp ulong zv long to void
+  m4_check_epistemic_base ep disp cdisp
+  if eq ep ulong 1
+    if ne zv long 3
+      m4_die err_epistemic 73
+    end
+    ret
+  end
+  if or eq ep ulong 2 eq ep ulong 3
+    if lt zv long 1
+      m4_die err_epistemic 73
+    end
+    if gt zv long 2
+      m4_die err_epistemic 73
+    end
+    ret
+  end
+  if eq ep ulong 5
+    if lt zv long 2
+      m4_die err_epistemic 73
+    end
+    if gt zv long 3
+      m4_die err_epistemic 73
+    end
+    ret
+  end
+  if ne zv long 0
+    m4_die err_epistemic 73
+  end
+end
+
+fn m4_scan_tags_tsv off ulong n ulong to void
+  if eq n ulong 0
+    ret
+  end
+  p = off
+  e = add off n
+  while lt p e bound 64
+    q = p
+    while lt q e bound 512
+      c = get m4_tsv q
+      if or eq c uchar 124 eq c uchar 59
+        break
+      end
+      q = add q ulong 1
+    end
+    ln = sub q p
+    if m4_tsv_has_pfx p ln tag_ccls
+      v = m4_parse_ccls_tsv add p ulong 11 sub ln ulong 11
+      if gt v ulong 8
+        m4_die err_arg 64
+      end
+      put m4_st 47 v
+    else
+      if m4_tsv_has_pfx p ln tag_nec
+        v = m4_parse_ccls_tsv add p ulong 10 sub ln ulong 10
+        if gt v ulong 8
+          m4_die err_arg 64
+        end
+        put m4_st 47 v
+      else
+        if m4_tsv_has_pfx p ln tag_cdisp
+          v = m4_parse_cdisp_tsv add p ulong 18 sub ln ulong 18
+          if gt v ulong 4
+            m4_die err_arg 64
+          end
+          put m4_st 48 v
+        end
+      end
+    end
+    p = add q ulong 1
+  end
 end
 
 fn m4_load_file_slab plen ulong to ulong
@@ -1420,18 +1951,83 @@ fn m4_build_undir_csr to void
   end
 end
 
-note === OM4D01 Slab Load / Verify / Save ===
+note === OM4D01 / OM4D02 Slab Load / Verify / Save ===
 
 fn m4_reset_graph to void
   put m4_st 2 ulong 0
   put m4_st 3 ulong 0
   put m4_st 4 ulong 0
   put m4_st 5 M4_C_CONE
+  put m4_st 37 ulong 1
+  put m4_st 38 ulong 0
+  put m4_st 39 ulong 0
+  put m4_st 40 ulong 0
+  put m4_st 41 ulong 0
   for i ulong M4_HASH_CAP bound 32768
     put slug_ht i uint 0
   end
   for i ulong add M4_MAX_NODES ulong 1 bound 16385
     put n_sup_out i uint 0
+  end
+end
+
+fn m4_fill_v1_meta to void
+  nc = get m4_st 2
+  for i ulong nc bound 16384
+    id = add i ulong 1
+    put n_moff id uint 0
+    put n_mlen id uint 0
+    ep = m4_default_ep_from_z get n_z id
+    put n_ep id uchar ep
+    if ne get n_sup_out id uint 0
+      put n_disp id uchar 5
+    else
+      put n_disp id uchar 1
+    end
+    put n_ccls id uchar 0
+    put n_cdisp id uchar 0
+  end
+  ec = get m4_st 3
+  for j ulong ec bound 65536
+    eid = add j ulong 1
+    s = ulong get e_src eid
+    d = ulong get e_dst eid
+    r = ulong get e_rel eid
+    put e_moff eid uint 0
+    put e_mlen eid uint 0
+    ts = get n_t s
+    td = get n_t d
+    if ge td ts
+      put e_t eid td
+    else
+      put e_t eid ts
+    end
+    eep = ulong 2
+    if eq r ulong 4
+      if eq get n_ep s uchar 1
+        eep = ulong 1
+      end
+    else
+      if ne r ulong 1
+        zs = get n_z s
+        zd = get n_z d
+        zm = zs
+        if lt zd zm
+          zm = zd
+        end
+        if eq zm long 1
+          eep = ulong 3
+        else
+          if le zm long 0
+            eep = ulong 4
+          end
+        end
+      end
+    end
+    put e_ep eid uchar eep
+    put e_disp eid uchar 1
+    put e_ccls eid uchar 0
+    put e_cdisp eid uchar 0
   end
 end
 
@@ -1554,15 +2150,402 @@ fn m4_load_one_edge eid ulong base ulong sb ulong to void
   end
 end
 
-fn m4_slab_load plen ulong to void
-  m4_reset_graph
-  sz = m4_load_file_slab plen
-  if lt sz M4_HDR_SZ
+fn m4_load_one_node2_str id ulong base ulong sb ulong to void
+  so = m4_slab_rd32 add base ulong 32
+  sl = m4_slab_rd32 add base ulong 36
+  if or eq sl ulong 0 gt sl ulong 128
     m4_die err_fmt 65
   end
-  if ne m4_slab_rd64 ulong 0 M4_MAGIC_U64
+  if or gt so sb gt sl sub sb so
     m4_die err_fmt 65
   end
+  put n_soff id uint so
+  put n_slen id uint sl
+  toff = m4_slab_rd32 add base ulong 40
+  tl = m4_slab_rd32 add base ulong 44
+  if or eq tl ulong 0 gt tl ulong 256
+    m4_die err_fmt 65
+  end
+  if or gt toff sb gt tl sub sb toff
+    m4_die err_fmt 65
+  end
+  put n_toff id uint toff
+  put n_tlen id uint tl
+  po = m4_slab_rd32 add base ulong 48
+  pl = m4_slab_rd32 add base ulong 52
+  if or eq pl ulong 0 gt pl ulong 512
+    m4_die err_fmt 65
+  end
+  if or gt po sb gt pl sub sb po
+    m4_die err_fmt 65
+  end
+  put n_poff id uint po
+  put n_plen id uint pl
+  mo = m4_slab_rd32 add base ulong 56
+  ml = m4_slab_rd32 add base ulong 60
+  if gt ml ulong 512
+    m4_die err_fmt 65
+  end
+  if gt ml ulong 0
+    if or gt mo sb gt ml sub sb mo
+      m4_die err_fmt 65
+    end
+  end
+  put n_moff id uint mo
+  put n_mlen id uint ml
+  put n_sfnv id m4_fnv_str M4_FNV_OFF so sl
+  if ne m4_node_fnv id get n_fnv id
+    m4_die err_fnv 65
+  end
+  if not m4_slug_insert id
+    m4_die err_fmt 65
+  end
+end
+
+fn m4_load_one_node2 id ulong base ulong sb ulong to void
+  for k ulong 76
+    put m4_rec k get m4_slab add base k
+  end
+  rcrc = m4_crc_rec ulong 76
+  if ne ulong rcrc m4_slab_rd32 add base ulong 76
+    m4_die err_crc 65
+  end
+  if ne m4_slab_rd32 base id
+    m4_die err_fmt 65
+  end
+  k = m4_slab_rd32 add base ulong 4
+  if gt k ulong 6
+    m4_die err_fmt 65
+  end
+  if ne m4_slab_rd32 add base ulong 68 ulong 0
+    m4_die err_fmt 65
+  end
+  if ne m4_slab_rd32 add base ulong 72 ulong 0
+    m4_die err_fmt 65
+  end
+  put n_kind id uint k
+  put n_x id m4_u32_to_i32 m4_slab_rd32 add base ulong 8
+  put n_y id m4_u32_to_i32 m4_slab_rd32 add base ulong 12
+  zv = m4_u32_to_i32 m4_slab_rd32 add base ulong 16
+  put n_z id zv
+  tt = m4_u32_to_i32 m4_slab_rd32 add base ulong 20
+  if lt tt long 0
+    m4_die err_fmt 65
+  end
+  put n_t id tt
+  put n_fnv id m4_slab_rd64 add base ulong 24
+  ep = ulong get m4_slab add base ulong 64
+  dp = ulong get m4_slab add base ulong 65
+  cc = ulong get m4_slab add base ulong 66
+  cd = ulong get m4_slab add base ulong 67
+  if gt cc ulong 8
+    m4_die err_fmt 65
+  end
+  m4_check_epistemic ep dp cd zv
+  put n_ep id uchar ep
+  put n_disp id uchar dp
+  put n_ccls id uchar cc
+  put n_cdisp id uchar cd
+  m4_load_one_node2_str id base sb
+end
+
+fn m4_load_one_edge2_meta eid ulong base ulong sb ulong to void
+  po = m4_slab_rd32 add base ulong 20
+  pl = m4_slab_rd32 add base ulong 24
+  if or eq pl ulong 0 gt pl ulong 512
+    m4_die err_fmt 65
+  end
+  if or gt po sb gt pl sub sb po
+    m4_die err_fmt 65
+  end
+  mo = m4_slab_rd32 add base ulong 28
+  ml = m4_slab_rd32 add base ulong 32
+  if gt ml ulong 512
+    m4_die err_fmt 65
+  end
+  if gt ml ulong 0
+    if or gt mo sb gt ml sub sb mo
+      m4_die err_fmt 65
+    end
+  end
+  put e_poff eid uint po
+  put e_plen eid uint pl
+  put e_moff eid uint mo
+  put e_mlen eid uint ml
+  ep = ulong get m4_slab add base ulong 36
+  dp = ulong get m4_slab add base ulong 37
+  cc = ulong get m4_slab add base ulong 38
+  cd = ulong get m4_slab add base ulong 39
+  if gt cc ulong 8
+    m4_die err_fmt 65
+  end
+  m4_check_epistemic_base ep dp cd
+  if eq ulong get e_rel eid ulong 4
+    if eq ep ulong 1
+      if ne get n_ep ulong get e_src eid uchar 1
+        m4_die err_epistemic 73
+      end
+    end
+  end
+  put e_ep eid uchar ep
+  put e_disp eid uchar dp
+  put e_ccls eid uchar cc
+  put e_cdisp eid uchar cd
+  tt = m4_u32_to_i32 m4_slab_rd32 add base ulong 52
+  if lt tt long 0
+    m4_die err_fmt 65
+  end
+  put e_t eid tt
+  ef = m4_slab_rd64 add base ulong 40
+  put e_fnv eid ef
+  if ne m4_edge_fnv eid ef
+    m4_die err_fnv 65
+  end
+end
+
+fn m4_load_one_edge2 eid ulong base ulong sb ulong to void
+  for k ulong 60
+    put m4_rec k get m4_slab add base k
+  end
+  rcrc = m4_crc_rec ulong 60
+  if ne ulong rcrc m4_slab_rd32 add base ulong 60
+    m4_die err_crc 65
+  end
+  if ne m4_slab_rd32 add base ulong 48 eid
+    m4_die err_fmt 65
+  end
+  if ne m4_slab_rd32 add base ulong 56 ulong 0
+    m4_die err_fmt 65
+  end
+  s = m4_slab_rd32 base
+  d = m4_slab_rd32 add base ulong 4
+  r = m4_slab_rd32 add base ulong 8
+  w = m4_slab_rd32 add base ulong 12
+  g = m4_slab_rd32 add base ulong 16
+  m4_check_edge_local s d r w g
+  put e_src eid uint s
+  put e_dst eid uint d
+  put e_rel eid uint r
+  put e_wt eid uint w
+  put e_g eid uint g
+  if eq r ulong 3
+    put n_sup_out s uint d
+  end
+  m4_load_one_edge2_meta eid base sb
+end
+
+fn m4_check_he_members moff ulong mcnt ulong nc ulong to void
+  if or lt mcnt ulong 3 gt mcnt ulong 64
+    m4_die err_he_arity 74
+  end
+  mc = get m4_st 39
+  if or gt moff mc gt mcnt sub mc moff
+    m4_die err_fmt 65
+  end
+  for i ulong mcnt bound 64
+    u = ulong get h_mem add moff i
+    if or eq u ulong 0 gt u nc
+      m4_die err_he_arity 74
+    end
+    for j ulong i bound 64
+      if eq u ulong get h_mem add moff j
+        m4_die err_he_arity 74
+      end
+    end
+  end
+end
+
+fn m4_load_one_he_str hid ulong base ulong sb ulong to void
+  so = m4_slab_rd32 add base ulong 24
+  sl = m4_slab_rd32 add base ulong 28
+  if or eq sl ulong 0 gt sl ulong 128
+    m4_die err_fmt 65
+  end
+  if or gt so sb gt sl sub sb so
+    m4_die err_fmt 65
+  end
+  put h_soff hid uint so
+  put h_slen hid uint sl
+  put h_sfnv hid m4_fnv_str M4_FNV_OFF so sl
+  ro = m4_slab_rd32 add base ulong 32
+  rl = m4_slab_rd32 add base ulong 36
+  if or eq rl ulong 0 gt rl ulong 128
+    m4_die err_fmt 65
+  end
+  if or gt ro sb gt rl sub sb ro
+    m4_die err_fmt 65
+  end
+  put h_roff hid uint ro
+  put h_rlen hid uint rl
+  mo = m4_slab_rd32 add base ulong 40
+  ml = m4_slab_rd32 add base ulong 44
+  if gt ml ulong 512
+    m4_die err_fmt 65
+  end
+  if gt ml ulong 0
+    if or gt mo sb gt ml sub sb mo
+      m4_die err_fmt 65
+    end
+  end
+  put h_mtoff hid uint mo
+  put h_mtlen hid uint ml
+  po = m4_slab_rd32 add base ulong 48
+  pl = m4_slab_rd32 add base ulong 52
+  if or eq pl ulong 0 gt pl ulong 512
+    m4_die err_fmt 65
+  end
+  if or gt po sb gt pl sub sb po
+    m4_die err_fmt 65
+  end
+  put h_poff hid uint po
+  put h_plen hid uint pl
+end
+
+fn m4_load_one_he hid ulong base ulong sb ulong to void
+  for k ulong 60
+    put m4_rec k get m4_slab add base k
+  end
+  rcrc = m4_crc_rec ulong 60
+  if ne ulong rcrc m4_slab_rd32 add base ulong 60
+    m4_die err_crc 65
+  end
+  if ne m4_slab_rd32 base hid
+    m4_die err_fmt 65
+  end
+  moff = m4_slab_rd32 add base ulong 4
+  mcnt = m4_slab_rd32 add base ulong 8
+  m4_check_he_members moff mcnt get m4_st 2
+  wt = m4_slab_rd32 add base ulong 12
+  g = m4_slab_rd32 add base ulong 16
+  if or eq wt ulong 0 gt wt ulong 1000
+    m4_die err_fmt 65
+  end
+  if gt g ulong 3
+    m4_die err_fmt 65
+  end
+  tt = m4_u32_to_i32 m4_slab_rd32 add base ulong 20
+  if lt tt long 0
+    m4_die err_fmt 65
+  end
+  ep = ulong get m4_slab add base ulong 56
+  dp = ulong get m4_slab add base ulong 57
+  cc = ulong get m4_slab add base ulong 58
+  cd = ulong get m4_slab add base ulong 59
+  if gt cc ulong 8
+    m4_die err_fmt 65
+  end
+  m4_check_epistemic_base ep dp cd
+  put h_moff hid uint moff
+  put h_mcnt hid uint mcnt
+  put h_wt hid uint wt
+  put h_g hid uint g
+  put h_t hid tt
+  put h_ep hid uchar ep
+  put h_disp hid uchar dp
+  put h_ccls hid uchar cc
+  put h_cdisp hid uchar cd
+  m4_load_one_he_str hid base sb
+end
+
+fn m4_slab_load2_body sz ulong to void
+  nc = get m4_st 2
+  ec = get m4_st 3
+  hc = get m4_st 38
+  mc = get m4_st 39
+  sb = get m4_st 4
+  noff = m4_slab_rd64 ulong 40
+  eoff = m4_slab_rd64 ulong 48
+  hoff = m4_slab_rd64 ulong 56
+  moff = m4_slab_rd64 ulong 64
+  soff = m4_slab_rd64 ulong 72
+  if ne noff M4_HDR2_SZ
+    m4_die err_fmt 65
+  end
+  if ne eoff add noff mul nc M4_NODE2_SZ
+    m4_die err_fmt 65
+  end
+  if ne hoff add eoff mul ec M4_EDGE2_SZ
+    m4_die err_fmt 65
+  end
+  if ne moff add hoff mul hc M4_HE_SZ
+    m4_die err_fmt 65
+  end
+  if ne soff add moff mul mc ulong 4
+    m4_die err_fmt 65
+  end
+  if ne sz add soff sb
+    m4_die err_fmt 65
+  end
+  pcrc = uint 0
+  if gt sz M4_HDR2_SZ
+    pcrc = m4_crc_slab M4_HDR2_SZ sub sz M4_HDR2_SZ
+  end
+  if ne ulong pcrc m4_slab_rd32 ulong 88
+    m4_die err_crc 65
+  end
+  put m4_st 7 ulong pcrc
+  for i ulong sb bound 8388608
+    put m4_str i get m4_slab add soff i
+  end
+  for i ulong mc bound 131072
+    put h_mem i uint m4_slab_rd32 add moff mul i ulong 4
+  end
+  for i ulong nc bound 16384
+    m4_load_one_node2 add i ulong 1 add noff mul i M4_NODE2_SZ sb
+  end
+  for j ulong ec bound 65536
+    m4_load_one_edge2 add j ulong 1 add eoff mul j M4_EDGE2_SZ sb
+  end
+  for h ulong hc bound 16384
+    m4_load_one_he add h ulong 1 add hoff mul h M4_HE_SZ sb
+  end
+  m4_check_causal_dag
+end
+
+fn m4_slab_load2 sz ulong to void
+  if lt sz M4_HDR2_SZ
+    m4_die err_fmt 65
+  end
+  hcrc = m4_crc_slab ulong 0 ulong 92
+  if ne ulong hcrc m4_slab_rd32 ulong 92
+    m4_die err_crc 65
+  end
+  if ne m4_slab_rd32 ulong 8 ulong 2
+    m4_die err_fmt 65
+  end
+  if ne m4_slab_rd32 ulong 12 ulong 0
+    m4_die err_fmt 65
+  end
+  if ne m4_slab_rd64 ulong 80 ulong 0
+    m4_die err_fmt 65
+  end
+  nc = m4_slab_rd32 ulong 16
+  ec = m4_slab_rd32 ulong 20
+  hc = m4_slab_rd32 ulong 24
+  mc = m4_slab_rd32 ulong 28
+  sb = m4_slab_rd32 ulong 32
+  cc = m4_slab_rd32 ulong 36
+  if or gt nc M4_MAX_NODES or gt ec M4_MAX_EDGES gt sb M4_MAX_STR
+    m4_die err_cap 65
+  end
+  if or gt hc M4_MAX_HE gt mc M4_MAX_HMEM
+    m4_die err_cap 65
+  end
+  if ne cc M4_C_CONE
+    m4_die err_fmt 65
+  end
+  put m4_st 2 nc
+  put m4_st 3 ec
+  put m4_st 38 hc
+  put m4_st 39 mc
+  put m4_st 4 sb
+  put m4_st 5 cc
+  put m4_st 6 ulong hcrc
+  put m4_st 37 ulong 2
+  m4_slab_load2_body sz
+end
+
+fn m4_slab_load1 sz ulong to void
   hcrc = m4_crc_slab ulong 0 ulong 60
   if ne ulong hcrc m4_slab_rd32 ulong 60
     m4_die err_crc 65
@@ -1602,6 +2585,7 @@ fn m4_slab_load plen ulong to void
   put m4_st 5 cc
   put m4_st 6 ulong hcrc
   put m4_st 7 ulong pcrc
+  put m4_st 37 ulong 1
   for i ulong sb bound 8388608
     put m4_str i get m4_slab add soff i
   end
@@ -1614,6 +2598,25 @@ fn m4_slab_load plen ulong to void
     m4_load_one_edge eid add eoff mul j M4_EDGE_SZ sb
   end
   m4_check_causal_dag
+  m4_fill_v1_meta
+end
+
+fn m4_slab_load plen ulong to void
+  m4_reset_graph
+  sz = m4_load_file_slab plen
+  if lt sz M4_HDR_SZ
+    m4_die err_fmt 65
+  end
+  mg = m4_slab_rd64 ulong 0
+  if eq mg M4_MAGIC_U64
+    m4_slab_load1 sz
+    ret
+  end
+  if eq mg M4_MAGIC2_U64
+    m4_slab_load2 sz
+    ret
+  end
+  m4_die err_fmt 65
 end
 
 fn m4_pack_one_node id ulong base ulong to void
@@ -1656,7 +2659,145 @@ fn m4_pack_one_edge eid ulong base ulong to void
   end
 end
 
-fn m4_slab_save plen ulong to void
+fn m4_pack_one_node2 id ulong base ulong to void
+  m4_rec_wr32 ulong 0 id
+  m4_rec_wr32 ulong 4 ulong get n_kind id
+  m4_rec_wr32 ulong 8 m4_i32_to_u32 get n_x id
+  m4_rec_wr32 ulong 12 m4_i32_to_u32 get n_y id
+  m4_rec_wr32 ulong 16 m4_i32_to_u32 get n_z id
+  m4_rec_wr32 ulong 20 m4_i32_to_u32 get n_t id
+  m4_rec_wr64 ulong 24 get n_fnv id
+  m4_rec_wr32 ulong 32 ulong get n_soff id
+  m4_rec_wr32 ulong 36 ulong get n_slen id
+  m4_rec_wr32 ulong 40 ulong get n_toff id
+  m4_rec_wr32 ulong 44 ulong get n_tlen id
+  m4_rec_wr32 ulong 48 ulong get n_poff id
+  m4_rec_wr32 ulong 52 ulong get n_plen id
+  m4_rec_wr32 ulong 56 ulong get n_moff id
+  m4_rec_wr32 ulong 60 ulong get n_mlen id
+  put m4_rec ulong 64 get n_ep id
+  put m4_rec ulong 65 get n_disp id
+  put m4_rec ulong 66 get n_ccls id
+  put m4_rec ulong 67 get n_cdisp id
+  m4_rec_wr32 ulong 68 ulong 0
+  m4_rec_wr32 ulong 72 ulong 0
+  rcrc = m4_crc_rec ulong 76
+  m4_rec_wr32 ulong 76 ulong rcrc
+  for k ulong 80
+    put m4_slab add base k get m4_rec k
+  end
+end
+
+fn m4_pack_one_edge2 eid ulong base ulong to void
+  m4_rec_wr32 ulong 0 ulong get e_src eid
+  m4_rec_wr32 ulong 4 ulong get e_dst eid
+  m4_rec_wr32 ulong 8 ulong get e_rel eid
+  m4_rec_wr32 ulong 12 ulong get e_wt eid
+  m4_rec_wr32 ulong 16 ulong get e_g eid
+  m4_rec_wr32 ulong 20 ulong get e_poff eid
+  m4_rec_wr32 ulong 24 ulong get e_plen eid
+  m4_rec_wr32 ulong 28 ulong get e_moff eid
+  m4_rec_wr32 ulong 32 ulong get e_mlen eid
+  put m4_rec ulong 36 get e_ep eid
+  put m4_rec ulong 37 get e_disp eid
+  put m4_rec ulong 38 get e_ccls eid
+  put m4_rec ulong 39 get e_cdisp eid
+  m4_rec_wr64 ulong 40 get e_fnv eid
+  m4_rec_wr32 ulong 48 eid
+  m4_rec_wr32 ulong 52 m4_i32_to_u32 get e_t eid
+  m4_rec_wr32 ulong 56 ulong 0
+  rcrc = m4_crc_rec ulong 60
+  m4_rec_wr32 ulong 60 ulong rcrc
+  for k ulong 64
+    put m4_slab add base k get m4_rec k
+  end
+end
+
+fn m4_pack_one_he hid ulong base ulong to void
+  m4_rec_wr32 ulong 0 hid
+  m4_rec_wr32 ulong 4 ulong get h_moff hid
+  m4_rec_wr32 ulong 8 ulong get h_mcnt hid
+  m4_rec_wr32 ulong 12 ulong get h_wt hid
+  m4_rec_wr32 ulong 16 ulong get h_g hid
+  m4_rec_wr32 ulong 20 m4_i32_to_u32 get h_t hid
+  m4_rec_wr32 ulong 24 ulong get h_soff hid
+  m4_rec_wr32 ulong 28 ulong get h_slen hid
+  m4_rec_wr32 ulong 32 ulong get h_roff hid
+  m4_rec_wr32 ulong 36 ulong get h_rlen hid
+  m4_rec_wr32 ulong 40 ulong get h_mtoff hid
+  m4_rec_wr32 ulong 44 ulong get h_mtlen hid
+  m4_rec_wr32 ulong 48 ulong get h_poff hid
+  m4_rec_wr32 ulong 52 ulong get h_plen hid
+  put m4_rec ulong 56 get h_ep hid
+  put m4_rec ulong 57 get h_disp hid
+  put m4_rec ulong 58 get h_ccls hid
+  put m4_rec ulong 59 get h_cdisp hid
+  rcrc = m4_crc_rec ulong 60
+  m4_rec_wr32 ulong 60 ulong rcrc
+  for k ulong 64
+    put m4_slab add base k get m4_rec k
+  end
+end
+
+fn m4_slab_save2 plen ulong to void
+  nc = get m4_st 2
+  ec = get m4_st 3
+  hc = get m4_st 38
+  mc = get m4_st 39
+  sb = get m4_st 4
+  noff = M4_HDR2_SZ
+  eoff = add noff mul nc M4_NODE2_SZ
+  hoff = add eoff mul ec M4_EDGE2_SZ
+  moff = add hoff mul hc M4_HE_SZ
+  soff = add moff mul mc ulong 4
+  total = add soff sb
+  if gt total M4_MAX_FILE
+    m4_die err_cap 65
+  end
+  for i ulong nc bound 16384
+    m4_pack_one_node2 add i ulong 1 add noff mul i M4_NODE2_SZ
+  end
+  for j ulong ec bound 65536
+    m4_pack_one_edge2 add j ulong 1 add eoff mul j M4_EDGE2_SZ
+  end
+  for h ulong hc bound 16384
+    m4_pack_one_he add h ulong 1 add hoff mul h M4_HE_SZ
+  end
+  for i ulong mc bound 131072
+    m4_slab_wr32 add moff mul i ulong 4 ulong get h_mem i
+  end
+  for i ulong sb bound 8388608
+    put m4_slab add soff i get m4_str i
+  end
+  pcrc = uint 0
+  if gt total M4_HDR2_SZ
+    pcrc = m4_crc_slab M4_HDR2_SZ sub total M4_HDR2_SZ
+  end
+  m4_slab_wr64 ulong 0 M4_MAGIC2_U64
+  m4_slab_wr32 ulong 8 ulong 2
+  m4_slab_wr32 ulong 12 ulong 0
+  m4_slab_wr32 ulong 16 nc
+  m4_slab_wr32 ulong 20 ec
+  m4_slab_wr32 ulong 24 hc
+  m4_slab_wr32 ulong 28 mc
+  m4_slab_wr32 ulong 32 sb
+  m4_slab_wr32 ulong 36 get m4_st 5
+  m4_slab_wr64 ulong 40 noff
+  m4_slab_wr64 ulong 48 eoff
+  m4_slab_wr64 ulong 56 hoff
+  m4_slab_wr64 ulong 64 moff
+  m4_slab_wr64 ulong 72 soff
+  m4_slab_wr64 ulong 80 ulong 0
+  m4_slab_wr32 ulong 88 ulong pcrc
+  hcrc = m4_crc_slab ulong 0 ulong 92
+  m4_slab_wr32 ulong 92 ulong hcrc
+  put m4_st 6 ulong hcrc
+  put m4_st 7 ulong pcrc
+  put m4_st 37 ulong 2
+  m4_atomic_save_slab plen total
+end
+
+fn m4_slab_save1 plen ulong to void
   nc = get m4_st 2
   ec = get m4_st 3
   sb = get m4_st 4
@@ -1693,6 +2834,14 @@ fn m4_slab_save plen ulong to void
   put m4_st 6 ulong hcrc
   put m4_st 7 ulong pcrc
   m4_atomic_save_slab plen total
+end
+
+fn m4_slab_save plen ulong to void
+  if eq get m4_st 37 ulong 2
+    m4_slab_save2 plen
+    ret
+  end
+  m4_slab_save1 plen
 end
 
 note === Node & Edge Insertion (Idempotent) ===
@@ -1775,6 +2924,12 @@ fn m4_append_node_tsv to ulong
   put n_tlen id uint tl_t
   put n_poff id uint poff
   put n_plen id uint pl_t
+  put n_moff id uint 0
+  put n_mlen id uint 0
+  put n_ep id uchar m4_default_ep_from_z zv
+  put n_disp id uchar 1
+  put n_ccls id uchar 0
+  put n_cdisp id uchar 0
   put n_sfnv id m4_fnv_str M4_FNV_OFF soff sl_t
   put n_fnv id m4_node_fnv id
   if not m4_slug_insert id
@@ -1825,6 +2980,24 @@ fn m4_append_edge_core s ulong d ulong r ulong w ulong g ulong p_off_tsv ulong p
   put e_g eid uint g
   put e_poff eid uint poff
   put e_plen eid uint p_len
+  put e_moff eid uint 0
+  put e_mlen eid uint 0
+  ts = get n_t s
+  td = get n_t d
+  if ge td ts
+    put e_t eid td
+  else
+    put e_t eid ts
+  end
+  put e_ep eid uchar 2
+  if eq r ulong 4
+    if eq get n_ep s uchar 1
+      put e_ep eid uchar 1
+    end
+  end
+  put e_disp eid uchar 1
+  put e_ccls eid uchar 0
+  put e_cdisp eid uchar 0
   put e_fnv eid m4_edge_fnv eid
   if eq r ulong 3
     put n_sup_out s uint d
@@ -1973,6 +3146,471 @@ fn m4_ingest_edges_tsv idx ulong to void
   end
 end
 
+note === OM4D02 Unified Shard Ingestion (NODE / EDGE / HYPEREDGE) ===
+
+fn m4_he_slug_eq_tsv hid ulong off ulong n ulong to bool
+  if ne ulong get h_slen hid n
+    ret false
+  end
+  so = ulong get h_soff hid
+  for i ulong n bound 128
+    if ne get m4_str add so i get m4_tsv add off i
+      ret false
+    end
+  end
+  ret true
+end
+
+fn m4_he_find_tsv off ulong n ulong to ulong
+  h = m4_fnv_tsv M4_FNV_OFF off n
+  hc = get m4_st 38
+  for i ulong hc bound 16384
+    hid = add i ulong 1
+    if eq get h_sfnv hid h
+      if m4_he_slug_eq_tsv hid off n
+        ret hid
+      end
+    end
+  end
+  ret ulong 0
+end
+
+fn m4_parse_om4d2_meta_cols ncols ulong to void
+  ep = m4_parse_ep_tsv get tsv_fo 8 get tsv_fl 8
+  if gt ep ulong 6
+    m4_die err_epistemic 73
+  end
+  dp = m4_parse_disp_tsv get tsv_fo 9 get tsv_fl 9
+  if gt dp ulong 10
+    m4_die err_tsv 64
+  end
+  mo = get tsv_fo 10
+  ml = get tsv_fl 10
+  if gt ml ulong 512
+    m4_die err_tsv 64
+  end
+  po = get tsv_fo 11
+  pl = get tsv_fl 11
+  if or eq pl ulong 0 gt pl ulong 512
+    m4_die err_tsv 64
+  end
+  put m4_st 45 ep
+  put m4_st 46 dp
+  put m4_st 47 ulong 0
+  put m4_st 48 ulong 0
+  put m4_st 49 mo
+  put m4_st 50 ml
+  put m4_st 51 po
+  put m4_st 52 pl
+  m4_scan_tags_tsv mo ml
+  m4_scan_tags_tsv po pl
+  if eq ncols ulong 13
+    cc = m4_parse_ccls_tsv get tsv_fo 12 get tsv_fl 12
+    if gt cc ulong 8
+      m4_die err_tsv 64
+    end
+    put m4_st 47 cc
+  end
+  if eq ncols ulong 14
+    cd = m4_parse_cdisp_tsv get tsv_fo 12 get tsv_fl 12
+    if gt cd ulong 4
+      m4_die err_tsv 64
+    end
+    put m4_st 48 cd
+    cc = m4_parse_ccls_tsv get tsv_fo 13 get tsv_fl 13
+    if gt cc ulong 8
+      m4_die err_tsv 64
+    end
+    put m4_st 47 cc
+  end
+  put m4_st 48 m4_auto_cdisp dp get m4_st 48
+end
+
+fn m4_append_node2_commit id ulong to void
+  soff = m4_str_add_tsv get tsv_fo 1 get tsv_fl 1
+  toff = m4_str_add_tsv get tsv_fo 3 get tsv_fl 3
+  poff = m4_str_add_tsv get m4_st 51 get m4_st 52
+  moff = ulong 0
+  ml = get m4_st 50
+  if gt ml ulong 0
+    moff = m4_str_add_tsv get m4_st 49 ml
+  end
+  put n_soff id uint soff
+  put n_slen id uint get tsv_fl 1
+  put n_toff id uint toff
+  put n_tlen id uint get tsv_fl 3
+  put n_poff id uint poff
+  put n_plen id uint get m4_st 52
+  put n_moff id uint moff
+  put n_mlen id uint ml
+  put n_ep id uchar get m4_st 45
+  put n_disp id uchar get m4_st 46
+  put n_ccls id uchar get m4_st 47
+  put n_cdisp id uchar get m4_st 48
+  put n_sfnv id m4_fnv_str M4_FNV_OFF soff get tsv_fl 1
+  put n_fnv id m4_node_fnv id
+  if not m4_slug_insert id
+    m4_die err_fmt 65
+  end
+  put m4_st 10 add get m4_st 10 ulong 1
+end
+
+fn m4_append_node2_tsv ncols ulong to ulong
+  if not m4_valid_slug_tsv get tsv_fo 1 get tsv_fl 1
+    m4_die err_tsv 64
+  end
+  k = m4_parse_kind_tsv get tsv_fo 2 get tsv_fl 2
+  if gt k ulong 6
+    m4_die err_tsv 64
+  end
+  tl_t = get tsv_fl 3
+  if or eq tl_t ulong 0 gt tl_t ulong 256
+    m4_die err_tsv 64
+  end
+  if not m4_parse_i32_tsv get tsv_fo 4 get tsv_fl 4
+    m4_die err_tsv 64
+  end
+  xv = get m4_i64 0
+  if not m4_parse_i32_tsv get tsv_fo 5 get tsv_fl 5
+    m4_die err_tsv 64
+  end
+  yv = get m4_i64 0
+  if not m4_parse_i32_tsv get tsv_fo 6 get tsv_fl 6
+    m4_die err_tsv 64
+  end
+  zv = get m4_i64 0
+  if not m4_parse_i32_tsv get tsv_fo 7 get tsv_fl 7
+    m4_die err_tsv 64
+  end
+  tv = get m4_i64 0
+  if lt tv long 0
+    m4_die err_tsv 64
+  end
+  m4_parse_om4d2_meta_cols ncols
+  m4_check_epistemic get m4_st 45 get m4_st 46 get m4_st 48 zv
+  ex = m4_slug_find_tsv get tsv_fo 1 get tsv_fl 1
+  if ne ex ulong 0
+    put m4_st 11 add get m4_st 11 ulong 1
+    ret ex
+  end
+  nc = get m4_st 2
+  if ge nc M4_MAX_NODES
+    m4_die err_cap 65
+  end
+  id = add nc ulong 1
+  put m4_st 2 id
+  put n_kind id uint k
+  put n_x id xv
+  put n_y id yv
+  put n_z id zv
+  put n_t id tv
+  m4_append_node2_commit id
+  ret id
+end
+
+fn m4_append_edge2_commit s ulong d ulong r ulong to ulong
+  ec = get m4_st 3
+  if ge ec M4_MAX_EDGES
+    m4_die err_cap 65
+  end
+  eid = add ec ulong 1
+  put m4_st 3 eid
+  poff = m4_str_add_tsv get m4_st 51 get m4_st 52
+  moff = ulong 0
+  ml = get m4_st 50
+  if gt ml ulong 0
+    moff = m4_str_add_tsv get m4_st 49 ml
+  end
+  put e_src eid uint s
+  put e_dst eid uint d
+  put e_rel eid uint r
+  put e_wt eid uint get m4_st 55
+  put e_g eid uint get m4_st 56
+  put e_poff eid uint poff
+  put e_plen eid uint get m4_st 52
+  put e_moff eid uint moff
+  put e_mlen eid uint ml
+  put e_t eid long get m4_st 53
+  put e_ep eid uchar get m4_st 45
+  put e_disp eid uchar get m4_st 46
+  put e_ccls eid uchar get m4_st 47
+  put e_cdisp eid uchar get m4_st 48
+  put e_fnv eid m4_edge_fnv eid
+  if eq r ulong 3
+    put n_sup_out s uint d
+  end
+  put m4_st 12 add get m4_st 12 ulong 1
+  ret eid
+end
+
+fn m4_append_edge2_tsv ncols ulong to ulong
+  s = m4_slug_find_tsv get tsv_fo 1 get tsv_fl 1
+  if eq s ulong 0
+    m4_die err_notfound 66
+  end
+  d = m4_slug_find_tsv get tsv_fo 2 get tsv_fl 2
+  if eq d ulong 0
+    m4_die err_notfound 66
+  end
+  r = m4_parse_rel_tsv get tsv_fo 3 get tsv_fl 3
+  if gt r ulong 5
+    m4_die err_tsv 64
+  end
+  if not m4_parse_u_tsv get tsv_fo 4 get tsv_fl 4
+    m4_die err_tsv 64
+  end
+  w = get m4_st 27
+  if not m4_parse_u_tsv get tsv_fo 5 get tsv_fl 5
+    m4_die err_tsv 64
+  end
+  g = get m4_st 27
+  if not m4_parse_i32_tsv get tsv_fo 6 get tsv_fl 6
+    m4_die err_tsv 64
+  end
+  zv = get m4_i64 0
+  if not m4_parse_i32_tsv get tsv_fo 7 get tsv_fl 7
+    m4_die err_tsv 64
+  end
+  tv = get m4_i64 0
+  if lt tv long 0
+    m4_die err_tsv 64
+  end
+  m4_parse_om4d2_meta_cols ncols
+  m4_check_epistemic get m4_st 45 get m4_st 46 get m4_st 48 zv
+  if eq r ulong 4
+    if eq get m4_st 45 ulong 1
+      if ne get n_ep s uchar 1
+        m4_die err_epistemic 73
+      end
+    end
+  end
+  m4_check_edge_local s d r w g
+  ex = m4_edge_exists s d r g
+  if ne ex ulong 0
+    put m4_st 13 add get m4_st 13 ulong 1
+    ret ex
+  end
+  put m4_st 55 w
+  put m4_st 56 g
+  put m4_st 53 ulong tv
+  ret m4_append_edge2_commit s d r
+end
+
+fn m4_parse_he_members_tsv off ulong n ulong to ulong
+  if eq n ulong 0
+    m4_die err_he_arity 74
+  end
+  k = ulong 0
+  p = off
+  e = add off n
+  while lt p e bound 128
+    q = p
+    while lt q e bound 2048
+      if eq get m4_tsv q uchar 44
+        break
+      end
+      q = add q ulong 1
+    end
+    mlen = sub q p
+    if eq mlen ulong 0
+      m4_die err_he_arity 74
+    end
+    nid = m4_slug_find_tsv p mlen
+    if eq nid ulong 0
+      m4_die err_notfound 66
+    end
+    if ge k ulong 64
+      m4_die err_he_arity 74
+    end
+    for j ulong k bound 64
+      if eq nid ulong get he_tmp_m j
+        m4_die err_he_arity 74
+      end
+    end
+    put he_tmp_m k uint nid
+    k = add k ulong 1
+    p = add q ulong 1
+  end
+  if lt k ulong 3
+    m4_die err_he_arity 74
+  end
+  ret k
+end
+
+fn m4_append_he2_commit k ulong to ulong
+  hc = get m4_st 38
+  mc = get m4_st 39
+  if ge hc M4_MAX_HE
+    m4_die err_cap 65
+  end
+  if gt k sub M4_MAX_HMEM mc
+    m4_die err_cap 65
+  end
+  hid = add hc ulong 1
+  put m4_st 38 hid
+  for i ulong k bound 64
+    put h_mem add mc i get he_tmp_m i
+  end
+  put m4_st 39 add mc k
+  soff = m4_str_add_tsv get tsv_fo 1 get tsv_fl 1
+  roff = m4_str_add_tsv get tsv_fo 3 get tsv_fl 3
+  poff = m4_str_add_tsv get m4_st 51 get m4_st 52
+  moff = ulong 0
+  ml = get m4_st 50
+  if gt ml ulong 0
+    moff = m4_str_add_tsv get m4_st 49 ml
+  end
+  put h_moff hid uint mc
+  put h_mcnt hid uint k
+  put h_wt hid uint get m4_st 55
+  put h_g hid uint get m4_st 56
+  put h_t hid long get m4_st 53
+  put h_soff hid uint soff
+  put h_slen hid uint get tsv_fl 1
+  put h_roff hid uint roff
+  put h_rlen hid uint get tsv_fl 3
+  put h_mtoff hid uint moff
+  put h_mtlen hid uint ml
+  put h_poff hid uint poff
+  put h_plen hid uint get m4_st 52
+  put h_ep hid uchar get m4_st 45
+  put h_disp hid uchar get m4_st 46
+  put h_ccls hid uchar get m4_st 47
+  put h_cdisp hid uchar get m4_st 48
+  put h_sfnv hid m4_fnv_str M4_FNV_OFF soff get tsv_fl 1
+  put m4_st 40 add get m4_st 40 ulong 1
+  ret hid
+end
+
+fn m4_append_he2_tsv ncols ulong to ulong
+  if not m4_valid_slug_tsv get tsv_fo 1 get tsv_fl 1
+    m4_die err_tsv 64
+  end
+  rl = get tsv_fl 3
+  if or eq rl ulong 0 gt rl ulong 128
+    m4_die err_tsv 64
+  end
+  if not m4_parse_u_tsv get tsv_fo 4 get tsv_fl 4
+    m4_die err_tsv 64
+  end
+  w = get m4_st 27
+  if or eq w ulong 0 gt w ulong 1000
+    m4_die err_arg 64
+  end
+  if not m4_parse_u_tsv get tsv_fo 5 get tsv_fl 5
+    m4_die err_tsv 64
+  end
+  g = get m4_st 27
+  if gt g ulong 3
+    m4_die err_arg 64
+  end
+  if not m4_parse_i32_tsv get tsv_fo 6 get tsv_fl 6
+    m4_die err_tsv 64
+  end
+  zv = get m4_i64 0
+  if not m4_parse_i32_tsv get tsv_fo 7 get tsv_fl 7
+    m4_die err_tsv 64
+  end
+  tv = get m4_i64 0
+  if lt tv long 0
+    m4_die err_tsv 64
+  end
+  m4_parse_om4d2_meta_cols ncols
+  m4_check_epistemic get m4_st 45 get m4_st 46 get m4_st 48 zv
+  k = m4_parse_he_members_tsv get tsv_fo 2 get tsv_fl 2
+  ex = m4_he_find_tsv get tsv_fo 1 get tsv_fl 1
+  if ne ex ulong 0
+    put m4_st 41 add get m4_st 41 ulong 1
+    ret ex
+  end
+  put m4_st 55 w
+  put m4_st 56 g
+  put m4_st 53 ulong tv
+  ret m4_append_he2_commit k
+end
+
+fn m4_detect_om4d2_hdr p ulong ln ulong to ulong
+  if m4_tsv_eq_text p ln th_om4d2_12
+    ret ulong 12
+  end
+  if m4_tsv_eq_text p ln th_om4d2_13
+    ret ulong 13
+  end
+  if m4_tsv_eq_text p ln th_om4d2_14
+    ret ulong 14
+  end
+  ret ulong 0
+end
+
+fn m4_ingest2_row ncols ulong pass_kind ulong to void
+  rto = get tsv_fo 0
+  rtl = get tsv_fl 0
+  if m4_tsv_eq_text rto rtl trt_node
+    if eq pass_kind ulong 1
+      nid = m4_append_node2_tsv ncols
+    end
+    ret
+  end
+  if m4_tsv_eq_text rto rtl trt_edge
+    if eq pass_kind ulong 2
+      eid = m4_append_edge2_tsv ncols
+    end
+    ret
+  end
+  if m4_tsv_eq_text rto rtl trt_he
+    if eq pass_kind ulong 3
+      hid = m4_append_he2_tsv ncols
+    end
+    ret
+  end
+  m4_die err_tsv 64
+end
+
+fn m4_ingest2_pass idx ulong pass_kind ulong to void
+  sz = m4_load_file_tsv idx
+  p = ulong 0
+  hcols = ulong 0
+  lno = ulong 0
+  while lt p sz bound 262144
+    lno = add lno ulong 1
+    put m4_st 31 lno
+    q = p
+    while lt q sz bound 4096
+      if eq get m4_tsv q uchar 10
+        break
+      end
+      q = add q ulong 1
+    end
+    le_p = q
+    if gt le_p p
+      if eq get m4_tsv sub le_p ulong 1 uchar 13
+        le_p = sub le_p ulong 1
+      end
+    end
+    if gt le_p p
+      if ne get m4_tsv p uchar 35
+        if eq hcols ulong 0
+          hcols = m4_detect_om4d2_hdr p sub le_p p
+          if eq hcols ulong 0
+            m4_die err_tsv 64
+          end
+        else
+          nc = m4_split_tsv_line p le_p ulong 16
+          if ne nc hcols
+            m4_die err_tsv 64
+          end
+          m4_ingest2_row hcols pass_kind
+        end
+      end
+    end
+    p = add q ulong 1
+  end
+  put m4_st 31 ulong 0
+  if eq hcols ulong 0
+    m4_die err_tsv 64
+  end
+end
+
 note === Holonomy Engine (Shared by holonomy & export-om) ===
 
 fn m4_signed_g e ulong d ulong to ulong
@@ -2039,7 +3677,7 @@ fn m4_print_c2 v0 ulong v1 ulong e1 ulong e2 ulong h ulong to void
   m4_putu e1
   m4_putb uchar 44
   m4_putu e2
-  m4_putb uchar 10
+  m4_puts o_cyc_tag
 end
 
 fn m4_print_c3 v0 ulong v1 ulong v2 ulong h ulong to void
@@ -2058,7 +3696,7 @@ fn m4_print_c3 v0 ulong v1 ulong v2 ulong h ulong to void
   m4_putstr ulong get n_soff v1 ulong get n_slen v1
   m4_putb uchar 9
   m4_putstr ulong get n_soff v2 ulong get n_slen v2
-  m4_putb uchar 10
+  m4_puts o_cyc_tag
 end
 
 fn m4_print_c4 v0 ulong ov1 ulong v2 ulong v1 ulong h ulong to void
@@ -2079,7 +3717,7 @@ fn m4_print_c4 v0 ulong ov1 ulong v2 ulong v1 ulong h ulong to void
   m4_putstr ulong get n_soff v2 ulong get n_slen v2
   m4_putb uchar 9
   m4_putstr ulong get n_soff v1 ulong get n_slen v1
-  m4_putb uchar 10
+  m4_puts o_cyc_tag
 end
 
 fn m4_mix_c3_state v0 ulong v1 ulong v2 ulong h ulong to void
@@ -2300,6 +3938,8 @@ fn m4_run_holonomy do_print ulong to void
   put m4_st 19 M4_FNV_OFF
   put m4_st 20 do_print
   put m4_st 21 ulong 0
+  put m4_st 42 ulong 0
+  put m4_st 43 ulong 0
   ec = get m4_st 3
   for j ulong ec bound 65536
     e = add j ulong 1
@@ -2309,6 +3949,12 @@ fn m4_run_holonomy do_print ulong to void
     end
     if or eq r ulong 1 eq r ulong 5
       put m4_st 15 add get m4_st 15 ulong 1
+    end
+    if or eq r ulong 1 eq get e_ep e uchar 5
+      put m4_st 42 add get m4_st 42 ulong 1
+    end
+    if eq r ulong 5
+      put m4_st 43 add get m4_st 43 ulong 1
     end
   end
   m4_build_undir_csr
@@ -2392,6 +4038,12 @@ fn m4_op_stats to void
   m4_putu nc
   m4_puts o_edges_k
   m4_putu ec
+  if eq get m4_st 37 ulong 2
+    m4_puts o_he_k
+    m4_putu get m4_st 38
+    m4_puts o_ver_k
+    m4_putu ulong 2
+  end
   m4_puts o_str_k
   m4_putu get m4_st 4
   m4_puts o_ccone_k
@@ -2429,7 +4081,117 @@ fn m4_op_stats to void
   m4_putu k6
   m4_puts t_nl
   m4_op_stats_rels
+  if eq get m4_st 37 ulong 2
+    m4_op_stats_om4d2
+  end
   m4_flush
+end
+
+fn m4_op_stats_om4d2 to void
+  nc = get m4_st 2
+  e1 = ulong 0
+  e2 = ulong 0
+  e3 = ulong 0
+  e4 = ulong 0
+  e5 = ulong 0
+  e6 = ulong 0
+  for i ulong nc bound 16384
+    ep = ulong get n_ep add i ulong 1
+    if eq ep ulong 1
+      e1 = add e1 ulong 1
+    end
+    if eq ep ulong 2
+      e2 = add e2 ulong 1
+    end
+    if eq ep ulong 3
+      e3 = add e3 ulong 1
+    end
+    if eq ep ulong 4
+      e4 = add e4 ulong 1
+    end
+    if eq ep ulong 5
+      e5 = add e5 ulong 1
+    end
+    if eq ep ulong 6
+      e6 = add e6 ulong 1
+    end
+  end
+  m4_puts o_ep_hdr
+  m4_putu e1
+  m4_puts o_ep_ms
+  m4_putu e2
+  m4_puts o_ep_in
+  m4_putu e3
+  m4_puts o_ep_hy
+  m4_putu e4
+  m4_puts o_ep_co
+  m4_putu e5
+  m4_puts o_ep_un
+  m4_putu e6
+  m4_puts t_nl
+  m4_op_stats_ccls
+end
+
+fn m4_op_stats_ccls to void
+  nc = get m4_st 2
+  c0 = ulong 0
+  c1 = ulong 0
+  c2 = ulong 0
+  c3 = ulong 0
+  c4 = ulong 0
+  c5 = ulong 0
+  c6 = ulong 0
+  c7 = ulong 0
+  c8 = ulong 0
+  for i ulong nc bound 16384
+    cc = ulong get n_ccls add i ulong 1
+    if eq cc ulong 0
+      c0 = add c0 ulong 1
+    end
+    if eq cc ulong 1
+      c1 = add c1 ulong 1
+    end
+    if eq cc ulong 2
+      c2 = add c2 ulong 1
+    end
+    if eq cc ulong 3
+      c3 = add c3 ulong 1
+    end
+    if eq cc ulong 4
+      c4 = add c4 ulong 1
+    end
+    if eq cc ulong 5
+      c5 = add c5 ulong 1
+    end
+    if eq cc ulong 6
+      c6 = add c6 ulong 1
+    end
+    if eq cc ulong 7
+      c7 = add c7 ulong 1
+    end
+    if eq cc ulong 8
+      c8 = add c8 ulong 1
+    end
+  end
+  m4_puts o_cc_hdr
+  m4_putu c1
+  m4_puts o_cc_red
+  m4_putu c2
+  m4_puts o_cc_idn
+  m4_putu c3
+  m4_puts o_cc_dor
+  m4_putu c4
+  m4_puts o_cc_cnd
+  m4_putu c5
+  m4_puts o_cc_cop
+  m4_putu c6
+  m4_puts o_cc_int
+  m4_putu c7
+  m4_puts o_cc_rec
+  m4_putu c8
+  m4_puts o_cc_unk
+  m4_putu c0
+  m4_puts t_nl
 end
 
 fn m4_op_stats_rels to void
@@ -2658,8 +4420,16 @@ fn m4_op_holonomy to void
   m4_putu get m4_st 2
   m4_puts o_edges_k
   m4_putu get m4_st 3
+  if eq get m4_st 37 ulong 2
+    m4_puts o_he_k
+    m4_putu get m4_st 38
+  end
   m4_puts o_causal_k
   m4_putu get m4_st 14
+  m4_puts o_contra_k
+  m4_putu get m4_st 42
+  m4_puts o_interf_k
+  m4_putu get m4_st 43
   m4_puts o_tens_k
   m4_putu get m4_st 15
   m4_puts o_nz2_k
@@ -2668,6 +4438,7 @@ fn m4_op_holonomy to void
   m4_putu get m4_st 17
   m4_puts o_nz4_k
   m4_putu get m4_st 18
+  m4_puts o_holcls_k
   m4_puts o_hfnv_k
   m4_puthex64 get m4_st 19
   m4_puts o_pfnv_k
@@ -3103,66 +4874,166 @@ end
 
 note === JSON Snapshot Export (for web-explorer & tooling) ===
 
+fn m4_exp_json_node id ulong to void
+  m4_puts j_n0
+  m4_putu id
+  m4_puts j_slug
+  m4_putjson_str ulong get n_soff id ulong get n_slen id
+  m4_puts j_title
+  m4_putjson_str ulong get n_toff id ulong get n_tlen id
+  m4_puts j_kind
+  m4_put_kind ulong get n_kind id
+  m4_puts j_x
+  m4_puti get n_x id
+  m4_puts j_y
+  m4_puti get n_y id
+  m4_puts j_z
+  m4_puti get n_z id
+  m4_puts j_t
+  m4_puti get n_t id
+  m4_puts j_src
+  m4_putjson_str ulong get n_poff id ulong get n_plen id
+  m4_puts j_ep
+  m4_put_ep ulong get n_ep id
+  m4_puts j_dp
+  m4_put_disp ulong get n_disp id
+  m4_puts j_cdp
+  m4_put_cdisp ulong get n_cdisp id
+  m4_puts j_cc
+  m4_put_ccls ulong get n_ccls id
+  m4_puts j_met
+  if gt ulong get n_mlen id ulong 0
+    m4_putjson_str ulong get n_moff id ulong get n_mlen id
+  end
+  m4_puts j_end
+end
+
+fn m4_exp_json_edge eid ulong to void
+  m4_puts j_e0
+  m4_putu eid
+  m4_puts j_esrc
+  m4_putu ulong get e_src eid
+  m4_puts j_edst
+  m4_putu ulong get e_dst eid
+  m4_puts j_erel
+  m4_put_rel ulong get e_rel eid
+  m4_puts j_ewt
+  m4_putu ulong get e_wt eid
+  m4_puts j_eg
+  m4_putu ulong get e_g eid
+  m4_puts j_et
+  m4_puti get e_t eid
+  m4_puts j_eprov
+  m4_putjson_str ulong get e_poff eid ulong get e_plen eid
+  m4_puts j_ep
+  m4_put_ep ulong get e_ep eid
+  m4_puts j_dp
+  m4_put_disp ulong get e_disp eid
+  m4_puts j_cdp
+  m4_put_cdisp ulong get e_cdisp eid
+  m4_puts j_cc
+  m4_put_ccls ulong get e_ccls eid
+  m4_puts j_met
+  if gt ulong get e_mlen eid ulong 0
+    m4_putjson_str ulong get e_moff eid ulong get e_mlen eid
+  end
+  m4_puts j_end
+end
+
+fn m4_exp_json_he hid ulong to void
+  mo = ulong get h_moff hid
+  mc = ulong get h_mcnt hid
+  m4_puts j_h0
+  m4_putu hid
+  m4_puts j_slug
+  m4_putjson_str ulong get h_soff hid ulong get h_slen hid
+  m4_puts j_hmem
+  for i ulong mc bound 64
+    if gt i ulong 0
+      m4_putb uchar 44
+    end
+    m4_putu ulong get h_mem add mo i
+  end
+  m4_puts j_hmslg
+  for i ulong mc bound 64
+    if gt i ulong 0
+      m4_putb uchar 44
+    end
+    nid = ulong get h_mem add mo i
+    m4_putb uchar 34
+    m4_putjson_str ulong get n_soff nid ulong get n_slen nid
+    m4_putb uchar 34
+  end
+  m4_puts j_hrel
+  m4_putjson_str ulong get h_roff hid ulong get h_rlen hid
+  m4_puts j_ewt
+  m4_putu ulong get h_wt hid
+  m4_puts j_eg
+  m4_putu ulong get h_g hid
+  m4_puts j_et
+  m4_puti get h_t hid
+  m4_puts j_eprov
+  m4_putjson_str ulong get h_poff hid ulong get h_plen hid
+  m4_puts j_ep
+  m4_put_ep ulong get h_ep hid
+  m4_puts j_dp
+  m4_put_disp ulong get h_disp hid
+  m4_puts j_cdp
+  m4_put_cdisp ulong get h_cdisp hid
+  m4_puts j_cc
+  m4_put_ccls ulong get h_ccls hid
+  m4_puts j_met
+  if gt ulong get h_mtlen hid ulong 0
+    m4_putjson_str ulong get h_mtoff hid ulong get h_mtlen hid
+  end
+  m4_puts j_end
+end
+
 fn m4_op_export_json to void
   m4_run_holonomy ulong 0
   nc = get m4_st 2
   ec = get m4_st 3
-  m4_puts j_start
+  hc = get m4_st 38
+  if eq get m4_st 37 ulong 2
+    m4_puts j_start2
+  else
+    m4_puts j_start1
+  end
   for i ulong nc bound 16384
-    id = add i ulong 1
     if gt i ulong 0
       m4_putb uchar 44
       m4_putb uchar 10
     end
-    m4_puts j_n0
-    m4_putu id
-    m4_puts j_slug
-    m4_putjson_str ulong get n_soff id ulong get n_slen id
-    m4_puts j_title
-    m4_putjson_str ulong get n_toff id ulong get n_tlen id
-    m4_puts j_kind
-    m4_put_kind ulong get n_kind id
-    m4_puts j_x
-    m4_puti get n_x id
-    m4_puts j_y
-    m4_puti get n_y id
-    m4_puts j_z
-    m4_puti get n_z id
-    m4_puts j_t
-    m4_puti get n_t id
-    m4_puts j_src
-    m4_putjson_str ulong get n_poff id ulong get n_plen id
-    m4_puts j_end
+    m4_exp_json_node add i ulong 1
   end
   m4_puts j_mid
   for j ulong ec bound 65536
-    eid = add j ulong 1
     if gt j ulong 0
       m4_putb uchar 44
       m4_putb uchar 10
     end
-    m4_puts j_e0
-    m4_putu eid
-    m4_puts j_esrc
-    m4_putu ulong get e_src eid
-    m4_puts j_edst
-    m4_putu ulong get e_dst eid
-    m4_puts j_erel
-    m4_put_rel ulong get e_rel eid
-    m4_puts j_ewt
-    m4_putu ulong get e_wt eid
-    m4_puts j_eg
-    m4_putu ulong get e_g eid
-    m4_puts j_eprov
-    m4_putjson_str ulong get e_poff eid ulong get e_plen eid
-    m4_puts j_end
+    m4_exp_json_edge add j ulong 1
+  end
+  m4_puts j_hmid
+  for h ulong hc bound 16384
+    if gt h ulong 0
+      m4_putb uchar 44
+      m4_putb uchar 10
+    end
+    m4_exp_json_he add h ulong 1
   end
   m4_puts j_tail
   m4_putu nc
   m4_puts j_st_e
   m4_putu ec
+  m4_puts j_st_h
+  m4_putu hc
   m4_puts j_st_c
   m4_putu get m4_st 14
+  m4_puts j_st_con
+  m4_putu get m4_st 42
+  m4_puts j_st_int
+  m4_putu get m4_st 43
   m4_puts j_st_t
   m4_putu get m4_st 15
   m4_puts j_st_2
@@ -3171,6 +5042,7 @@ fn m4_op_export_json to void
   m4_putu get m4_st 17
   m4_puts j_st_4
   m4_putu get m4_st 18
+  m4_puts j_st_hc
   m4_puts j_st_end
   m4_flush
 end

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>OM4D: AI Pattern Finder &amp; Logic Map</title>
+<title>OM4D02: Loom Epistemic Observatory &amp; 4D Logic Map</title>
 <style>
 :root {
   --bg: #070b13;
@@ -545,6 +545,58 @@ input[type="range"]::-webkit-slider-thumb {
 }
 .theme-head:hover { background: rgba(239, 68, 68, 0.14); }
 .theme-body { padding: 7px; display: flex; flex-direction: column; gap: 5px; }
+
+/* OM4D02 Epistemic, 7-View Filters, Geometry & Hyperedge Controls */
+.ep-legend { display: flex; flex-wrap: wrap; gap: 4px; }
+.ep-chip {
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 3px 7px; font-size: 10.5px; border-radius: 5px;
+  background: #0d1626; border: 1px solid var(--border);
+  font-family: var(--mono); cursor: pointer;
+}
+.ep-chip.off { opacity: 0.30; }
+.ep-dot { width: 8px; height: 8px; border-radius: 2px; flex-shrink: 0; }
+.view7-list { display: flex; flex-direction: column; gap: 4px; }
+.v7-btn {
+  display: flex; align-items: center; justify-content: space-between; gap: 6px;
+  padding: 5px 8px; border-radius: 6px; text-align: left;
+  background: #0e1728; border: 1px solid var(--border);
+  font-size: 11px; color: var(--text-soft);
+}
+.v7-btn:hover { background: #16243d; border-color: var(--border-hi); }
+.v7-btn.on {
+  background: rgba(56, 189, 248, 0.14);
+  border-color: var(--accent);
+  color: #e0f2fe;
+}
+.v7-btn.v7-holo.on { background: rgba(245, 184, 65, 0.14); border-color: var(--gold); color: #fef3c7; }
+.v7-btn.v7-con.on { background: rgba(239, 68, 68, 0.14); border-color: var(--crimson); color: #fecaca; }
+.v7-btn.v7-int.on { background: rgba(232, 121, 249, 0.14); border-color: var(--magenta); color: #f5d0fe; }
+.v7-left { display: inline-flex; align-items: center; gap: 6px; min-width: 0; }
+.v7-lbl { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.geom-row {
+  display: grid; grid-template-columns: repeat(4, 1fr); gap: 3px;
+  padding: 4px; background: #080d17; border: 1px solid var(--border); border-radius: 7px;
+}
+.geom-btn {
+  padding: 3px 4px; font-size: 10px; font-family: var(--mono); text-align: center;
+  background: transparent; border: 1px solid transparent; border-radius: 5px; color: var(--muted);
+}
+.geom-btn:hover { color: var(--text); background: rgba(255,255,255,0.05); }
+.geom-btn.active { background: rgba(232, 121, 249, 0.22); border-color: var(--magenta); color: #fae8ff; font-weight: 700; }
+.he-pill {
+  display: inline-flex; align-items: center; gap: 4px; padding: 2px 7px;
+  border-radius: 999px; font-family: var(--mono); font-size: 10px;
+  background: rgba(167, 139, 250, 0.16); border: 1px solid rgba(167, 139, 250, 0.55); color: #ddd6fe;
+}
+.meta-grid {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 5px;
+}
+.meta-cell {
+  background: #080d17; border: 1px solid var(--border); border-radius: 6px; padding: 5px 7px;
+}
+.meta-k { font-family: var(--mono); font-size: 9.5px; color: var(--dim); text-transform: uppercase; }
+.meta-v { font-family: var(--mono); font-size: 11px; color: var(--text); font-weight: 600; word-break: break-word; }
 </style>
 </head>
 <body>
@@ -554,8 +606,8 @@ input[type="range"]::-webkit-slider-thumb {
     <button class="icon-btn" id="btn-tog-left" title="Toggle left panel ([)">&#9776;</button>
     <div class="brand">
       <span class="brand-dot" id="srv-dot"></span>
-      <span>OM4D</span>
-      <span class="brand-sub">Pattern Engine</span>
+      <span>OM4D02</span>
+      <span class="brand-sub" id="brand-sub">Loom Observatory</span>
     </div>
 
     <div class="mode-switch" role="tablist" aria-label="View mode">
@@ -574,8 +626,9 @@ input[type="range"]::-webkit-slider-thumb {
     </div>
 
     <span class="stat-pill ok" id="pill-crc">Loading...</span>
-    <span class="stat-pill" id="pill-counts">954 nodes</span>
-    <span class="stat-pill warn" id="pill-loops" title="Jump to active conflicts">0 conflicts</span>
+    <span class="stat-pill" id="pill-counts">0 nodes</span>
+    <span class="stat-pill" id="pill-he" style="border-color:rgba(167,139,250,0.45);color:#ddd6fe;cursor:pointer;" title="Inspect higher-order |S|>=3 hyperedges">0 hyperedges</span>
+    <span class="stat-pill warn" id="pill-loops" title="Inspect contradictions vs Z_4 holonomy investigation candidates">0 conflicts</span>
 
     <div class="search-wrap">
       <input id="search-input" type="text" placeholder="Search nodes, papers (/)" autocomplete="off">
@@ -584,6 +637,7 @@ input[type="range"]::-webkit-slider-thumb {
     </div>
 
     <div class="top-actions">
+      <button id="btn-scrubber-top" title="Toggle 4D coordinate scrubber (T)">4D Scrub</button>
       <button id="btn-fit" title="Fit diagram to screen (0)">Fit</button>
       <button id="btn-reset" title="Reset view">Reset</button>
       <button class="icon-btn" id="btn-help" title="Controls & shortcuts (?)">?</button>
@@ -601,6 +655,65 @@ input[type="range"]::-webkit-slider-thumb {
       </div>
       <div class="pattern-list" id="pattern-list"></div>
     </div>
+
+    <!-- Section A2: OM4D02 Epistemic States (6-State Legend & Filter) -->
+    <details class="filter-box" id="epistemic-box" open>
+      <summary><span>6 Epistemic States</span><span class="chip-cnt" id="ep-summary-lbl">6/6</span></summary>
+      <div style="display:flex;flex-direction:column;gap:6px;">
+        <div class="ep-legend" id="ep-chips"></div>
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+          <span style="font-size:10px;color:var(--dim);">Orthogonal from disposition</span>
+          <button id="btn-all-ep" style="padding:1px 7px;font-size:10px;">All 6</button>
+        </div>
+      </div>
+    </details>
+
+    <!-- Section A3: OM4D02 7-View Observatory Filters + Interference Geometry Selector -->
+    <details class="filter-box" id="views7-box" open>
+      <summary><span>Observatory Views (7)</span><span class="chip-cnt" id="v7-active-lbl">OFF</span></summary>
+      <div style="display:flex;flex-direction:column;gap:6px;">
+        <div class="view7-list" id="view7-list">
+          <button class="v7-btn v7-holo" data-v7="holonomy" title="Nonzero Z_4 holonomy cycles (INVESTIGATION_CANDIDATE, never auto-contradiction)">
+            <span class="v7-left"><span class="ep-dot" style="background:#f5b841;"></span><span class="v7-lbl">1. Nonzero Holonomy (Cand.)</span></span>
+            <span class="chip-cnt" id="v7c-holonomy">0</span>
+          </button>
+          <button class="v7-btn v7-con" data-v7="contradiction" title="Explicit contradicts edges or CONTRADICTED claims">
+            <span class="v7-left"><span class="ep-dot" style="background:#ef4444;"></span><span class="v7-lbl">2. Explicit Contradiction</span></span>
+            <span class="chip-cnt" id="v7c-contradiction">0</span>
+          </button>
+          <button class="v7-btn v7-int" data-v7="interference" title="Measured interference edges and |S|>=3 Mobius hyperedges">
+            <span class="v7-left"><span class="ep-dot" style="background:#e879f9;"></span><span class="v7-lbl">3. Measured Interference</span></span>
+            <span class="chip-cnt" id="v7c-interference">0</span>
+          </button>
+          <div class="geom-row" id="geom-selector" title="Select interference measurement geometry">
+            <button class="geom-btn active" data-geom="all">All</button>
+            <button class="geom-btn" data-geom="hidden">Hidden</button>
+            <button class="geom-btn" data-geom="centered-logit">Logit</button>
+            <button class="geom-btn" data-geom="fisher">Fisher</button>
+          </div>
+          <button class="v7-btn" data-v7="incompatible" title="Incompatible assumptions, base_h/shape/tokenizer mismatches, conditional/quarantined">
+            <span class="v7-left"><span class="ep-dot" style="background:#fb923c;"></span><span class="v7-lbl">4. Incompatible Assumptions</span></span>
+            <span class="chip-cnt" id="v7c-incompatible">0</span>
+          </button>
+          <button class="v7-btn" data-v7="superseded" title="Superseded evidence chains (supersedes edges / SUPERSEDED disposition)">
+            <span class="v7-left"><span class="ep-dot" style="background:#eab308;"></span><span class="v7-lbl">5. Superseded Evidence</span></span>
+            <span class="chip-cnt" id="v7c-superseded">0</span>
+          </button>
+          <button class="v7-btn" data-v7="unresolved" title="Unresolved hypotheses, UNTESTED gates, INCONCLUSIVE / UNRESOLVED dispositions">
+            <span class="v7-left"><span class="ep-dot" style="background:#94a3b8;"></span><span class="v7-lbl">6. Unresolved Hypotheses</span></span>
+            <span class="chip-cnt" id="v7c-unresolved">0</span>
+          </button>
+          <button class="v7-btn v7-con" data-v7="counterexample" title="Confirmed counterexamples, Farkas infeasibility witnesses, REJECTED_ARCHIVE">
+            <span class="v7-left"><span class="ep-dot" style="background:#fb7185;"></span><span class="v7-lbl">7. Confirmed Counterexamples</span></span>
+            <span class="chip-cnt" id="v7c-counterexample">0</span>
+          </button>
+        </div>
+        <div style="display:flex;gap:5px;">
+          <button id="btn-v7-clear" style="flex:1;padding:3px 6px;font-size:10.5px;">Clear 7-View Filter</button>
+          <button id="btn-tog-he" class="active" style="flex:1;padding:3px 6px;font-size:10.5px;">Hyperedges: ON</button>
+        </div>
+      </div>
+    </details>
 
     <!-- Section B: Map Lenses & Filters (Collapsible in Patterns mode, open in Map/4D) -->
     <details class="filter-box" id="map-lenses-box">
@@ -700,13 +813,15 @@ input[type="range"]::-webkit-slider-thumb {
     </div>
 
     <div id="legend-dock">
-      <span class="leg-item"><span class="leg-line" style="border-color:#38bdf8;"></span>Proves</span>
-      <span class="leg-item"><span class="leg-line" style="border-color:#34d399;"></span>Supports</span>
-      <span class="leg-item"><span class="leg-line" style="border-color:#60a5fa;border-top-style:dashed;"></span>Depends on</span>
-      <span class="leg-item"><span class="leg-line" style="border-color:#f5b841;border-top-style:dotted;"></span>Superseded by</span>
-      <span class="leg-item"><span class="leg-line" style="border-color:#ef4444;border-top-style:dashed;"></span>Conflicts</span>
-      <span class="leg-item"><span class="leg-line" style="border-color:#e879f9;border-top-style:dashed;"></span>Interferes</span>
-      <span class="leg-item"><span class="leg-line" style="border-color:#f5b841;border-top-style:dashed;"></span>AI Proposed Link</span>
+      <span class="leg-item"><span class="ep-dot" style="background:#34d399;"></span>FORMALLY_PROVED</span>
+      <span class="leg-item"><span class="ep-dot" style="background:#38bdf8;"></span>MEASURED</span>
+      <span class="leg-item"><span class="ep-dot" style="background:#a78bfa;"></span>INFERRED</span>
+      <span class="leg-item"><span class="ep-dot" style="background:#f5b841;"></span>HYPOTHESIZED</span>
+      <span class="leg-item"><span class="ep-dot" style="background:#ef4444;"></span>CONTRADICTED</span>
+      <span class="leg-item"><span class="ep-dot" style="background:#94a3b8;"></span>UNTESTED</span>
+      <span class="leg-item"><span class="leg-line" style="border-color:#c084fc;border-top-style:dashed;"></span>Hyperedge |S|&ge;3</span>
+      <span class="leg-item"><span class="leg-line" style="border-color:#f5b841;border-top-style:dotted;"></span>Z4 Holonomy (Candidate)</span>
+      <span class="leg-item"><span class="leg-line" style="border-color:#ef4444;border-top-style:dashed;"></span>Explicit Contradiction</span>
     </div>
 
     <div id="nav-dock">
@@ -725,13 +840,20 @@ input[type="range"]::-webkit-slider-thumb {
 
     <div id="time-dock">
       <div class="td-row">
-        <span class="td-label">4D Time Slice <strong id="t-readout">t: ALL</strong></span>
+        <span class="td-label">4D Coordinate Scrubber <strong id="t-readout">t: ALL</strong></span>
         <div class="td-modes">
-          <button data-tmode="all" class="active">All t</button>
-          <button data-tmode="upto">Causal &le; t</button>
-          <button data-tmode="window">Window t &plusmn; &Delta;t</button>
+          <button data-tmode="all" class="active">All Steps</button>
+          <button data-tmode="upto">Step &le; t</button>
+          <button data-tmode="window">Epoch t &plusmn; &Delta;t</button>
         </div>
-        <button id="btn-play" style="padding:3px 10px;font-size:11px;">&#9654; Play Timeline</button>
+        <select id="z-filter-sel" title="Filter 4D Evidence Axis z_evid" style="padding:3px 6px;font-size:11px;">
+          <option value="all">z_evid: ALL (0..3)</option>
+          <option value="3">z=3 Formal Proof</option>
+          <option value="2">z=2 Measured / Counterexample</option>
+          <option value="1">z=1 Inferred</option>
+          <option value="0">z=0 Hypothesis / Untested</option>
+        </select>
+        <button id="btn-play" style="padding:3px 10px;font-size:11px;">&#9654; Sweep Steps</button>
         <button id="btn-hide-time" style="margin-left:auto;padding:2px 8px;font-size:11px;">Hide</button>
       </div>
       <div class="td-row">
@@ -824,7 +946,16 @@ input[type="range"]::-webkit-slider-thumb {
             <span id="nd-source"></span>
             <button id="btn-copy-prov" style="padding:2px 6px;font-size:10px;">Copy</button>
           </div>
+          <div class="meta-grid" id="nd-om4d2-meta"></div>
           <div class="li-mono" id="nd-coords"></div>
+        </div>
+
+        <div id="nd-hyperedges-card" class="card" style="display:none;border-color:rgba(167,139,250,0.50);">
+          <div class="sec-title" style="margin-bottom:2px;color:#ddd6fe;">
+            <span>Higher-Order Hyperedges (|S| &ge; 3)</span>
+            <span class="chip-cnt" id="nd-he-cnt">0</span>
+          </div>
+          <div class="list-sec" id="nd-he-list"></div>
         </div>
 
         <div id="impact-box" class="card" style="display:none;border-color:rgba(245,158,11,0.55);">
@@ -865,19 +996,27 @@ input[type="range"]::-webkit-slider-thumb {
     <section class="tab-panel" id="panel-holonomy">
       <div class="card tension-card">
         <div class="sec-title" style="margin-bottom:2px;color:#fecaca;">
-          <span>Active Conflicts Grouped by Theme</span>
+          <span>Explicit Contradictions &amp; Interference</span>
           <button id="btn-clear-loop" style="padding:1px 6px;font-size:10px;">Show All</button>
         </div>
         <div class="card-sub">
-          Contradictions, weight interference edges, schema drift, and policy clashes verified in OM4D01. Click any item to inspect its causal diagram.
+          Explicit <code>contradicts</code> / <code>CONTRADICTED</code> claims and <code>interferes-with</code> edges are kept strictly separate from nonzero <code>Z_4</code> holonomy cycles below.
         </div>
       </div>
       <div class="list-sec" id="tension-themes-list"></div>
 
-      <details class="filter-box" id="loops-details">
-        <summary>Formal Holonomy Cycles (<span id="loops-sum-cnt">0</span>)</summary>
+      <details class="filter-box" id="he-panel-details" open>
+        <summary>Higher-Order Hyperedges |S| &ge; 3 (<span id="he-sum-cnt">0</span>)</summary>
         <div style="font-size:11px;color:var(--muted);margin-bottom:8px;">
-          Closed loops where discrete gauge parity != 0 (mod 4), proving an unresolved global tension around the cycle.
+          Explicit Mobius higher-order interactions preserved without flattening into pairwise edges. Click any hyperedge to inspect members and metrics.
+        </div>
+        <div class="list-sec" id="hyperedges-list"></div>
+      </details>
+
+      <details class="filter-box" id="loops-details" open>
+        <summary>Z_4 Holonomy Investigation Candidates (<span id="loops-sum-cnt">0</span>)</summary>
+        <div style="font-size:11px;color:#fde68a;margin-bottom:8px;">
+          Tagged <code>INVESTIGATION_CANDIDATE</code> (<code>validated_contradiction=false</code>): nonzero <code>Z_4</code> loop holonomy signals gauge tension requiring review, NEVER automatic contradiction.
         </div>
         <div class="list-sec" id="holo-loops-list"></div>
       </details>
@@ -948,6 +1087,16 @@ input[type="range"]::-webkit-slider-thumb {
     3: { label: 'Proven / Verified', color: '#34d399' }
   };
 
+  const EPISTEMIC_ORDER = ['FORMALLY_PROVED', 'MEASURED', 'INFERRED', 'HYPOTHESIZED', 'CONTRADICTED', 'UNTESTED'];
+  const EPISTEMIC_META = {
+    'FORMALLY_PROVED': { label: 'FORMALLY_PROVED', short: 'PROVED', color: '#34d399', bg: 'rgba(52,211,153,0.14)' },
+    'MEASURED':        { label: 'MEASURED',        short: 'MEASURED', color: '#38bdf8', bg: 'rgba(56,189,248,0.14)' },
+    'INFERRED':        { label: 'INFERRED',        short: 'INFERRED', color: '#a78bfa', bg: 'rgba(167,139,250,0.14)' },
+    'HYPOTHESIZED':    { label: 'HYPOTHESIZED',    short: 'HYPOTH', color: '#f5b841', bg: 'rgba(245,184,65,0.14)' },
+    'CONTRADICTED':    { label: 'CONTRADICTED',    short: 'CONTRA', color: '#ef4444', bg: 'rgba(239,68,68,0.16)' },
+    'UNTESTED':        { label: 'UNTESTED',        short: 'UNTESTED', color: '#94a3b8', bg: 'rgba(148,163,184,0.14)' }
+  };
+
   const LENS_TITLES = {
     'keystones':    'Big Picture (Keystones)',
     'cortex-xor':   'Cortex XOR Discovery',
@@ -959,8 +1108,13 @@ input[type="range"]::-webkit-slider-thumb {
   };
 
   const state = {
+    format: 'OM4D01',
+    version: 1,
     nodes: [],
     edges: [],
+    hyperedges: [],
+    heById: new Map(),
+    nodeHeMap: new Map(),
     nodeById: new Map(),
     nodeBySlug: new Map(),
     adjOut: new Map(),
@@ -975,6 +1129,16 @@ input[type="range"]::-webkit-slider-thumb {
     tensionNodeSet: new Set(),
     tensionDeg: new Map(),
     holoEdgeKeys: new Set(),
+
+    // OM4D02 Epistemic, 7-View Observatory Filters, Geometry & Hyperedges
+    enabledEpistemic: new Set(EPISTEMIC_ORDER),
+    activeViews7: new Set(),
+    view7Sets: { holonomy: new Set(), contradiction: new Set(), interference: new Set(), incompatible: new Set(), superseded: new Set(), unresolved: new Set(), counterexample: new Set() },
+    interferenceGeom: 'all', // 'all' | 'hidden' | 'centered-logit' | 'fisher'
+    showHyperedges: true,
+    zFilter: 'all',
+    selectedHeId: null,
+    hoveredHeId: null,
 
     // AI-mined live patterns
     patterns: [],
@@ -1034,6 +1198,27 @@ input[type="range"]::-webkit-slider-thumb {
   function relStyle(rel) { return REL_META[rel] || { color: '#64748b', dash: [], width: 1.2, label: rel || 'linked' }; }
   function domainOf(n) { return DOMAINS[n._domain] || DOMAINS.strategy; }
   function evInfo(z) { return EVIDENCE_LABELS[z] || { label: `Tier ${z}`, color: '#94a3b8' }; }
+  function epOf(item) {
+    if (item && item.epistemic_state && EPISTEMIC_META[item.epistemic_state]) return item.epistemic_state;
+    const z = item && typeof item.z === 'number' ? item.z : 0;
+    if (z >= 3) return 'FORMALLY_PROVED';
+    if (z === 2) return 'MEASURED';
+    if (z === 1) return 'INFERRED';
+    return 'HYPOTHESIZED';
+  }
+  function epMeta(item) { return EPISTEMIC_META[epOf(item)] || EPISTEMIC_META.HYPOTHESIZED; }
+  function matchesGeometry(text, geom) {
+    if (!geom || geom === 'all') return true;
+    const h = String(text || '').toLowerCase();
+    if (geom === 'hidden') return h.includes('hidden') || h.includes('h_gram') || h.includes('gram_h') || h.includes('cos_h') || h.includes('hidden_state') || h.includes('geom=hidden');
+    if (geom === 'centered-logit') return h.includes('centered-logit') || h.includes('centered_logit') || h.includes('logit') || h.includes('cross_entropy') || h.includes('mobius') || h.includes('argmax') || h.includes('geom=logit');
+    if (geom === 'fisher') return h.includes('fisher') || h.includes('fim') || h.includes('f_gram') || h.includes('natural_grad') || h.includes('geom=fisher');
+    return true;
+  }
+  function heMatchesGeometry(he, geom) {
+    if (!geom || geom === 'all') return true;
+    return matchesGeometry(`${he.slug} ${he.rel} ${he.metric || ''} ${he.prov || ''}`, geom);
+  }
   function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
   function escHtml(s) {
     return String(s == null ? '' : s)
@@ -1624,6 +1809,72 @@ input[type="range"]::-webkit-slider-thumb {
       }
     });
 
+    // --- OM4D02 LOOM OBSERVATORY LIVE PATTERNS (prepended automatically on OM4D02 / Loom slabs) ---
+    if (state.version === 2 || state.hyperedges.length > 0 || state.nodes.some(n => (n.slug || '').startsWith('strand:'))) {
+      const heList = state.hyperedges || [];
+      const provedNodes = state.nodes.filter(n => epOf(n) === 'FORMALLY_PROVED');
+      const strandNodes = state.nodes.filter(n => (n.slug || '').startsWith('strand:') || (n.slug || '').startsWith('spine:'));
+      const certNodes = state.nodes.filter(n => (n.slug || '').startsWith('cert:') || (n.slug || '').startsWith('receipt:'));
+      const contraNodes = state.nodes.filter(n => epOf(n) === 'CONTRADICTED' || n.disposition === 'REJECTED_ARCHIVE' || n.claim_disposition === 'CONTRADICTED');
+      const candLoops = (state.holonomy.loops || []).length;
+      const expContra = state.edges.filter(e => e.rel === 'contradicts' || epOf(e) === 'CONTRADICTED').length;
+
+      const traceNodes = [
+        provedNodes[0],
+        certNodes[0],
+        strandNodes[0],
+        strandNodes[1],
+        contraNodes[0]
+      ].filter(Boolean);
+      const uniqueTrace = [];
+      const seenTr = new Set();
+      for (const tn of traceNodes) { if (!seenTr.has(tn.id)) { seenTr.add(tn.id); uniqueTrace.push(tn); } }
+
+      patterns.unshift({
+        id: 'loom-om4d02-observatory',
+        tag: 'OM4D02 OBSERVATORY',
+        sev: 'sev-violet',
+        metric: `${heList.length} hyperedges · ${expContra} contra · ${candLoops} Z4 cand`,
+        title: `OM4D02 Epistemic Traceability: Proof -> Strand -> |S|>=3 Hyperedge -> Counterexample`,
+        subtitle: `6 epistemic states + ${heList.length} unflattened Mobius hyperedges + separated Z_4 holonomy.`,
+        finding: `Loaded ${state.format} slab (${state.nodes.length} nodes, ${state.edges.length} binary edges, ${heList.length} higher-order |S|>=3 hyperedges). Epistemic states stay strictly orthogonal from claim dispositions: ${provedNodes.length} FORMALLY_PROVED, ${contraNodes.length} CONTRADICTED/counterexample records, ${expContra} explicit contradiction edges, and ${candLoops} nonzero Z_4 holonomy cycles tagged INVESTIGATION_CANDIDATE (validated_contradiction=false).`,
+        unlock: `Inspect every theorem, strand constellation, Mobius higher-order interaction (|S|>=3), and Farkas/witness counterexample without ever conflating Z_4 holonomy with validated contradictions.`,
+        action: `Use the left-rail 6 Epistemic chips, 7 Observatory View filters, Hidden/Logit/Fisher geometry selector, and 4D Coordinate Scrubber to isolate any slice live.`,
+        evidenceIds: [...uniqueTrace.map(n => n.id), ...strandNodes.slice(0, 4).map(n => n.id)],
+        mapLens: 'all',
+        buildScene() {
+          const banners = [
+            { x: -390, y: -255, text: 'FORMALLY PROVED & CERTS', color: '#34d399' },
+            { x: 0,    y: -255, text: `STRANDS & |S|>=3 HYPEREDGES (${heList.length})`, color: '#a78bfa' },
+            { x: 390,  y: -255, text: `COUNTEREXAMPLES (${contraNodes.length}) & Z4 CAND (${candLoops})`, color: '#ef4444' }
+          ];
+          const cards = [], links = [];
+          const present = new Set();
+          const placeBand = (arr, x, defCol) => {
+            const ch = 76, gap = 14;
+            const sy = -((arr.length * ch + Math.max(0, arr.length - 1) * gap) * 0.5) + ch * 0.5;
+            arr.forEach((n, i) => {
+              if (present.has(n.id)) return;
+              present.add(n.id);
+              const em = epMeta(n);
+              cards.push({
+                id: n.id, x, y: sy + i * (ch + gap), w: 295, h: ch,
+                accent: em.color || defCol, bg: epOf(n) === 'CONTRADICTED' ? '#24121b' : '#101a2c',
+                badge: `${em.short} · ${n.disposition || 'ACTIVE'}` + (n.comp_class && n.comp_class !== 'Unknown' ? ` · ${n.comp_class.toUpperCase()}` : '')
+              });
+            });
+          };
+          placeBand([...provedNodes.slice(0, 3), ...certNodes.slice(0, 2)].slice(0, 5), -390, '#34d399');
+          placeBand(strandNodes.slice(0, 5), 0, '#a78bfa');
+          placeBand(contraNodes.slice(0, 5), 390, '#ef4444');
+          for (const e of state.edges) {
+            if (present.has(e.src) && present.has(e.dst)) links.push({ src: e.src, dst: e.dst, rel: e.rel });
+          }
+          return finalizeScene(banners, cards, links);
+        }
+      });
+    }
+
     state.patterns = patterns;
     document.getElementById('pat-count-lbl').textContent = `${patterns.length} live`;
   }
@@ -1845,9 +2096,94 @@ input[type="range"]::-webkit-slider-thumb {
       const el = document.getElementById(`lc-${k}`);
       if (el) el.textContent = s.size;
     }
+    computeView7Sets();
+  }
+
+  function computeView7Sets() {
+    const sets = {
+      holonomy: new Set(),
+      contradiction: new Set(),
+      interference: new Set(),
+      incompatible: new Set(),
+      superseded: new Set(),
+      unresolved: new Set(),
+      counterexample: new Set()
+    };
+    state.holoNodeSet.clear();
+    for (const lp of (state.holonomy.loops || [])) {
+      for (const id of (lp.nodes || [])) {
+        state.holoNodeSet.add(id);
+        sets.holonomy.add(id);
+      }
+    }
+    for (const n of state.nodes) {
+      const ep = epOf(n);
+      const disp = n.disposition || 'ACTIVE';
+      const cdisp = n.claim_disposition || 'UNSPECIFIED';
+      const cc = n.comp_class || 'Unknown';
+      const hay = `${n.slug} ${n.title} ${n.metric || ''} ${n.source || ''}`.toLowerCase();
+
+      if (disp === 'INVESTIGATION_CANDIDATE') sets.holonomy.add(n.id);
+      if (ep === 'CONTRADICTED' || disp === 'CONTRADICTED' || cdisp === 'CONTRADICTED') sets.contradiction.add(n.id);
+      if (cc === 'Interfering' || hay.includes('interfer') || hay.includes('mobius') || hay.includes('gram_')) {
+        if (matchesGeometry(hay, state.interferenceGeom)) sets.interference.add(n.id);
+      }
+      if (disp === 'CONDITIONAL' || disp === 'QUARANTINED' || hay.includes('incompatible') || hay.includes('assumption') || hay.includes('tokenizer_not') || hay.includes('schema-drift') || hay.includes('base_h')) {
+        sets.incompatible.add(n.id);
+      }
+      if (disp === 'SUPERSEDED') sets.superseded.add(n.id);
+      if (ep === 'HYPOTHESIZED' || ep === 'UNTESTED' || disp === 'INCONCLUSIVE' || disp === 'UNRESOLVED' || cdisp === 'INCONCLUSIVE' || cdisp === 'UNRESOLVED') {
+        sets.unresolved.add(n.id);
+      }
+      if (ep === 'CONTRADICTED' || disp === 'REJECTED_ARCHIVE' || hay.includes('farkas') || hay.includes('witness') || hay.includes('counterexample') || hay.includes('infeasib') || hay.includes('adversary_reject') || hay.includes('neg_ctrl')) {
+        sets.counterexample.add(n.id);
+      }
+    }
+    for (const e of state.edges) {
+      const ep = epOf(e);
+      const disp = e.disposition || 'ACTIVE';
+      const cdisp = e.claim_disposition || 'UNSPECIFIED';
+      const hay = `${e.rel} ${e.metric || ''} ${e.prov || ''}`.toLowerCase();
+      if (disp === 'INVESTIGATION_CANDIDATE') { sets.holonomy.add(e.src); sets.holonomy.add(e.dst); }
+      if (e.rel === 'contradicts' || ep === 'CONTRADICTED' || disp === 'CONTRADICTED' || cdisp === 'CONTRADICTED') {
+        sets.contradiction.add(e.src); sets.contradiction.add(e.dst);
+      }
+      if (e.rel === 'interferes-with' || e.comp_class === 'Interfering' || hay.includes('mobius') || hay.includes('interfer')) {
+        if (matchesGeometry(hay, state.interferenceGeom)) { sets.interference.add(e.src); sets.interference.add(e.dst); }
+      }
+      if (disp === 'CONDITIONAL' || disp === 'QUARANTINED' || hay.includes('incompatible') || hay.includes('assumption') || hay.includes('tokenizer_not')) {
+        sets.incompatible.add(e.src); sets.incompatible.add(e.dst);
+      }
+      if (e.rel === 'supersedes' || disp === 'SUPERSEDED') { sets.superseded.add(e.src); sets.superseded.add(e.dst); }
+      if (ep === 'HYPOTHESIZED' || ep === 'UNTESTED' || disp === 'INCONCLUSIVE' || disp === 'UNRESOLVED' || cdisp === 'INCONCLUSIVE' || cdisp === 'UNRESOLVED') {
+        sets.unresolved.add(e.src); sets.unresolved.add(e.dst);
+      }
+      if (ep === 'CONTRADICTED' || disp === 'REJECTED_ARCHIVE' || hay.includes('farkas') || hay.includes('witness') || hay.includes('counterexample') || hay.includes('adversary_reject')) {
+        sets.counterexample.add(e.src); sets.counterexample.add(e.dst);
+      }
+    }
+    for (const he of state.hyperedges) {
+      const ep = epOf(he);
+      const disp = he.disposition || 'ACTIVE';
+      const mems = he.members || [];
+      if (disp === 'INVESTIGATION_CANDIDATE') mems.forEach(id => sets.holonomy.add(id));
+      if (ep === 'CONTRADICTED' || disp === 'CONTRADICTED') mems.forEach(id => sets.contradiction.add(id));
+      if (heMatchesGeometry(he, state.interferenceGeom)) mems.forEach(id => sets.interference.add(id));
+      if (disp === 'CONDITIONAL' || disp === 'QUARANTINED') mems.forEach(id => sets.incompatible.add(id));
+      if (ep === 'HYPOTHESIZED' || ep === 'UNTESTED' || disp === 'INCONCLUSIVE' || disp === 'UNRESOLVED') mems.forEach(id => sets.unresolved.add(id));
+      if (ep === 'CONTRADICTED' || disp === 'REJECTED_ARCHIVE') mems.forEach(id => sets.counterexample.add(id));
+    }
+    state.view7Sets = sets;
+    for (const [k, s] of Object.entries(sets)) {
+      const el = document.getElementById(`v7c-${k}`);
+      if (el) el.textContent = s.size;
+    }
+    const lbl = document.getElementById('v7-active-lbl');
+    if (lbl) lbl.textContent = state.activeViews7.size ? `${state.activeViews7.size} ON` : 'OFF';
   }
 
   function isNodeInTime(n) {
+    if (state.zFilter !== 'all' && String(n.z) !== state.zFilter) return false;
     if (state.tMode === 'all') return true;
     if (state.tMode === 'upto') return n.t <= state.tCursor;
     return Math.abs(n.t - state.tCursor) <= state.tWindow;
@@ -1855,11 +2191,23 @@ input[type="range"]::-webkit-slider-thumb {
 
   function recomputeVisible() {
     const lensSet = state.lensSets[state.activeLens] || new Set();
+    const hasV7 = state.activeViews7.size > 0;
+    let v7Union = null;
+    if (hasV7) {
+      v7Union = new Set();
+      for (const vk of state.activeViews7) {
+        const s = state.view7Sets[vk];
+        if (s) for (const id of s) v7Union.add(id);
+      }
+    }
     const vis = new Set();
     for (const n of state.nodes) {
-      let ok = lensSet.has(n.id);
-      const pId = state.leafToPillar.get(n.id);
-      if (!ok && pId && state.expandedPillars.has(pId) && lensSet.has(pId)) ok = true;
+      if (!state.enabledEpistemic.has(epOf(n))) continue;
+      let ok = hasV7 ? v7Union.has(n.id) : lensSet.has(n.id);
+      if (!hasV7 && !ok) {
+        const pId = state.leafToPillar.get(n.id);
+        if (pId && state.expandedPillars.has(pId) && lensSet.has(pId)) ok = true;
+      }
       if (!ok) continue;
       if (state.activeDomainFilter && n._domain !== state.activeDomainFilter) continue;
       if (!state.enabledKinds.has(n.kind) && Object.prototype.hasOwnProperty.call(KIND_META, n.kind)) continue;
@@ -1871,6 +2219,8 @@ input[type="range"]::-webkit-slider-thumb {
     document.getElementById('pill-counts').textContent = state.viewMode === 'patterns'
       ? `${state.nodes.length} nodes analyzed`
       : `${inT} shown of ${state.nodes.length}`;
+    const hePill = document.getElementById('pill-he');
+    if (hePill) hePill.textContent = `${state.hyperedges.length} hyperedges`;
     buildSemanticMapLayout();
     normalizeCoords3D(vis);
   }
@@ -2184,13 +2534,42 @@ input[type="range"]::-webkit-slider-thumb {
       };
       rc.appendChild(btn);
     }
+    buildEpistemicChips();
+  }
+
+  function buildEpistemicChips() {
+    const ec = document.getElementById('ep-chips');
+    if (!ec) return;
+    ec.innerHTML = '';
+    const cnt = {};
+    for (const n of state.nodes) { const ep = epOf(n); cnt[ep] = (cnt[ep] || 0) + 1; }
+    for (const ep of EPISTEMIC_ORDER) {
+      const m = EPISTEMIC_META[ep];
+      const btn = document.createElement('button');
+      btn.className = 'ep-chip' + (state.enabledEpistemic.has(ep) ? '' : ' off');
+      btn.innerHTML = `<span class="ep-dot" style="background:${m.color}"></span><span>${escHtml(m.short)}</span><span class="chip-cnt">${cnt[ep] || 0}</span>`;
+      btn.title = `${m.label} (${cnt[ep] || 0} nodes)`;
+      btn.onclick = () => {
+        if (state.enabledEpistemic.has(ep)) state.enabledEpistemic.delete(ep); else state.enabledEpistemic.add(ep);
+        btn.classList.toggle('off', !state.enabledEpistemic.has(ep));
+        const sl = document.getElementById('ep-summary-lbl');
+        if (sl) sl.textContent = `${state.enabledEpistemic.size}/6`;
+        if (state.viewMode === 'patterns') setViewMode('map', false);
+        recomputeVisible();
+      };
+      ec.appendChild(btn);
+    }
   }
 
   function renderConflictsTab() {
     const loops = state.holonomy.loops || [], tensions = state.holonomy.tensions || [];
+    const hes = state.hyperedges || [];
     document.getElementById('tab-holo-cnt').textContent = tensions.length;
     document.getElementById('loops-sum-cnt').textContent = loops.length;
-    document.getElementById('pill-loops').textContent = `${tensions.length} conflicts · ${loops.length} loops`;
+    const hsc = document.getElementById('he-sum-cnt');
+    if (hsc) hsc.textContent = hes.length;
+    const contraCnt = state.holonomy.contradiction_edge_count != null ? state.holonomy.contradiction_edge_count : tensions.filter(e => e.rel === 'contradicts').length;
+    document.getElementById('pill-loops').textContent = `${contraCnt} contra · ${loops.length} Z4 cand`;
 
     const groups = new Map();
     for (const e of tensions) {
@@ -2205,23 +2584,42 @@ input[type="range"]::-webkit-slider-thumb {
       head.innerHTML = `<span>${escHtml(theme)}</span><span class="pill" style="color:#fecaca;border-color:#ef4444;">${items.length}</span>`;
       const body = document.createElement('div'); body.className = 'theme-body';
       items.forEach(e => {
-        const s = state.nodeById.get(e.src), d = state.nodeById.get(e.dst), rs = relStyle(e.rel);
+        const s = state.nodeById.get(e.src), d = state.nodeById.get(e.dst), rs = relStyle(e.rel), em = epMeta(e);
         const it = document.createElement('div'); it.className = 'list-item tension';
-        it.innerHTML = `<div class="li-head"><span>${escHtml(s ? cleanShortTitle(s, 28) : '#' + e.src)} &rarr; ${escHtml(d ? cleanShortTitle(d, 28) : '#' + e.dst)}</span><span class="pill human" style="color:${rs.color};border-color:${rs.color};">${escHtml(rs.label)}</span></div><div class="li-sub">${escHtml(e.prov || '')}</div>`;
+        it.innerHTML = `<div class="li-head"><span>${escHtml(s ? cleanShortTitle(s, 28) : '#' + e.src)} &rarr; ${escHtml(d ? cleanShortTitle(d, 28) : '#' + e.dst)}</span><span class="pill human" style="color:${rs.color};border-color:${rs.color};">${escHtml(rs.label)}</span></div><div class="badge-row"><span class="pill" style="color:${em.color};border-color:${em.color};">${escHtml(em.short)}</span><span class="pill">${escHtml(e.disposition || 'ACTIVE')}</span>${e.metric ? `<span class="pill">${escHtml(String(e.metric).slice(0, 38))}</span>` : ''}</div><div class="li-sub">${escHtml(e.prov || '')}</div>`;
         it.onclick = () => openNodeInFlow(e.src);
         body.appendChild(it);
       });
-      let open = theme.includes('Cortex M1') || theme.includes('Cortex Server');
+      let open = theme.includes('Cortex M1') || theme.includes('Cortex Server') || groups.size <= 2;
       body.style.display = open ? 'flex' : 'none';
       head.onclick = () => { open = !open; body.style.display = open ? 'flex' : 'none'; };
       grp.appendChild(head); grp.appendChild(body); tl.appendChild(grp);
     }
 
+    const hel = document.getElementById('hyperedges-list');
+    if (hel) {
+      hel.innerHTML = '';
+      if (!hes.length) {
+        hel.innerHTML = '<div class="empty-msg">No |S| >= 3 hyperedges in this slab.</div>';
+      } else {
+        hes.slice(0, 80).forEach(he => {
+          const em = epMeta(he);
+          const div = document.createElement('div'); div.className = 'list-item';
+          div.style.borderColor = 'rgba(167,139,250,0.45)';
+          div.innerHTML = `<div class="li-head"><span>${escHtml(he.slug)}</span><span class="he-pill">|S|=${(he.members || []).length} · g=${he.holonomy}</span></div><div class="badge-row"><span class="pill" style="color:${em.color};border-color:${em.color};">${escHtml(em.short)}</span><span class="pill">${escHtml(he.disposition || 'ACTIVE')}</span><span class="pill">${escHtml(he.rel || '')}</span></div><div class="li-mono">${escHtml(he.metric || '')}</div>`;
+          div.onclick = () => selectHyperedge(he.id, true);
+          hel.appendChild(div);
+        });
+      }
+    }
+
     const ll = document.getElementById('holo-loops-list'); ll.innerHTML = '';
     loops.slice(0, 75).forEach((lp, idx) => {
-      const div = document.createElement('div'); div.className = 'list-item tension';
+      const div = document.createElement('div'); div.className = 'list-item';
+      div.style.borderColor = 'rgba(245,184,65,0.45)';
       const names = (lp.nodes || []).map(id => { const nd = state.nodeById.get(id); return nd ? cleanShortTitle(nd, 24) : `#${id}`; }).join(' -> ');
-      div.innerHTML = `<div class="li-head"><span>${escHtml((lp.kind || 'cycle').toUpperCase())} #${idx + 1}</span><span class="pill" style="border-color:#ef4444;color:#fecaca;">H = ${lp.holonomy} mod 4</span></div><div class="li-sub">${escHtml(names)}</div>`;
+      const dispTag = lp.disposition || 'INVESTIGATION_CANDIDATE';
+      div.innerHTML = `<div class="li-head"><span>${escHtml((lp.kind || 'cycle').toUpperCase())} #${idx + 1}</span><span class="pill" style="border-color:#f5b841;color:#fde68a;">H=${lp.holonomy} · ${escHtml(dispTag)}</span></div><div class="li-sub">${escHtml(names)}</div>`;
       div.onclick = () => focusLoop(idx);
       ll.appendChild(div);
     });
@@ -2292,8 +2690,60 @@ input[type="range"]::-webkit-slider-thumb {
     selectNode(id, true, false).then(() => setViewMode('flow', true));
   }
 
+  function selectHyperedge(heId, switchTab = true) {
+    const he = state.heById.get(heId); if (!he) return;
+    state.selectedHeId = heId;
+    state.selectedId = null;
+    document.getElementById('impact-box').style.display = 'none';
+    document.getElementById('pattern-brief').style.display = 'none';
+    document.getElementById('node-detail').style.display = 'flex';
+    document.getElementById('tab-btn-node').textContent = 'Hyperedge';
+    if (switchTab) activateTab('node');
+
+    const em = epMeta(he);
+    document.getElementById('nd-badges').innerHTML = `
+      <span class="he-pill">HYPEREDGE |S|=${(he.members || []).length}</span>
+      <span class="pill human" style="border-color:${em.color};color:${em.color};">${escHtml(em.label)}</span>
+      <span class="pill">${escHtml(he.disposition || 'ACTIVE')}</span>
+    `;
+    document.getElementById('nd-title').textContent = `${he.slug} (${he.rel || 'mobius-interaction'})`;
+    document.getElementById('nd-summary').textContent = `Explicit higher-order interaction over ${(he.members || []).length} distinct nodes (never flattened into pairwise edges). Gauge=${he.holonomy}, Weight=${he.weight}, Epoch t=${he.t}.`;
+    document.getElementById('nd-source').textContent = he.prov || '(no provenance)';
+    document.getElementById('nd-coords').textContent = `he_id=#${he.id} · metric: ${he.metric || 'NONE'}`;
+    const metaEl = document.getElementById('nd-om4d2-meta');
+    if (metaEl) {
+      metaEl.innerHTML = `
+        <div class="meta-cell"><div class="meta-k">Epistemic State</div><div class="meta-v" style="color:${em.color}">${escHtml(em.label)}</div></div>
+        <div class="meta-cell"><div class="meta-k">Disposition</div><div class="meta-v">${escHtml(he.disposition || 'ACTIVE')}</div></div>
+        <div class="meta-cell"><div class="meta-k">Claim Disp.</div><div class="meta-v">${escHtml(he.claim_disposition || 'UNSPECIFIED')}</div></div>
+        <div class="meta-cell"><div class="meta-k">9-Class Necessity</div><div class="meta-v">${escHtml(he.comp_class || 'Unknown')}</div></div>
+      `;
+    }
+    document.getElementById('nd-pillar-row').style.display = 'none';
+    document.getElementById('nd-conflicts-card').style.display = 'none';
+    const heCard = document.getElementById('nd-hyperedges-card'), heList = document.getElementById('nd-he-list');
+    if (heCard && heList) {
+      heCard.style.display = 'flex';
+      document.getElementById('nd-he-cnt').textContent = (he.members || []).length;
+      heList.innerHTML = '';
+      (he.members || []).forEach(nid => {
+        const nd = state.nodeById.get(nid);
+        const div = document.createElement('div'); div.className = 'list-item';
+        div.innerHTML = `<div class="li-head"><span>${escHtml(nd ? cleanShortTitle(nd, 38) : '#' + nid)}</span><span class="pill" style="color:${nd ? epMeta(nd).color : '#94a3b8'}">${escHtml(nd ? epMeta(nd).short : '')}</span></div><div class="li-mono">${escHtml(nd ? nd.slug : '')}</div>`;
+        div.onclick = () => selectNode(nid, true, true);
+        heList.appendChild(div);
+      });
+    }
+    document.getElementById('cone-back-cnt').textContent = '0';
+    document.getElementById('cone-back-list').innerHTML = '<div class="empty-msg">Click any member strand above to inspect its causal lightcone.</div>';
+    document.getElementById('cone-fwd-cnt').textContent = '0';
+    document.getElementById('cone-fwd-list').innerHTML = '<div class="empty-msg">Higher-order hyperedges connect all member strands simultaneously.</div>';
+    if (state.viewMode === 'patterns') { setViewMode('map', false); applyLens('all', true); }
+  }
+
   async function selectNode(id, switchTab = true, doCenter = false) {
     const n = state.nodeById.get(id); if (!n) return;
+    state.selectedHeId = null;
     state.selectedId = id; state.impact = null;
     pushHistory(id);
 
@@ -2303,15 +2753,41 @@ input[type="range"]::-webkit-slider-thumb {
     document.getElementById('tab-btn-node').textContent = 'Selected Node';
     if (switchTab) activateTab('node');
 
-    const dom = domainOf(n), ev = evInfo(n.z), tCnt = state.tensionDeg.get(n.id) || 0;
+    const dom = domainOf(n), ev = evInfo(n.z), em = epMeta(n), tCnt = state.tensionDeg.get(n.id) || 0;
     document.getElementById('nd-badges').innerHTML = `
+      <span class="pill human" style="border-color:${em.color};color:${em.color};">${escHtml(em.label)}</span>
       <span class="pill human" style="border-color:${dom.color};color:${dom.color};">${escHtml(dom.short)}</span>
-      <span class="pill human" style="border-color:${ev.color};color:${ev.color};">${escHtml(ev.label)}</span>
+      <span class="pill">${escHtml(n.disposition || 'ACTIVE')}</span>
       ${tCnt > 0 ? `<span class="pill human" style="border-color:#ef4444;color:#fecaca;">${tCnt} conflict${tCnt > 1 ? 's' : ''}</span>` : ''}
     `;
     document.getElementById('nd-title').textContent = n.title;
     document.getElementById('nd-source').textContent = n.source || '(no provenance path)';
-    document.getElementById('nd-coords').textContent = `${n.slug} · #${n.id} · 4D=(${n.x}, ${n.y}, z=${n.z}, t=${n.t})`;
+    document.getElementById('nd-coords').textContent = `${n.slug} · #${n.id} · 4D=(${n.x}, ${n.y}, z=${n.z}, t=${n.t})` + (n.metric ? ` · metric=${n.metric}` : '');
+    const metaEl = document.getElementById('nd-om4d2-meta');
+    if (metaEl) {
+      metaEl.innerHTML = `
+        <div class="meta-cell"><div class="meta-k">Epistemic State</div><div class="meta-v" style="color:${em.color}">${escHtml(em.label)}</div></div>
+        <div class="meta-cell"><div class="meta-k">Disposition</div><div class="meta-v">${escHtml(n.disposition || 'ACTIVE')}</div></div>
+        <div class="meta-cell"><div class="meta-k">Claim Disp.</div><div class="meta-v">${escHtml(n.claim_disposition || 'UNSPECIFIED')}</div></div>
+        <div class="meta-cell"><div class="meta-k">9-Class Necessity</div><div class="meta-v">${escHtml(n.comp_class || 'Unknown')}</div></div>
+      `;
+    }
+    const nHes = state.nodeHeMap.get(id) || [];
+    const heCard = document.getElementById('nd-hyperedges-card'), heList = document.getElementById('nd-he-list');
+    if (heCard && heList) {
+      document.getElementById('nd-he-cnt').textContent = nHes.length;
+      if (nHes.length > 0) {
+        heCard.style.display = 'flex'; heList.innerHTML = '';
+        nHes.slice(0, 30).forEach(he => {
+          const hem = epMeta(he);
+          const div = document.createElement('div'); div.className = 'list-item';
+          div.style.borderColor = 'rgba(167,139,250,0.45)';
+          div.innerHTML = `<div class="li-head"><span>${escHtml(he.slug)}</span><span class="he-pill">|S|=${(he.members || []).length}</span></div><div class="li-sub">${escHtml(he.rel || '')} · <span style="color:${hem.color}">${escHtml(hem.short)}</span></div><div class="li-mono">${escHtml(he.metric || '')}</div>`;
+          div.onclick = () => selectHyperedge(he.id, true);
+          heList.appendChild(div);
+        });
+      } else heCard.style.display = 'none';
+    }
 
     const lv = state.pillarLeafMap.get(n.id) || [];
     const pRow = document.getElementById('nd-pillar-row'), pBtn = document.getElementById('btn-toggle-pillar');
@@ -3020,6 +3496,45 @@ input[type="range"]::-webkit-slider-thumb {
       drawCurvedEdge(s1.sx, s1.sy, s2.sx - (dx / d) * trD, s2.sy - (dy / d) * trD, col, it.isP ? 3.1 : 2.3, it.isP ? [] : rs.dash, 0.92, 0.16, true, d > 105 ? rs.label : null, placedE);
     }
 
+    // 5. Explicit OM4D02 Hyperedges (|S| >= 3, never flattened to pairwise edges)
+    if (state.showHyperedges && state.hyperedges.length > 0) {
+      const monoFont = getComputedStyle(document.documentElement).getPropertyValue('--mono');
+      for (const he of state.hyperedges) {
+        if (!heMatchesGeometry(he, state.interferenceGeom)) continue;
+        const pts = [];
+        for (const nid of (he.members || [])) {
+          const mp = state.mapPos.get(nid), nd = state.nodeById.get(nid);
+          if (mp && nd && isNodeInTime(nd)) pts.push(worldToScreen2(mp.x, mp.y));
+        }
+        if (pts.length < 3) continue;
+        const cx = pts.reduce((a, p) => a + p.sx, 0) / pts.length;
+        const cy = pts.reduce((a, p) => a + p.sy, 0) / pts.length;
+        const isSelH = state.selectedHeId === he.id || state.hoveredHeId === he.id;
+        const em = epMeta(he);
+        const col = isSelH ? '#f5b841' : (he.holonomy > 0 ? '#e879f9' : '#a78bfa');
+        ctx.save();
+        ctx.globalAlpha = isSelH ? 0.24 : 0.09;
+        ctx.fillStyle = col;
+        ctx.beginPath();
+        pts.forEach((p, idx) => { if (idx === 0) ctx.moveTo(p.sx, p.sy); else ctx.lineTo(p.sx, p.sy); });
+        ctx.closePath(); ctx.fill();
+        ctx.globalAlpha = isSelH ? 0.92 : 0.45;
+        ctx.strokeStyle = col; ctx.lineWidth = isSelH ? 2.2 : 1.25; ctx.setLineDash([4, 3]);
+        for (const p of pts) { ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(p.sx, p.sy); ctx.stroke(); }
+        ctx.setLineDash([]);
+        const r = isSelH ? 12 : 9;
+        ctx.fillStyle = '#141028'; ctx.strokeStyle = em.color || col; ctx.lineWidth = isSelH ? 2.4 : 1.6;
+        ctx.beginPath();
+        ctx.moveTo(cx, cy - r); ctx.lineTo(cx + r, cy); ctx.lineTo(cx, cy + r); ctx.lineTo(cx - r, cy);
+        ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#f5f3ff'; ctx.font = '700 9px ' + monoFont; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText(String(pts.length), cx, cy + 0.5);
+        ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+        ctx.restore();
+        state.screenHits.push({ id: he.id, type: 'he', x: cx, y: cy, r: Math.max(12, r + 4), z: isSelH ? 28 : 16 });
+      }
+    }
+
     renderMinimap();
   }
 
@@ -3093,11 +3608,36 @@ input[type="range"]::-webkit-slider-thumb {
         ctx.strokeStyle = `rgba(239,68,68,${0.4 + pulse * 0.4})`; ctx.lineWidth = 1.6;
         ctx.beginPath(); ctx.arc(p.sx, p.sy, p.r + 3.5, 0, Math.PI * 2); ctx.stroke();
       }
-      ctx.fillStyle = domainOf(n).color;
+      ctx.fillStyle = state.version === 2 ? epMeta(n).color : domainOf(n).color;
       ctx.beginPath(); ctx.arc(p.sx, p.sy, isSel ? p.r * 1.35 : p.r, 0, Math.PI * 2); ctx.fill();
       if (isSel || isHov) { ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1.8; ctx.stroke(); }
       ctx.restore();
       if (state.showLabels && p.inTime && (isSel || isHov || n._isKeystone)) lCands.push({ p, n, prio: isHov ? 1000 : (isSel ? 950 : n._deg) });
+    }
+    if (state.showHyperedges && state.hyperedges.length > 0) {
+      for (const he of state.hyperedges) {
+        if (!heMatchesGeometry(he, state.interferenceGeom)) continue;
+        const pts = [];
+        for (const nid of (he.members || [])) {
+          const pr = proj.get(nid);
+          if (pr && pr.inTime) pts.push(pr);
+        }
+        if (pts.length < 3) continue;
+        const cx = pts.reduce((a, p) => a + p.sx, 0) / pts.length;
+        const cy = pts.reduce((a, p) => a + p.sy, 0) / pts.length;
+        const isSelH = state.selectedHeId === he.id || state.hoveredHeId === he.id;
+        const col = isSelH ? '#f5b841' : (he.holonomy > 0 ? '#e879f9' : '#a78bfa');
+        ctx.save();
+        ctx.globalAlpha = isSelH ? 0.85 : 0.38;
+        ctx.strokeStyle = col; ctx.lineWidth = isSelH ? 2.0 : 1.1; ctx.setLineDash([4, 3]);
+        for (const p of pts) { ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(p.sx, p.sy); ctx.stroke(); }
+        ctx.setLineDash([]);
+        const r = isSelH ? 10 : 7;
+        ctx.fillStyle = '#141028'; ctx.strokeStyle = col; ctx.lineWidth = 1.6;
+        ctx.beginPath(); ctx.moveTo(cx, cy - r); ctx.lineTo(cx + r, cy); ctx.lineTo(cx, cy + r); ctx.lineTo(cx - r, cy); ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.restore();
+        state.screenHits.push({ id: he.id, type: 'he', x: cx, y: cy, r: 12, z: 98 });
+      }
     }
     lCands.sort((a, b) => b.prio - a.prio);
     const placed = []; ctx.save();
@@ -3159,9 +3699,14 @@ input[type="range"]::-webkit-slider-thumb {
     let best = null, bestZ = -Infinity;
     for (const h of state.screenHits) {
       const hit = h.type === 'rect' ? (mx >= h.x && mx <= h.x + h.w && my >= h.y && my <= h.y + h.h) : (Math.hypot(mx - h.x, my - h.y) <= h.r);
-      if (hit && h.z >= bestZ) { bestZ = h.z; best = h.id; }
+      if (hit && h.z >= bestZ) { bestZ = h.z; best = h; }
     }
-    return best != null ? state.nodeById.get(best) : null;
+    if (!best) return null;
+    if (best.type === 'he') {
+      const he = state.heById.get(best.id);
+      return he ? { _isHe: true, he } : null;
+    }
+    return state.nodeById.get(best.id) || null;
   }
 
   function updateTimeReadout() {
@@ -3208,20 +3753,31 @@ input[type="range"]::-webkit-slider-thumb {
       }
       if (mx >= 0 && my >= 0 && mx <= rect.width && my <= rect.height) {
         const hit = pickHitAt(mx, my);
-        state.hoveredId = hit ? hit.id : null;
+        state.hoveredId = (hit && !hit._isHe) ? hit.id : null;
+        state.hoveredHeId = (hit && hit._isHe) ? hit.he.id : null;
         canvas.classList.toggle('pointer', !!hit);
-        if (hit) {
-          const dom = domainOf(hit), ev = evInfo(hit.z), tCnt = state.tensionDeg.get(hit.id) || 0;
-          tooltip.querySelector('.tt-top').innerHTML = `<span class="tt-pill" style="color:${dom.color};border-color:${dom.color};">${escHtml(dom.short)}</span><span class="tt-pill" style="color:${ev.color};">${escHtml(ev.label)}</span>`;
+        if (hit && hit._isHe) {
+          const he = hit.he, em = epMeta(he);
+          tooltip.querySelector('.tt-top').innerHTML = `<span class="tt-pill" style="color:#ddd6fe;border-color:#a78bfa;">HYPEREDGE |S|=${(he.members || []).length}</span><span class="tt-pill" style="color:${em.color};border-color:${em.color};">${escHtml(em.short)}</span><span class="tt-pill">${escHtml(he.disposition || 'ACTIVE')}</span>`;
+          tooltip.querySelector('.tt-title').textContent = `${he.slug} (${he.rel || ''})`;
+          tooltip.querySelector('.tt-summary').textContent = (he.member_slugs || []).join(', ');
+          tooltip.querySelector('.tt-holo').textContent = he.metric || '';
+          tooltip.querySelector('.tt-hint').textContent = 'Click to open Hyperedge Evidence Inspector';
+          tooltip.style.left = clamp(mx + 16, 10, Math.max(12, rect.width - 350)) + 'px';
+          tooltip.style.top = clamp(my + 16, 10, Math.max(12, rect.height - 150)) + 'px';
+          tooltip.style.display = 'block';
+        } else if (hit) {
+          const dom = domainOf(hit), em = epMeta(hit), tCnt = state.tensionDeg.get(hit.id) || 0;
+          tooltip.querySelector('.tt-top').innerHTML = `<span class="tt-pill" style="color:${em.color};border-color:${em.color};">${escHtml(em.short)}</span><span class="tt-pill" style="color:${dom.color};border-color:${dom.color};">${escHtml(dom.short)}</span><span class="tt-pill">${escHtml(hit.disposition || 'ACTIVE')}</span>`;
           tooltip.querySelector('.tt-title').textContent = hit.title;
-          tooltip.querySelector('.tt-summary').textContent = `${hit._deg} connections across ${hit._bridgeDomains.size} region${hit._bridgeDomains.size === 1 ? '' : 's'}`;
+          tooltip.querySelector('.tt-summary').textContent = `${hit._deg} links · necessity=${hit.comp_class || 'Unknown'} · z=${hit.z}, t=${hit.t}`;
           tooltip.querySelector('.tt-holo').textContent = tCnt > 0 ? `${tCnt} active conflict / interference link${tCnt > 1 ? 's' : ''}` : '';
           tooltip.querySelector('.tt-hint').textContent = state.viewMode === 'flow' ? 'Click to walk into this card' : 'Click to inspect · Double-click for Focus Flow';
           tooltip.style.left = clamp(mx + 16, 10, Math.max(12, rect.width - 350)) + 'px';
           tooltip.style.top = clamp(my + 16, 10, Math.max(12, rect.height - 150)) + 'px';
           tooltip.style.display = 'block';
         } else tooltip.style.display = 'none';
-      } else { state.hoveredId = null; tooltip.style.display = 'none'; }
+      } else { state.hoveredId = null; state.hoveredHeId = null; tooltip.style.display = 'none'; }
     });
     window.addEventListener('mouseup', () => { dragging = false; mmDrag = false; canvas.classList.remove('dragging'); });
     canvas.addEventListener('contextmenu', e => e.preventDefault());
@@ -3241,6 +3797,7 @@ input[type="range"]::-webkit-slider-thumb {
       if (moved) return;
       const rect = canvas.getBoundingClientRect(), hit = pickHitAt(e.clientX - rect.left, e.clientY - rect.top);
       if (!hit) { if (state.viewMode !== 'flow') clearSelection(); return; }
+      if (hit._isHe) { selectHyperedge(hit.he.id, true); return; }
       if (state.pickingPathDst && state.selectedId != null) {
         state.pickingPathDst = false; canvas.classList.remove('picking');
         document.getElementById('pick-banner').style.display = 'none';
@@ -3253,6 +3810,7 @@ input[type="range"]::-webkit-slider-thumb {
     canvas.addEventListener('dblclick', e => {
       const rect = canvas.getBoundingClientRect(), hit = pickHitAt(e.clientX - rect.left, e.clientY - rect.top);
       if (!hit) { fitCurrentView(); return; }
+      if (hit._isHe) { selectHyperedge(hit.he.id, true); return; }
       if (state.viewMode === 'space4d') selectNode(hit.id, true, true);
       else openNodeInFlow(hit.id);
     });
@@ -3304,7 +3862,57 @@ input[type="range"]::-webkit-slider-thumb {
     const wireRow = (id, key) => { const el = document.getElementById(id); el.onclick = () => { state[key] = !state[key]; el.classList.toggle('on', state[key]); el.querySelector('.toggle-pill').textContent = state[key] ? 'ON' : 'OFF'; }; };
     wireRow('tog-calm-edges', 'calmEdges'); wireRow('tog-labels', 'showLabels'); wireRow('tog-tensions', 'highlightTensions');
     document.getElementById('tog-timebar').onclick = () => setTimeBarVisible(!state.showTimeBar);
-    document.getElementById('btn-hide-time').onclick = () => setTimeBarVisible(false);
+    document.getElementById('btn-scrubber-top').onclick = () => {
+      setTimeBarVisible(!state.showTimeBar);
+      document.getElementById('btn-scrubber-top').classList.toggle('active', state.showTimeBar);
+    };
+    document.getElementById('btn-hide-time').onclick = () => {
+      setTimeBarVisible(false);
+      document.getElementById('btn-scrubber-top').classList.remove('active');
+    };
+    const zSel = document.getElementById('z-filter-sel');
+    if (zSel) zSel.addEventListener('change', () => { state.zFilter = zSel.value; recomputeVisible(); });
+    const hePillBtn = document.getElementById('pill-he');
+    if (hePillBtn) hePillBtn.onclick = () => { activateTab('holonomy'); if (state.hyperedges.length) selectHyperedge(state.hyperedges[0].id, false); };
+
+    document.getElementById('btn-all-ep').onclick = () => {
+      EPISTEMIC_ORDER.forEach(ep => state.enabledEpistemic.add(ep));
+      document.querySelectorAll('.ep-chip').forEach(c => c.classList.remove('off'));
+      const sl = document.getElementById('ep-summary-lbl'); if (sl) sl.textContent = '6/6';
+      recomputeVisible();
+    };
+    document.querySelectorAll('#view7-list [data-v7]').forEach(btn => {
+      btn.onclick = () => {
+        const k = btn.dataset.v7;
+        if (state.activeViews7.has(k)) state.activeViews7.delete(k); else state.activeViews7.add(k);
+        btn.classList.toggle('on', state.activeViews7.has(k));
+        const lbl = document.getElementById('v7-active-lbl');
+        if (lbl) lbl.textContent = state.activeViews7.size ? `${state.activeViews7.size} ON` : 'OFF';
+        if (state.activeViews7.size > 0 && state.viewMode === 'patterns') setViewMode('map', false);
+        recomputeVisible();
+        fitCurrentView();
+      };
+    });
+    document.querySelectorAll('#geom-selector [data-geom]').forEach(btn => {
+      btn.onclick = () => {
+        state.interferenceGeom = btn.dataset.geom;
+        document.querySelectorAll('#geom-selector [data-geom]').forEach(b => b.classList.toggle('active', b === btn));
+        computeView7Sets();
+        if (state.activeViews7.has('interference')) recomputeVisible();
+      };
+    });
+    document.getElementById('btn-v7-clear').onclick = () => {
+      state.activeViews7.clear();
+      document.querySelectorAll('#view7-list [data-v7]').forEach(b => b.classList.remove('on'));
+      const lbl = document.getElementById('v7-active-lbl'); if (lbl) lbl.textContent = 'OFF';
+      recomputeVisible();
+    };
+    document.getElementById('btn-tog-he').onclick = () => {
+      state.showHyperedges = !state.showHyperedges;
+      const b = document.getElementById('btn-tog-he');
+      b.classList.toggle('active', state.showHyperedges);
+      b.textContent = state.showHyperedges ? 'Hyperedges: ON' : 'Hyperedges: OFF';
+    };
 
     document.getElementById('btn-zoom-in').onclick = () => zoomAtCursor(1.28, state.stageW * 0.5, state.stageH * 0.5);
     document.getElementById('btn-zoom-out').onclick = () => zoomAtCursor(0.78, state.stageW * 0.5, state.stageH * 0.5);
@@ -3376,14 +3984,28 @@ input[type="range"]::-webkit-slider-thumb {
     setupInteractions();
     try {
       const [g, h] = await Promise.all([apiJson('/api/graph'), apiJson('/api/holonomy')]);
-      state.nodes = g.nodes || []; state.edges = g.edges || []; state.holonomy = h || { loops: [], tensions: [] };
+      state.format = g.format || (g.version === 2 ? 'OM4D02' : 'OM4D01');
+      state.version = g.version || (state.format === 'OM4D02' ? 2 : 1);
+      state.nodes = g.nodes || []; state.edges = g.edges || []; state.hyperedges = g.hyperedges || [];
+      state.holonomy = h || { loops: [], tensions: [] };
+      const bSub = document.getElementById('brand-sub');
+      if (bSub) bSub.textContent = state.version === 2 ? 'Loom OM4D02 Observatory' : 'OM4D01 Pattern Engine';
 
       state.nodeById.clear(); state.nodeBySlug.clear(); state.adjOut.clear(); state.adjIn.clear(); state.adjAll.clear(); state.degMap.clear();
+      state.heById.clear(); state.nodeHeMap.clear();
       let tMin = Infinity, tMax = -Infinity;
       for (const n of state.nodes) {
         state.nodeById.set(n.id, n); state.nodeBySlug.set(n.slug, n);
         state.adjOut.set(n.id, []); state.adjIn.set(n.id, []); state.adjAll.set(n.id, new Set()); state.degMap.set(n.id, 0);
+        state.nodeHeMap.set(n.id, []);
         if (n.t < tMin) tMin = n.t; if (n.t > tMax) tMax = n.t;
+      }
+      for (const he of state.hyperedges) {
+        state.heById.set(he.id, he);
+        for (const nid of (he.members || [])) {
+          if (state.nodeHeMap.has(nid)) state.nodeHeMap.get(nid).push(he);
+          state.degMap.set(nid, (state.degMap.get(nid) || 0) + 1);
+        }
       }
       for (const e of state.edges) {
         if (state.adjOut.has(e.src)) state.adjOut.get(e.src).push(e);
