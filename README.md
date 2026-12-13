@@ -4,6 +4,14 @@
 
 Everything in the engine, CLI, local HTTP explorer, and exported self-verifying graph units is written in Pure Seeded Omega (`OM-2`) compiled by `/home/drakestapleton/omega-mv/seed/out/omc` (`6ac2b1e7...`, zero C, zero `gcc`, zero Python).
 
+## Copy a task for your agent
+
+In the local explorer on port `18140`, choose a pattern and click **Copy agent prompt** in its brief. For a single conflict, open **Conflicts**, search by slug, metric, `#node` or `loop #12`, and copy from the matching row. Nodes, hyperedges, path results, impact reports and Artisan selections have the same controls.
+
+**Preview** shows exactly what will be copied. Select **Investigate only** to request a read-only answer. Historical items and loop candidates always use that mode. Otherwise an eligible prompt asks for an isolated, reversible edit only if the agent confirms a defect. Copying never starts a run. If the browser denies clipboard access, use the selected text and press ⌘C or Ctrl+C.
+
+Prompts include local links and may include private source paths. Paste them into a trusted agent with access to the same projects and explorer. The [verification receipt](docs/evidence/agent-prompts/RECEIPT.md) covers rebuilding the prompt text and checking the live controls.
+
 ## What This Unlocks
 
 - **100% backward-compatible `OM4D02` upgrade:** Existing `OM4D01` binary slabs continue to load, verify CRC-32C, run holonomy, and pass all `43/43` legacy checks untouched, with an explicit verified `om4d migrate` path into `OM4D02`.

@@ -1,0 +1,25 @@
+espec_version 1
+namespace Mind4DPrompts
+axiom_optin 0
+
+# eligible means the selected OM-2 row has data-scope=act.
+# requested means the user did not choose Investigate only.
+# This models promptText's choice of instruction, not the outside agent.
+def includeAction (eligible:Bool) (requested:Bool) : Bool := eligible && requested
+
+theorem read_only_task
+  params (requested:Bool)
+  conclude (includeAction false requested) = false
+  proof bool_cases requested
+end
+
+theorem read_only_override
+  params (eligible:Bool)
+  conclude (includeAction eligible false) = false
+  proof bool_cases eligible
+end
+
+theorem allow_action
+  conclude (includeAction true true) = true
+  proof refl
+end
