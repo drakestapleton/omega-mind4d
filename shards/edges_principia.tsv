@@ -635,14 +635,29 @@ paper:paper583	paper:paper587	depends-on	950	0	doi:10.5281/zenodo.25127322|file:
 paper:paper586	paper:paper588	depends-on	980	0	doi:10.5281/zenodo.25129951|file:/home/drakestapleton/workspace/omega-principia/docs/DIRECTION.md#L68
 paper:paper80	paper:paper588	supports	920	0	doi:10.5281/zenodo.24736819|file:/home/drakestapleton/workspace/omega-principia/README.md#L95
 paper:paper300	paper:paper588	supports	950	0	doi:10.5281/zenodo.24807457|file:/home/drakestapleton/work/omega-coder-20261211-SIDxkJhV/wsp-bind-64/reports/interference.md#L9
-# --- DIRECTION.md Loop-1 Steering, PAUSED #67-#69 & Cross-Pillar Holonomy Tensions ---
+# --- DIRECTION.md Loop-1 Steering, Cortex-Supply Math Active Dependencies & Outreach Freeze ---
 principia:pillar-ym	principia:direction-loop1	depends-on	990	0	file:/home/drakestapleton/workspace/omega-principia/docs/DIRECTION.md#L25
 principia:pillar-bare-silicon	principia:direction-loop1	depends-on	990	0	file:/home/drakestapleton/workspace/omega-principia/docs/DIRECTION.md#L26
 principia:pillar-selfplay-ai	principia:direction-loop1	depends-on	990	0	file:/home/drakestapleton/workspace/omega-principia/docs/DIRECTION.md#L24
-principia:direction-loop1	principia:pillar-timeless-hec	contradicts	950	2	file:/home/drakestapleton/workspace/omega-principia/docs/DIRECTION.md#L38
-principia:direction-loop1	principia:pillar-combinatorics	contradicts	950	2	file:/home/drakestapleton/workspace/omega-principia/docs/DIRECTION.md#L36
-principia:direction-loop1	principia:pillar-number-theory	contradicts	950	2	file:/home/drakestapleton/workspace/omega-principia/docs/DIRECTION.md#L37
-principia:direction-loop1	paper:paper1	contradicts	880	2	file:/home/drakestapleton/workspace/omega-principia/docs/DIRECTION.md#L75
+principia:direction-loop1	principia:outreach-freeze	depends-on	990	0	file:/home/drakestapleton/workspace/omega-principia/docs/DIRECTION.md#L75-L76
+principia:pillar-timeless-hec	principia:cortex-supply-math	supports	950	0	file:/home/drakestapleton/workspace/omega-principia/docs/DIRECTION.md#L38
+principia:pillar-combinatorics	principia:cortex-supply-math	supports	950	0	file:/home/drakestapleton/workspace/omega-principia/docs/DIRECTION.md#L36
+principia:pillar-number-theory	principia:cortex-supply-math	supports	920	0	file:/home/drakestapleton/workspace/omega-principia/docs/DIRECTION.md#L37
+paper:paper20	principia:cortex-supply-math	depends-on	970	0	doi:10.5281/zenodo.24730084|file:/home/drakestapleton/workspace/omega-principia/docs/DIRECTION.md#L38
+paper:paper64	principia:cortex-supply-math	depends-on	990	0	doi:10.5281/zenodo.24729385|file:/home/drakestapleton/work/helix-cortex-m1/omega-helix/proofs/Interference.lean#L128
+paper:paper80	principia:cortex-supply-math	depends-on	970	0	doi:10.5281/zenodo.24736819|file:/home/drakestapleton/workspace/omega-principia/README.md#L95
+paper:paper140	principia:cortex-supply-math	depends-on	960	0	doi:10.5281/zenodo.24754384|file:/home/drakestapleton/workspace/omega-principia/README.md#L155
+paper:paper300	principia:cortex-supply-math	depends-on	990	0	doi:10.5281/zenodo.24807457|file:/home/drakestapleton/work/helix-cortex-m1/omega-helix/proofs/Interference.lean#L199
+principia:cortex-supply-math	principia:direction-loop1	depends-on	980	0	file:/home/drakestapleton/workspace/omega-principia/docs/DIRECTION.md#L21
+principia:cortex-supply-math	cortex:m1-welch-cotrig-bound	depends-on	980	0	doi:10.5281/zenodo.24729385|file:/home/drakestapleton/work/helix-cortex-m1/omega-helix/proofs/Interference.lean#L128
+principia:cortex-supply-math	cortex:m1-rns17-audit	depends-on	980	0	doi:10.5281/zenodo.24807457|file:/home/drakestapleton/work/helix-cortex-m1/omega-helix/proofs/Interference.lean#L199
+principia:cortex-supply-math	cortex:m1-interference-lean	depends-on	970	0	file:/home/drakestapleton/work/helix-cortex-m1/omega-helix/proofs/Interference.lean#L1
+principia:cortex-supply-math	principia:pillar-selfplay-ai	supports	970	0	file:/home/drakestapleton/workspace/omega-principia/docs/DIRECTION.md#L41
+principia:cortex-supply-math	repo:omega-helix	supports	970	0	file:/home/drakestapleton/work/helix-cortex-m1/omega-helix/README.md
+principia:cortex-supply-math	repo:cortex	supports	960	0	file:/home/drakestapleton/workspace/omega-principia/docs/DIRECTION.md#L21
+principia:cortex-supply-math	repo:omega-inspector	supports	960	0	doi:10.5281/zenodo.24730084|file:/home/drakestapleton/workspace/omega-principia/README.md#L38
+paper:paper20	repo:omega-inspector	supports	960	0	doi:10.5281/zenodo.24730084|file:/home/drakestapleton/workspace/omega-principia/README.md#L38
+paper:paper140	repo:omega-inspector	supports	950	0	doi:10.5281/zenodo.24754384|file:/home/drakestapleton/workspace/omega-principia/README.md#L155
 principia:paused-67-69	paper:paper67	contradicts	990	2	file:/home/drakestapleton/workspace/omega-principia/docs/DIRECTION.md#L74
 principia:paused-67-69	paper:paper68	contradicts	990	2	file:/home/drakestapleton/workspace/omega-principia/docs/DIRECTION.md#L74
 principia:paused-67-69	paper:paper69	contradicts	990	2	file:/home/drakestapleton/workspace/omega-principia/docs/DIRECTION.md#L74

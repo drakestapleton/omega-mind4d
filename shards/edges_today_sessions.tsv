@@ -70,7 +70,9 @@ session:claude-3711baa2-interrupted-twin	session:claude-c4be5d75-mv-gates-live	s
 session:claude-c4be5d75-mv-gates-live	repo:omega-mv	supports	950	0	file:/home/drakestapleton/.claude/projects/-home-drakestapleton-aien-dev/c4be5d75-a9cb-53a1-ba3a-0695f014c81f.jsonl
 session:claude-c4be5d75-mv-gates-live	repo:omega-harness	supports	970	0	git:/home/drakestapleton/git/omega-harness.git@66f829b
 session:claude-c4be5d75-mv-gates-live	repo:aienos.com	supports	970	0	git:/home/drakestapleton/git/aienos.com.git@9907eb6b
-session:agy-e3ef8f04-dynamic-ideas-651	session:claude-c4be5d75-mv-gates-live	interferes-with	870	1	git:/home/drakestapleton/git/aienos.com.git@c54cee6f
+session:agy-e3ef8f04-dynamic-ideas-651	receipt:aienos-main-converged	depends-on	950	0	git:/home/drakestapleton/git/aienos.com.git@508905f0
+session:claude-c4be5d75-mv-gates-live	receipt:aienos-main-converged	depends-on	950	0	git:/home/drakestapleton/git/aienos.com.git@508905f0
+receipt:aienos-main-converged	repo:aienos.com	supports	990	0	git:/home/drakestapleton/git/aienos.com.git@508905f0
 session:codex-living-sites	repo:aienos.com	supports	960	0	git:/home/drakestapleton/git/aienos.com.git@4dc7d55c
 session:codex-living-sites	repo:interplane.io	supports	950	0	log:/home/drakestapleton/handoffs/BOARD.md#2026-12-12T13:00:49Z
 session:claude-3584a7aa-aien-supervise	repo:spark-supervisor	supports	960	0	file:/home/drakestapleton/.claude/projects/-home-drakestapleton/3584a7aa-2271-4f49-8125-3875e5f7c55d.jsonl
@@ -83,6 +85,7 @@ session:agy-0fb01d6f-digitalocean-gpu-plan	repo:omega-principia	supports	880	0	f
 session:codex-yang-mills-ym-volume	repo:yang-gb10	supports	970	0	git:/home/drakestapleton/git/yang.git@c03e96c
 session:codex-yang-mills-ym-volume	repo:omega-principia	supports	980	0	git:/home/drakestapleton/git/omega-principia.git@9c049e34
 session:codex-yang-mills-ym-volume	disc:DISC-20261212-010	supports	990	0	doi:10.5281/zenodo.25136494
-session:agy-168dd2c2-discovery-hardening	session:spark-cross-session-drift	interferes-with	900	1	git:/home/drakestapleton/git/omega-harness.git@66f829b
-session:claude-c4be5d75-mv-gates-live	session:spark-cross-session-drift	interferes-with	900	1	git:/home/drakestapleton/git/omega-harness.git@66f829b
-session:agy-e3ef8f04-workspace-hygiene	session:spark-cross-session-drift	contradicts	880	2	log:/home/drakestapleton/handoffs/BOARD.md#2026-12-12T10:37Z
+session:agy-168dd2c2-discovery-hardening	receipt:omega-harness-checkout-synced	depends-on	960	0	git:/home/drakestapleton/git/omega-harness.git@3ccbaa20c417
+session:claude-c4be5d75-mv-gates-live	receipt:omega-harness-checkout-synced	depends-on	960	0	git:/home/drakestapleton/git/omega-harness.git@3ccbaa20c417
+receipt:omega-harness-checkout-synced	repo:omega-harness	supports	990	0	git:/home/drakestapleton/git/omega-harness.git@3ccbaa20c417
+session:agy-e3ef8f04-workspace-hygiene	session:spark-cross-session-drift	contradicts	880	2	file:/home/drakestapleton/.local/state/spark-cleanup/2026-12-12.log

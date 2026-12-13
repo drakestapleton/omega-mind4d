@@ -44,3 +44,8 @@ cortex:m1-interference-lean	cortex:m1-tp-rv50	supports	990	0	file:/home/drakesta
 cortex:m1-interference-lean	cortex:m1-span-gt	supports	970	0	file:/home/drakestapleton/work/helix-cortex-m1/omega-helix/proofs/Interference.lean#L108
 cortex:m1-interference-lean	repo:omega-helix	supports	980	0	file:/home/drakestapleton/work/helix-cortex-m1/omega-helix/proofs/Interference.lean#L1
 cortex:m1-xor-interference	repo:omega-helix	supports	960	0	file:/home/drakestapleton/work/helix-cortex-m1/omega-helix/om/cortex/predict.om#L2
+# --- P7 Audited Valid Mathematical Bridges (Principia -> Cortex M1; 5 naive TF-IDF false positives rejected) ---
+paper:paper494	cortex:m1-rns17-audit	supports	960	0	doi:10.5281/zenodo.24950450|file:/home/drakestapleton/workspace/omega-principia/docs/index.html
+paper:paper287	cortex:m1-rns17-audit	supports	930	0	doi:10.5281/zenodo.24803608|file:/home/drakestapleton/workspace/omega-principia/docs/index.html
+paper:paper293	cortex:m1-rns17-audit	supports	930	0	doi:10.5281/zenodo.24804634|file:/home/drakestapleton/workspace/omega-principia/docs/index.html
+paper:paper191	cortex:m1-welch-cotrig-bound	supports	920	0	doi:10.5281/zenodo.24768119|file:/home/drakestapleton/workspace/omega-principia/docs/index.html
