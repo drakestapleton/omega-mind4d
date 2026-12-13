@@ -311,15 +311,44 @@ kill "$HTTP_PID" >/dev/null 2>&1 || true
 wait "$HTTP_PID" >/dev/null 2>&1 || true
 HTTP_PID=""
 
-# 8. Formal Lean 4 gate (0 sorry, 0 native_decide, standard core axioms only)
-if timeout --kill-after=10s 120s lean -DwarningAsError=true "$REPO_ROOT/proofs/Mind4DLaw.lean" > "$TMPD/lean.out" 2>&1; then
-  if ! grep -Eq 'sorryAx|ofReduceBool|trustCompiler' "$TMPD/lean.out"; then
-    ok "Lean 4.36.0 proofs/Mind4DLaw.lean PASS (-DwarningAsError=true, 0 sorry, 0 native_decide, std axioms)"
+# 8. Native Zero-Lean Evidentia OMEV01 formal proof gate (unforked omega-evidentia, PATH=/usr/bin:/bin, 0 axioms)
+EV_BIN="/home/drakestapleton/workspace/omega-evidentia/build"
+if [ -x "$EV_BIN/evidentia_frontend" ] && [ -x "$EV_BIN/evidentia_kernel" ]; then
+  if env PATH=/usr/bin:/bin "$EV_BIN/evidentia_frontend" emit "$REPO_ROOT/proofs/mind4d_laws.espec" "$TMPD/reemit.omev" "$TMPD/reemit_unused.lean" > "$TMPD/ev_emit.out" 2>&1 \
+     && cmp -s "$REPO_ROOT/proofs/mind4d_laws.omev" "$TMPD/reemit.omev"; then
+    ok "Evidentia OMEV01 bit-exact deterministic emit from proofs/mind4d_laws.espec (zero-Lean PATH)"
   else
-    bad "Lean 4 banned axiom found in proofs/Mind4DLaw.lean"
+    bad "Evidentia OMEV01 emit or bit-exact parity failed: $(cat "$TMPD/ev_emit.out" 2>/dev/null || true)"
   fi
+
+  if env PATH=/usr/bin:/bin "$EV_BIN/evidentia_kernel" --verify "$REPO_ROOT/proofs/mind4d_laws.omev" > "$TMPD/ev_kern.out" 2>&1 \
+     && grep -q "EVIDENTIA_KERNEL_VERIFY: PASS" "$TMPD/ev_kern.out" \
+     && grep -q "used_axioms=NONE" "$TMPD/ev_kern.out"; then
+    ok "Evidentia OMEV01 kernel verify PASS (19/19 thms, used_axioms=NONE, zero-Lean PATH)"
+  else
+    bad "Evidentia OMEV01 kernel verify failed: $(cat "$TMPD/ev_kern.out" 2>/dev/null || true)"
+  fi
+
+  cat <<'EOF' > "$TMPD/neg_broken.espec"
+espec_version 1
+namespace Mind4DNegCtrl
+axiom_optin 0
+
+theorem broken_backward_allowed
+  params (t1:Int) (t2:Int)
+  assume h1 : t2 <= t1 - 1
+  conclude t1 <= t2
+  proof farkas 0 1
+end
+EOF
+  env PATH=/usr/bin:/bin "$EV_BIN/evidentia_frontend" emit "$TMPD/neg_broken.espec" "$TMPD/neg_broken.omev" "$TMPD/neg_broken.lean" >/dev/null 2>&1 || true
+  expect_rc "NC-215: Evidentia kernel refuses broken backward-time theorem fail-closed" 76 env PATH=/usr/bin:/bin "$EV_BIN/evidentia_kernel" --verify "$TMPD/neg_broken.omev"
+
+  cp "$REPO_ROOT/proofs/mind4d_laws.omev" "$TMPD/tamper.omev"
+  node -e 'const fs=require("fs");const b=fs.readFileSync(process.argv[1]);b[64]^=1;fs.writeFileSync(process.argv[1],b);' "$TMPD/tamper.omev"
+  expect_rc "NC-216: Evidentia kernel refuses 1-bit tampered OMEV01 proof fail-closed" 74 env PATH=/usr/bin:/bin "$EV_BIN/evidentia_kernel" --verify "$TMPD/tamper.omev"
 else
-  bad "Lean 4 proofs/Mind4DLaw.lean failed"
+  bad "unforked omega-evidentia binaries missing at $EV_BIN"
 fi
 
 printf '\nOM4D02_SUMMARY: pass=%d fail=%d\n' "$PASS" "$FAIL"

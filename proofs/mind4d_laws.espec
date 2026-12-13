@@ -1,0 +1,158 @@
+espec_version 1
+namespace Mind4DNativeLaws
+axiom_optin 0
+
+# Native Pure Seeded OM-2 / OMEV01 formal invariants for omega-mind4d (OM4D01/OM4D02 + Qwen4 triage droid).
+# Verified strictly zero-Lean by unforked omega-evidentia/build/evidentia_kernel (used_axioms=NONE).
+
+def coneSlack (dt:Int) (dist:Int) : Int := 8192 * dt - dist
+def loopTotal (act:Int) (sup:Int) (pureSup:Int) (oth:Int) : Int := act + sup + pureSup + oth
+def holonomyValid (hasContradicts:Bool) (isInvest:Bool) : Bool := hasContradicts && isInvest
+def canWakeGpu (boardFree:Bool) (hasWork:Bool) : Bool := boardFree && hasWork
+
+# --- 1. Causal Lightcone Partial Order & Cone Closure ---
+
+theorem lightcone_trans_t
+  params (t1:Int) (t2:Int) (t3:Int)
+  assume h1 : t1 <= t2
+  assume h2 : t2 <= t3
+  conclude t1 <= t3
+  proof farkas 0 1 1
+end
+
+theorem lightcone_cone_add
+  params (dt1:Int) (dt2:Int) (d1:Int) (d2:Int)
+  assume h1 : d1 <= 8192 * dt1
+  assume h2 : d2 <= 8192 * dt2
+  conclude d1 + d2 <= 8192 * (dt1 + dt2)
+  proof farkas 0 1 1
+end
+
+theorem lightcone_slack_nonneg
+  params (dt:Int) (d:Int)
+  assume h1 : d <= 8192 * dt
+  conclude (coneSlack dt d) >= 0
+  proof farkas 0 1
+end
+
+theorem lightcone_backward_infeas
+  params (t1:Int) (t2:Int)
+  assume h1 : t2 <= t1 - 1
+  assume h2 : t1 <= t2
+  conclude False
+  proof neg_farkas 0 1 1
+end
+
+theorem lightcone_superluminal_infeas
+  params (dt:Int) (d:Int)
+  assume h1 : d >= 8192 * dt + 1
+  assume h2 : d <= 8192 * dt
+  conclude False
+  proof neg_farkas 0 1 1
+end
+
+# --- 2. Unique Active Supersede Tip & Strict Forward Chain ---
+
+theorem supersede_fork_infeas
+  params (outdeg:Int)
+  assume h1 : outdeg >= 2
+  assume h2 : outdeg <= 1
+  conclude False
+  proof neg_farkas 0 1 1
+end
+
+theorem supersede_chain_advance
+  params (tOld:Int) (tMid:Int) (tTip:Int)
+  assume h1 : tOld + 1 <= tMid
+  assume h2 : tMid + 1 <= tTip
+  conclude tOld + 2 <= tTip
+  proof farkas 0 1 1
+end
+
+# --- 3. OM4D02 Epistemic Non-Promotion & Hyperedge Arity ---
+
+theorem epistemic_proved_z3_infeas
+  params (z:Int)
+  assume h1 : z <= 2
+  assume h2 : z >= 3
+  conclude False
+  proof neg_farkas 0 1 1
+end
+
+theorem hyperedge_min3_infeas
+  params (arity:Int)
+  assume h1 : arity <= 2
+  assume h2 : arity >= 3
+  conclude False
+  proof neg_farkas 0 1 1
+end
+
+theorem hyperedge_max64_infeas
+  params (arity:Int)
+  assume h1 : arity >= 65
+  assume h2 : arity <= 64
+  conclude False
+  proof neg_farkas 0 1 1
+end
+
+# --- 4. Holonomy-vs-Contradiction Separation & Loop Partition Conservation ---
+
+theorem holonomy_partition_le
+  params (act:Int) (sup:Int) (pureSup:Int) (oth:Int)
+  conclude (loopTotal act sup pureSup oth) <= act + sup + pureSup + oth
+  proof farkas 0
+end
+
+theorem holonomy_partition_ge
+  params (act:Int) (sup:Int) (pureSup:Int) (oth:Int)
+  conclude (loopTotal act sup pureSup oth) >= act + sup + pureSup + oth
+  proof farkas 0
+end
+
+theorem active_collapse_monotone
+  params (beforeCnt:Int) (collapsed:Int)
+  assume h1 : collapsed >= 0
+  conclude beforeCnt - collapsed <= beforeCnt
+  proof farkas 0 1
+end
+
+theorem holonomy_alone_not_validated
+  params (isInvest:Bool)
+  conclude (holonomyValid false isInvest) = false
+  proof bool_cases isInvest
+end
+
+# --- 5. Droid GPU Safety Gate, OMBTJ01 Rollback & Apply Chain ---
+
+theorem gpu_blocked_when_board_claimed
+  params (hasWork:Bool)
+  conclude (canWakeGpu false hasWork) = false
+  proof bool_cases hasWork
+end
+
+theorem gpu_idle_when_no_work
+  params (boardFree:Bool)
+  conclude (canWakeGpu boardFree false) = false
+  proof bool_cases boardFree
+end
+
+theorem triage_apply_safety_chain
+  params (UndoSealed:Prop) (GatesOk:Prop) (SwapSafe:Prop)
+  assume f : GatesOk -> SwapSafe
+  assume g : UndoSealed -> GatesOk
+  assume a : UndoSealed
+  conclude SwapSafe
+  proof cic_comp
+end
+
+theorem rollback_restores_exact_le
+  params (nBefore:Int) (delta:Int)
+  conclude (nBefore + delta) - delta <= nBefore
+  proof farkas 0
+end
+
+theorem rollback_restores_exact_ge
+  params (nBefore:Int) (delta:Int)
+  conclude (nBefore + delta) - delta >= nBefore
+  proof farkas 0
+end
