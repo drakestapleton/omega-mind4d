@@ -623,8 +623,11 @@ paper:paper577	paper:paper578	depends-on	980	0	basis=citation|doi:10.5281/zenodo
 paper:paper578	paper:paper579	depends-on	980	0	basis=citation|doi:10.5281/zenodo.25027935|file:/home/drakestapleton/workspace/omega-principia/docs/DIRECTION.md#L59
 paper:paper579	paper:paper582	depends-on	980	0	basis=citation|doi:10.5281/zenodo.25029941|file:/home/drakestapleton/workspace/omega-principia/docs/DIRECTION.md#L62
 paper:paper582	disc:DISC-20261212-010	depends-on	960	0	basis=code-proof|file:/home/drakestapleton/handoffs/DISCOVERY-BOARD.md#L49
-disc:DISC-20261212-010	paper:paper589	proves	990	0	basis=code-proof|doi:10.5281/zenodo.25136494|file:/home/drakestapleton/handoffs/DISCOVERY-BOARD.md#L50
-principia:pillar-ym	paper:paper589	depends-on	980	0	doi:10.5281/zenodo.25136494|file:/home/drakestapleton/handoffs/DISCOVERY-BOARD.md#L50
+disc:DISC-20261212-010	paper:ym-volume-25136494	proves	990	0	basis=code-proof|doi:10.5281/zenodo.25136494|file:/home/drakestapleton/handoffs/DISCOVERY-BOARD.md#L50
+principia:pillar-ym	paper:ym-volume-25136494	depends-on	980	0	doi:10.5281/zenodo.25136494|file:/home/drakestapleton/handoffs/DISCOVERY-BOARD.md#L50
+principia:pillar-timeless-hec	paper:paper589	depends-on	900	0	doi:10.5281/zenodo.25138329|file:/home/drakestapleton/workspace/omega-principia/docs/library.json
+principia:pillar-bare-silicon	paper:paper590	depends-on	900	0	doi:10.5281/zenodo.25139353|file:/home/drakestapleton/workspace/omega-principia/docs/library.json
+principia:pillar-bare-silicon	paper:paper591	depends-on	900	0	doi:10.5281/zenodo.25147237|file:/home/drakestapleton/workspace/omega-principia/docs/library.json
 # --- Bare-Silicon & Closed-Loop AI Loop-1 Lineage (#8, #9, #10, #300, #571, #580-#588) ---
 paper:paper9	paper:paper572	supports	700	0	basis=thematic|doi:10.5281/zenodo.24974107|file:/home/drakestapleton/workspace/omega-principia/docs/DIRECTION.md#L52
 paper:paper9	paper:paper580	supports	700	0	basis=thematic|doi:10.5281/zenodo.25029583|file:/home/drakestapleton/workspace/omega-principia/docs/DIRECTION.md#L60
