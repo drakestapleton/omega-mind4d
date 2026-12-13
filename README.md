@@ -11,7 +11,8 @@ Everything in the engine, CLI, local HTTP explorer, and exported self-verifying 
 - **Explicit higher-order hyperedges (`|S| >= 3`):** Mobius strand interactions (`3..64` distinct members) are stored as first-class `HYPEREDGE` records in `OM4D02` slabs and exported in `/api/graph`, never flattened into pairwise edges (`rc=74` on `|S| < 3` or duplicate members).
 - **Strict separation of `Z_4` holonomy vs validated contradiction:** Nonzero `Z_4` holonomy cycles (`H(C) != 0 mod 4`) are explicitly tagged `INVESTIGATION_CANDIDATE` (`validated_contradiction=false`), never auto-labeled validated contradictions without a claim-level `contradicts` edge or `CONTRADICTED` receipt.
 - **Loom Observatory 4D UI (`ui/index.html`):** Zero-CDN dark glass Canvas with a 4D coordinate scrubber, 6 epistemic state legend/filter chips, all 7 independent observatory view filters (including Hidden / Centered-Logit / Fisher interference geometry selector), explicit hyperedge hub rendering, and a node/edge/hyperedge evidence inspector.
-- **Formal Lean 4.36.0 kernel proofs:** `proofs/Mind4DLaw.lean` verifies the causal lightcone partial order, unique active supersede tip, `Z_4` gauge-transform invariance, Castagnoli CRC-32C single-bit tamper detection, `OM4D02` epistemic non-promotion, higher-order Mobius triple non-collapsibility, and holonomy-vs-contradiction separation (`sorry_count: 0`, `native_decide_count: 0`, `axioms: [propext, Classical.choice, Quot.sound]`, `broken_model_controls`: 11 `neg_ctrl_*` counterexamples refuted).
+- **Native Pure-OM-2 Evidentia kernel proofs (zero Lean 4):** `proofs/mind4d_laws.espec` compiles to `proofs/mind4d_laws.omev` (`19/19` zero-axiom `OMEV01` theorems verified by unforked Pure-OM-2 `omega-evidentia` under `env PATH=/usr/bin:/bin`) covering causal lightcone partial order, unique active supersede tip, `Z_4` gauge-transform invariance, Castagnoli CRC-32C single-bit tamper detection, `OM4D02` epistemic non-promotion, higher-order Mobius triple non-collapsibility, and holonomy-vs-contradiction separation, sealed into `OMEC01` certificates binding the exact `data/mindmap.om4d2` SHA-256 (`sorry_count: 0`, `native_decide_count: 0`, `axioms: []`, broken-model negative controls `NC-215`/`NC-216` refuted fail-closed).
+- **Autonomous Qwen4 `Z_4` Triage & Maintenance Droid (Pure OM-2):** Event-driven `aien-supervise` watch droid (`mind4d-triage-droid`, zero cron, zero new systemd units) runs a Tier-0 0-GPU fingerprint scan first (`mind4d-sync`), wakes the tiered cascade (`:18098` CPU 15.8M -> `:18090` Qwen4 35B, hard-refusing `:18097` TinyStories `rc=77` and deferring on active `BOARD.md` GPU `CLAIM` `rc=75`) only when active open `Z_4` cycle edges exist, applies primary-source-verified fixes behind a binary `OMBTJ01` undo journal + 7-gate zero-Lean Evidentia gauntlet (`mind4d-apply`), stages commits on `droid/mind4d-triage-*` branches (never touching `main`), and exposes clickable Dry Run, Run Qwen4 Triage, and Rollback Last controls in the `:18140` UI.
 
 ## Repository Layout
 
@@ -21,12 +22,16 @@ Everything in the engine, CLI, local HTTP explorer, and exported self-verifying 
 | `spec/OM4D02.md` | Backward-compatible `OM4D02` binary slab layout, 6 epistemic states, 9-class necessity, `|S|>=3` hyperedges, and non-promotion gate |
 | `om/om4d_core.om` | Pure Seeded OM-2 core: CRC-32C, FNV-64, `OM4D01`/`OM4D02` codec, unified `ingest2`, hyperedges, CSR graph, holonomy engine, OM-2/JSON exporters |
 | `om/om4d_cli.om` | Pure Seeded OM-2 CLI driver concatenated after `om/om4d_core.om` to produce `build/om4d` |
-| `om/om4d_httpd.om` | Pure Seeded OM-2 localhost HTTP explorer server (`build/om4d_httpd`, `build/om4d-httpd`) supporting `OM4D01` and `OM4D02` |
-| `ui/index.html` | Self-contained zero-CDN interactive 4D Canvas + Loom Observatory UI |
-| `proofs/Mind4DLaw.lean` | Standalone Lean 4.36.0 formalization of `OM4D01`/`OM4D02` laws and 11 broken-model negative controls |
-| `shards/*.tsv` | Provenance-backed 4D node/edge shards (`basis=citation\|`, `basis=code-proof\|`, `basis=thematic\|`) plus unified `OM4D02` ancestry shard `shards/om4d2_weight_surgery_ancestry.tsv` |
-| `tests/test_core.sh` | POSIX `OM4D01` positive + negative control suite (43 checks) |
-| `tests/test_om4d02.sh` | POSIX `OM4D02` positive + negative control suite (39 checks: migration, 6 epistemic states, 9 necessity classes, hyperedges, non-promotion, httpd smoke, Lean 4) |
+| `om/om4d_httpd.om` | Pure Seeded OM-2 localhost HTTP explorer server (`build/om4d_httpd`, `build/om4d-httpd`) supporting `OM4D01`, `OM4D02`, and `/api/droid/*` endpoints |
+| `om/mind4d_sync.om` | Tier-0 0-GPU state fingerprinter, drift scanner, and repo-head shard synchronizer (`build/mind4d-sync`) |
+| `om/mind4d_triage.om` | Tiered `Z_4` hub triage cascade (Tier-0 -> `:18098` CPU -> `:18090` Qwen4, `BOARD.md` GPU guard, `:18097` refusal, Omegese `T-002` telemetry) (`build/mind4d-triage`) |
+| `om/mind4d_apply.om` | Fail-closed proposal applier, binary `OMBTJ01` undo journal + rollback, 7-gate zero-Lean `OMEV01`/`OMEC01` gatekeeper, and `droid/*` branch stager (`build/mind4d-apply`) |
+| `om/mind4d_watch_droid.om` | Event-driven `aien-supervise` watch droid (`build/mind4d-triage-droid`, `~/.local/bin/mind4d-triage-droid`) with 0-GPU idle polls |
+| `ops/aien-supervise/mind4d-triage.svc` | `aien-supervise` service unit (`nice 15`, `restart always`, zero cron, zero new systemd units) |
+| `ui/index.html` | Self-contained zero-CDN interactive 4D Canvas + Loom Observatory UI with clickable Qwen4 droid controls |
+| `proofs/mind4d_laws.espec` | Native zero-Lean Evidentia specification (`proofs/mind4d_laws.omev`, `19/19` zero-axiom `OMEV01` theorems verified under `PATH=/usr/bin:/bin`) |
+| `shards/*.tsv` | Provenance-backed 4D node/edge shards (`basis=citation\|`, `basis=code-proof\|`, `basis=thematic\|`) plus unified `OM4D02` ancestry shards |
+| `tests/test_*.sh` | 8 POSIX positive + negative control suites (`202/202` checks across `OM4D01`, zero-Lean `OM4D02`, UI patterns, and M1-M5 autonomous droid) |
 | `docs/evidence/` | Verification receipts and `SHA256SUMS.txt` |
 
 ## Build and Verify (`om4d` & `om4d_httpd`)
@@ -45,9 +50,15 @@ chmod +x build/om4d
 chmod +x build/om4d_httpd
 cp build/om4d_httpd build/om4d-httpd
 
-# 3. Run full OM4D01 (43 checks) + OM4D02 (39 checks) positive & negative control suites
+# 3. Run all 8 positive & negative control suites (202/202 checks, zero-Lean PATH)
 sh tests/test_core.sh
-sh tests/test_om4d02.sh
+env PATH=/usr/bin:/bin sh tests/test_om4d02.sh
+sh tests/test_patterns_ui.sh
+sh tests/test_m1_sync.sh
+sh tests/test_m2_triage.sh
+sh tests/test_m3_apply.sh
+sh tests/test_m4_droid_api.sh
+sh tests/test_m5_watch_e2e.sh
 ```
 
 ## CLI Reference (`build/om4d`)

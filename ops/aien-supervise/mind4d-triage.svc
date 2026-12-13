@@ -1,0 +1,10 @@
+# Pure Seeded OM-2 omega-mind4d Maintenance & Qwen4 Z_4 Hub Triage Droid
+# Zero cron, zero new systemd units, zero Lean 4, Tier-0 0-GPU idle watch.
+exec /home/drakestapleton/.local/bin/mind4d-triage-droid --watch 5000 /home/drakestapleton/workspace/omega-mind4d
+dir /home/drakestapleton/workspace/omega-mind4d
+restart always
+backoff 5 300
+nice 15
+umask 0022
+env HOME=/home/drakestapleton USER=drakestapleton LOGNAME=drakestapleton LANG=en_US.utf8
+env PATH=/home/drakestapleton/.local/bin:/usr/local/bin:/usr/bin:/bin
