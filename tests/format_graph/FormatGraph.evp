@@ -1,0 +1,40 @@
+; In the finite queue model, a clean gate needs zero holds, stages and tests.
+def FormatGraph.Clear (forall h Nat (forall s Nat (forall t Nat Prop)))
+  (fun h Nat (fun s Nat (fun t Nat
+    (forall P Prop
+      (forall use (forall u (Eq@1 Nat h 0)
+        (forall v (Eq@1 Nat s 0) (forall w (Eq@1 Nat t 0) P))) P)))))
+
+theorem FormatGraph.empty (FormatGraph.Clear 0 0 0)
+  by exact (fun P Prop (fun use (forall a (Eq@1 Nat 0 0)
+    (forall b (Eq@1 Nat 0 0) (forall c (Eq@1 Nat 0 0) P)))
+    (use (Count.same 0) (Count.same 0) (Count.same 0))))
+
+theorem FormatGraph.noHold
+  (forall h Nat (forall s Nat (forall t Nat
+    (forall x (FormatGraph.Clear h s t) (Eq@1 Nat h 0)))))
+  by intro h intro s intro t intro x exact
+    (x (Eq@1 Nat h 0) (fun a (Eq@1 Nat h 0)
+      (fun b (Eq@1 Nat s 0) (fun c (Eq@1 Nat t 0) a))))
+
+theorem FormatGraph.noStage
+  (forall h Nat (forall s Nat (forall t Nat
+    (forall x (FormatGraph.Clear h s t) (Eq@1 Nat s 0)))))
+  by intro h intro s intro t intro x exact
+    (x (Eq@1 Nat s 0) (fun a (Eq@1 Nat h 0)
+      (fun b (Eq@1 Nat s 0) (fun c (Eq@1 Nat t 0) b))))
+
+theorem FormatGraph.noTest
+  (forall h Nat (forall s Nat (forall t Nat
+    (forall x (FormatGraph.Clear h s t) (Eq@1 Nat t 0)))))
+  by intro h intro s intro t intro x exact
+    (x (Eq@1 Nat t 0) (fun a (Eq@1 Nat h 0)
+      (fun b (Eq@1 Nat s 0) (fun c (Eq@1 Nat t 0) c))))
+
+theorem FormatGraph.recount
+  (forall a Nat (forall b Nat (forall c Nat
+    (Eq@1 Nat (Count.plus (Count.plus a b) c) (Count.plus a (Count.plus b c))))))
+  by intro a intro b intro c exact (Count.assoc a b c)
+theorem FormatGraph.grouping (Eq@1 Nat (Count.plus 1 (Count.plus 1 (Count.plus 1 (Count.plus 1 1)))) 5) by rfl
+theorem FormatGraph.graph (Eq@1 Nat (Count.plus 2 4) 6) by rfl
+theorem FormatGraph.slug (Eq@1 Nat (Count.plus 4 118) 122) by rfl

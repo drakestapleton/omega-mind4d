@@ -1,0 +1,3 @@
+repo	head	path	slab_sha256	declared_root	kernel_rc	payload_mutant_rc	root_mutant_rc	result
+alpha	aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa	proofs/test.omev2	1111111111111111111111111111111111111111111111111111111111111111	2222222222222222222222222222222222222222222222222222222222222222	0	74	74	REPLAYED
+-	-	-	-	-	1	1	0	END

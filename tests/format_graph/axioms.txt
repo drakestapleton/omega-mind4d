@@ -1,0 +1,10 @@
+'FormatGraph.order' depends on axioms: [propext]
+'FormatGraph.repeated' depends on axioms: [propext]
+'FormatGraph.fold' depends on axioms: [propext]
+'FormatGraph.holdWins' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FormatGraph.noEarlyExit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FormatGraph.holdCannotClear' depends on axioms: [propext]
+'FormatGraph.capacity' depends on axioms: [propext, Quot.sound]
+'FormatGraph.slugFits' depends on axioms: [propext, Quot.sound]
+'FormatGraph.oriented' does not depend on any axioms
+'FormatGraph.wrong' does not depend on any axioms

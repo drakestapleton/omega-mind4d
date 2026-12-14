@@ -1,0 +1,10 @@
+repo	head	path	line	magic	class	owner	change	action	target
+alpha	aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa	-	0	-	head	-	NONE	INDEX	-
+alpha	aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa	src/one.om	1	OMEV02	literal	proofs	SAME	TRACK	-
+alpha	aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa	src/one.om	2	OMAA01	literal	alpha	RENAME	STAGE	OMAA02
+alpha	aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa	src/two.om	3	OMAA01	source	alpha	RENAME	QUARANTINE	-
+beta	bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb	-	0	-	head	-	NONE	INDEX	-
+beta	bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb	src/three.om	1	OMAA01	literal	alpha	RENAME	STAGE	OMAA02
+beta	bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb	src/three.om	2	OMBB01	literal	beta	ADDED	TEST	-
+beta	bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb	src/three.om	3	OMCC01	literal	-	UNLISTED	REPORT	-
+-	-	-	2	6	end	-	NONE	END	-
