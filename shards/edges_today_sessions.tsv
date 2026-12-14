@@ -119,3 +119,5 @@ note:flint-18310-openai-codex-absent	session:p6-aien-manager-router-fix-20261213
 session:claude-office-aien-econnrefused	session:p6-aien-manager-router-fix-20261213	supersedes	980	1	file:/home/drakestapleton/.local/state/aien-manager/run.log|file:/home/drakestapleton/.local/state/aien-manager/aien-manager.bak-20261213
 session:spark-cross-session-drift	session:p6-spark-class8-reclaim-20261213	supersedes	980	1	file:/tmp/hive-verify-rm.log|file:/home/drakestapleton/archive/agent-work/hive-20261213.tar.zst
 session:agy-e3ef8f04-workspace-hygiene	session:p6-spark-class8-reclaim-20261213	supports	960	0	file:/tmp/hive-verify-rm.log|file:/home/drakestapleton/archive/agent-work/hive-20261213.tar.zst
+# --- GitHub aien-dev Retirement & mm:github-tidy-up Supersession (2026-12-14, Drake confirmed only drakestapleton exists) ---
+note:forge-interplane-git-first	receipt:github-aien-dev-retired-20261214	supports	960	0	file:/home/drakestapleton/.gemini/config/skills/aien-repositories/SKILL.md#L14|file:/home/drakestapleton/workspace/omega-harness/rules/CORE_BELIEFS.md#L3
