@@ -1,0 +1,16 @@
+PASS: omega-inspector --strict CLEAN on om/artisan_slab.om (eager_bounds=0)
+PASS: compiled om/artisan_slab.om via pinned omc (118076 bytes)
+PASS: artisan-slab generated OM4D02 + JSON + Studio manifest (ARTISAN_SLAB_OK nodes=37 edges=36 hyperedges=2 gb_pts=75 cpu_pts=75 a8_rej=7 a9s_rej=6 a9n_rej=8)
+PASS: deterministic bit-exact parity for shards/artisan_a0_a10.om4d and data/artisan_surface.json
+PASS: om4d verify passed on shards/artisan_a0_a10.om4d
+PASS: Omega Studio bridge manifest verified (5/5 artifacts SHA-256 bit-exact)
+PASS: live :18140 returned HTTP 200 on /, /api/gaps, /api/artisan/surface, /api/graph
+PASS: live /api/gaps confirms CRC PASS, 593 papers preserved, 1249 total nodes (>=1079), 6 rejected archive nodes
+PASS: live /api/artisan/surface serves verified GB10_156M (3/50/21), CPU_15.8M (12/48/14), and 3 A9 winners
+PASS: live /api/graph exposes merged Artisan operations, discoveries, and failure archive nodes
+PASS: NEG1: tampered OMLS01 refused fail-closed by artisan-slab (rc=73)
+PASS: NEG2: UNMEASURED fallback guard verified in UI and unmeasured test point absent from measured JSON
+PASS: NEG3: zero external CDNs, trackers, or iframes in ui/index.html
+PASS: existing test_patterns_ui.sh regression passed (SUMMARY: PASS=131 FAIL=0)
+GATE_A10_MIND4D_SUMMARY pass=14 fail=0
+ARTISAN_A10_MIND4D_PASS

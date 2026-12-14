@@ -1,0 +1,45 @@
+PASS: omega-inspector --strict om/om4d_core.om CLEAN (reg_over=0, decl_after_fn=0)
+PASS: omega-inspector --strict om/om4d_cli.om CLEAN (reg_over=0, decl_after_fn=0)
+PASS: omega-inspector --strict combined unit CLEAN (decl_after_fn=0)
+PASS: omc compiled build/om4d (238568 bytes)
+PASS: init empty slab
+PASS: exact OM4D01\0\0 magic bytes (4f 4d 34 44 30 31 00 00)
+PASS: verify empty slab
+PASS: export-om empty slab
+PASS: omega-inspector empty exported .om CLEAN
+PASS: empty exported .om compile + parity PASS
+PASS: multi-shard ingest with cross-shard slugs
+PASS: idempotent re-ingest preserves exact slab SHA-256 (45d0639db05a0fa71cbd39033da554da5dca93d9b4d5ecca59c2c69ddaffdbac)
+PASS: add-node node:flat_a
+PASS: add-node node:flat_b
+PASS: add-node node:flat_c
+PASS: add-link by numeric ID + 2-cycle tension
+PASS: verify 10-node 12-edge slab
+PASS: stats summary
+PASS: find case-insensitive substring
+PASS: cone backward causal closure (idea:root, note:arch)
+PASS: path shortest logic chain (3 hops)
+PASS: path unreachable returns PATH none
+PASS: impact active_tip + forward causal cascade
+PASS: holonomy detects nonzero 2-cycle & 4-cycles while flat 2+2=0 triangle stays zero
+PASS: holonomy detects frustrated 3-way contradiction triangle (nz_c3=1, h=2)
+PASS: export-json valid snapshot
+PASS: omega-inspector --strict exported .om unit CLEAN
+PASS: export-om compiled & bit-exact parity PASS (hol_fnv=6786d80d62a5da6d parity_fnv=624efb3f9098e1cd)
+PASS: NC1: 1-bit flip in header refused by CRC-32C
+PASS: NC2: 1-bit flip in node record refused by CRC-32C
+PASS: NC3: 1-bit flip in edge record refused by CRC-32C
+PASS: NC4: 1-bit flip in string pool refused by payload CRC-32C
+PASS: NC5: trailing byte refused by exact slab framing
+PASS: NC6: backward-time depends-on (t=30 -> t=10) refused fail-closed
+PASS: NC7: equal-time depends-on (t=40 -> t=40) refused fail-closed
+PASS: NC8: backward-time supersedes refused fail-closed
+PASS: NC9: forked supersedes outdegree>1 refused fail-closed
+PASS: NC10: superluminal lightcone jump (d3 > 8192*dt) refused fail-closed
+PASS: NC11: same-epoch causal cycle refused fail-closed
+PASS: NC12: self-loop refused fail-closed
+PASS: NC13: tampered exported .om unit fails parity self-check
+PASS: NC14: malformed TSV header refused fail-closed
+PASS: slab unchanged after failed ingest
+
+SUMMARY: pass=43 fail=0

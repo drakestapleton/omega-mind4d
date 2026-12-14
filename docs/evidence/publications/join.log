@@ -1,0 +1,21 @@
+Lean (version 4.33.1, aarch64-unknown-linux-gnu, commit 819816b2e0a3bf405af45ae5c7af2491d8f5bee6, Release)
+935d83081c9c5c2ff04abfb80f323531195b367c6bc42b45b805e50b550ceb33
+9e58ad6af8e537c7f14d868b053ce4c66d74528d5921daf1f741e5301b556735
+a660e71cdff2f96a90afdcac826ab643e9eb45d270e970b9facb5808020f60dc
+1e6c77fa3f57099604db38995aaa41b83a965087994534b1a4f514f8f82a827a  proofs/PublicationJoin.lean
+'PublicationJoin.hit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PublicationJoin.skip' depends on axioms: [propext, Quot.sound]
+'PublicationJoin.result_doi' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PublicationJoin.same_number_different_records' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PublicationJoin.partition' depends on axioms: [propext, Quot.sound]
+'PublicationJoin.linked_le_attached' depends on axioms: [propext, Quot.sound]
+'PublicationJoin.duplicate_printed_is_not_a_key' does not depend on any axioms
+'PublicationJoin.linked_does_not_cover_library' does not depend on any axioms
+9de3b0cd5f512993bb8d13cc49357de4342cc477deddd118b48e21cf49ea91d2  build/pub/PublicationJoin.ndjson
+OMEV02_INGEST_OK names=9510 levels=45 lvl_lists=2136 exprs=82680 decls=1701 blobs=38099 bytes=2423352 feature_mask=0xff axiom_mask=0x7 slab_merkle_root=c7740d81b8374696155c29eb84d09ed2091a86d66ea386205e9bf36eddfd3036 payload_sha256=bb80471fba60e15a3a1e88bba19730e031ca308a635eb8336350fd637c7ee634
+fa0f8d86e3cb0fd47e5ee146e6c401bd27630c37954d9ac3b0b271e77d285df3  build/pub/PublicationJoin.omev2
+OMEV02_KERNEL_V2_PASS profile=1 decls=1701 slab_merkle_root=c7740d81b8374696155c29eb84d09ed2091a86d66ea386205e9bf36eddfd3036 payload_sha256=bb80471fba60e15a3a1e88bba19730e031ca308a635eb8336350fd637c7ee634 kernel_sha256=a660e71cdff2f96a90afdcac826ab643e9eb45d270e970b9facb5808020f60dc io_mode=mapnew axiom_mask=7 declared_axioms=propext,Quot.sound,Classical.choice
+OMEV02_KERNEL_V2_REJECT rc=73
+no_axioms=73
+OMEV02_KERNEL_V2_REJECT rc=74
+wrong_root=74

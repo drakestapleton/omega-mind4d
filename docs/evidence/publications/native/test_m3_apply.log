@@ -1,0 +1,12 @@
+PASS: omega-inspector --strict CLEAN on om/mind4d_apply.om (call_cycles=0, reg_over=0)
+PASS: compiled Pure-OM-2 build/mind4d-apply via pinned omc
+PASS: KEEP_GENUINE_OPEN-only proposals cleanly return APPLY_NOOP
+PASS: Full apply PASS: built-in SHA-256 bit-exact, 1089 M9/A10 nodes preserved, OMBTJ01 + OMEC01 sealed, droid/* staged, main untouched
+PASS: Sealed OMEC01 certificate verifies PASS under zero-Lean PATH=/usr/bin:/bin
+PASS: NC-M3-1: 1-byte tampered mindmap.om4d2 breaks sealed OMEC01 cert fail-closed (rc=74)
+PASS: OMBTJ01 rollback restored exact pre-run shards and mindmap.om4d2 bit-for-bit
+PASS: NC-M3-2: 1-byte tampered OMBTJ01 undo journal refused fail-closed (rc=74)
+PASS: NC-M3-3: Backward-time SUPERSEDE fails gate and auto-rolls back cleanly (rc=78)
+PASS: NC-M3-3 post-abort audit: shards & slab 100% restored and zero droid/m3bad branch created
+
+M3_APPLY_SUMMARY: pass=10 fail=0

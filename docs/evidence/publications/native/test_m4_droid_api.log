@@ -1,0 +1,20 @@
+PASS: T1: GET /api/droid/status HTTP 200 (200)
+PASS: T2: status JSON has status=ok and gpu_board
+PASS: T3: status JSON has ombtj_available and last_event
+PASS: T4: POST /api/droid/reload HTTP 200 (200)
+PASS: T5: reload JSON has crc_ok=true
+PASS: T6: POST /api/droid/triage?mode=dry-run HTTP 200 (200)
+PASS: T7: dry-run mode + triage_rc=0 + apply_rc=0
+PASS: T8: dry-run triage_rc=0 apply_rc=0
+PASS: NC-M4-1: locked triage returns HTTP 409 (409)
+PASS: NC-M4-1b: 409 body reports busy lock
+PASS: NC-M4-2: POST /api/graph returns HTTP 405 (405)
+PASS: NC-M4-3: GET /api/droid/triage returns HTTP 404 (404)
+PASS: NC-M4-4: rollback with no undo journal returns HTTP 404 (404)
+PASS: NC-M4-4b: 404 body reports no_undo_journal
+PASS: T9: UI has #pill-droid status pill
+PASS: T10: UI has #btn-droid-dry button
+PASS: T11: UI has #btn-droid-stage button
+PASS: T12: UI has #btn-droid-rollback button
+PASS: NC-M4-5: UI contains strictly zero external http(s):// URLs
+SUMMARY: PASS=19 FAIL=0

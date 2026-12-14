@@ -18,6 +18,12 @@ In the local explorer on port `18140`, choose a pattern and click **Copy agent p
 
 Prompts include local links and may include private source paths. Paste them into a trusted agent with access to the same projects and explorer. The [verification receipt](docs/evidence/agent-prompts/RECEIPT.md) covers rebuilding the prompt text and checking the live controls.
 
+## Investigate one publication
+
+In **Patterns Found**, open **Principia papers and Loom strands**. Pick a paper under **Choose a paper for the agent**. Preview or copy the read-only task, or use **Link to prompt** to open the same version DOI on another visit. Select **Whole catalog** to go back to the comparison. A deep link for the OM4D02 article is `/?pattern=principia-loom-total-weave&paper=25169460`.
+
+The explorer distinguishes a paper outside this graph from one without a strand. A graph link records a mapping. Testing what a model retained requires its own measurements. For a paper whose Zenodo and repository capsules differ, the task asks for independent checks against both identifiers. See the [coverage and replay checks](docs/evidence/publications/RECEIPT.md).
+
 ## Run the mathematical collider
 
 Open **Run Collider** from a pattern, a conflict or a three-way record. Use `/?collider=active` for the full consistency check and `/?collider=signs` for a reproducible example of a three-way effect. Compare the active graph with **Evidence** and **All records**. Preview or copy a read-only task from the result. Download the JSON for an exact replay. Prompts and reports can identify private records.
@@ -31,10 +37,12 @@ p=../omega-principia
 sh "$p/verify_node.sh" --om4d02
 cat "$p/src/omsci_om4d02_defs.om" "$p/src/omsci_om4d02_reader.om" "$p/src/omsci_om4d02_collider.om" | "$HOME/canon/omega-mv/seed/out/omc" >build/om4d02
 chmod +x build/om4d02
-build/om4d-httpd "$PWD/data/mindmap.om4d2" "$PWD/ui/index.html" 18152 "$PWD/build/om4d02"
+build/om4d-httpd "$PWD/data/mindmap.om4d2" "$PWD/ui/index.html" 18152 "$PWD/build/om4d02" "$p/docs/library.json"
 ```
 
 The optional fourth argument selects the trusted local program. The server supplies its fixed slab path. With the original three arguments the existing explorer continues to work and `GET /api/discovery` reports that the collider is unavailable. A changed snapshot returns a conflict. Both APIs return the paired CRC-32C values, and the discovery report also carries the full file SHA-256. See the [checks and replay instructions](docs/evidence/collider/RECEIPT.md).
+
+The optional fifth argument names the trusted local Principia catalog. `GET /api/publications` reads the current file on each request and joins it with the graph on the Zenodo version DOI. The route never contacts Zenodo. Without the file, the graph view remains usable.
 
 ## What This Unlocks
 
@@ -101,6 +109,13 @@ bash tests/test_weight_replays.sh
 "$HOME/omega-mv/seed/out/omc" <om/agent_prompts.om >build/agent-prompts
 chmod +x build/agent-prompts
 bash tests/test_weight_links.sh
+```
+
+For the publication tests use a private loopback instance, Chrome with Playwright, and the same catalog used at startup.
+
+```sh
+bash tests/test_publication_api.sh
+OM4D_URL=http://127.0.0.1:18152 OM4D_LIBRARY=../omega-principia/docs/library.json node tests/test_publications.cjs
 ```
 
 ## CLI Reference (`build/om4d`)

@@ -1,0 +1,44 @@
+PASS: omega-inspector --strict om/om4d_core.om CLEAN (rc=0, call_cycles=0, reg_over=0, decl_after_fn=0)
+PASS: omega-inspector --strict om/om4d_cli.om CLEAN (rc=0, call_cycles=0, reg_over=0, decl_after_fn=0)
+PASS: omega-inspector --strict om/om4d_httpd.om CLEAN (rc=0, call_cycles=0, reg_over=0, decl_after_fn=0)
+PASS: build/om4d executable present
+PASS: build/om4d_httpd executable present
+PASS: init2 empty OM4D02 slab
+PASS: exact OM4D02\0\0 magic bytes (4f 4d 34 44 30 32 00 00)
+PASS: verify empty OM4D02 slab
+PASS: OM4D01 -> OM4D02 migrate PASS
+PASS: verify migrated OM4D02 slab
+PASS: OM4D01 -> OM4D02 migration preserves exact parity_fnv (fcc2f5d80332c531)
+PASS: Z_4 holonomy (H=1, 0 contradicts edges) tagged INVESTIGATION_CANDIDATE without auto-contradiction
+PASS: ingest2 12-col unified OM4D02 shard (9 nodes, 5 edges, 2 hyperedges)
+PASS: idempotent ingest2 skips duplicates
+PASS: idempotent ingest2 preserves exact OM4D02 SHA-256 (b550be563432f9c2a00dcf07f5a388389bc67aaf597be363529bd46658efbd23)
+PASS: ingest2 14-col header with explicit claim_disposition + comp_class
+PASS: add-hyperedge CLI appends |S|=3 hyperedge
+PASS: stats reports all 6 epistemic states & all 9 Computational Necessity classes accurately
+PASS: export-json OM4D02 valid JSON (6 epistemic states, 9 necessity classes, 3 unflattened hyperedges)
+PASS: NC-201: 1-bit flip in OM4D02 header refused by CRC-32C (rc=65)
+PASS: NC-202: 1-bit flip in OM4D02 node record refused by CRC-32C (rc=65)
+PASS: NC-203: 1-bit flip in OM4D02 edge record refused by CRC-32C (rc=65)
+PASS: NC-204: 1-bit flip in OM4D02 hyperedge record refused by CRC-32C (rc=65)
+PASS: NC-205: 1-bit flip in OM4D02 hyperedge member table refused by CRC-32C (rc=65)
+PASS: NC-206: 1-bit flip in OM4D02 string pool refused by payload CRC-32C (rc=65)
+PASS: NC-207: trailing byte on OM4D02 slab refused (rc=65)
+PASS: NC-208: FORMALLY_PROVED with z_evid=2 refused fail-closed (rc=73)
+PASS: NC-209: UNTESTED with SUPPORTED disposition refused fail-closed (rc=73)
+PASS: NC-210: proves FORMALLY_PROVED from non-proved source refused fail-closed (rc=73)
+PASS: NC-211: HYPEREDGE with |S|=2 < 3 refused fail-closed (rc=74)
+PASS: NC-212: HYPEREDGE with duplicate member refused fail-closed (rc=74)
+PASS: NC-213: backward depends-on in OM4D02 ingest2 refused fail-closed (rc=67)
+PASS: OM4D02 slab SHA-256 unchanged after all 6 negative controls
+PASS: NC-214: om4d_httpd refuses 1-bit tampered OM4D02 slab at startup (rc=2)
+PASS: om4d_httpd /health HTTP 200 reports OM4D02 version=2, hyperedge_count=3, INVESTIGATION_CANDIDATE
+PASS: om4d_httpd / serves upgraded zero-CDN UI with 6 epistemic states, 7 views, and 3 geometries
+PASS: om4d_httpd /api/graph HTTP 200 valid OM4D02 JSON with 6 epistemic states & 3 hyperedges
+PASS: om4d_httpd /api/holonomy HTTP 200 strictly separates Z_4 INVESTIGATION_CANDIDATE loops from contradictions
+PASS: Evidentia OMEV01 bit-exact deterministic emit from proofs/mind4d_laws.espec (zero-Lean PATH)
+PASS: Evidentia OMEV01 kernel verify PASS (19/19 thms, used_axioms=NONE, zero-Lean PATH)
+PASS: NC-215: Evidentia kernel refuses broken backward-time theorem fail-closed (rc=76)
+PASS: NC-216: Evidentia kernel refuses 1-bit tampered OMEV01 proof fail-closed (rc=74)
+
+OM4D02_SUMMARY: pass=42 fail=0

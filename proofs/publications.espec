@@ -1,0 +1,41 @@
+espec_version 1
+namespace PublicationScope
+axiom_optin 0
+
+# Boolean policy for one matched catalog row in pc_emit and for displaying a single paper prompt.
+def woven (present:Bool) (link:Bool) : Bool := present && link
+def selectable (current:Bool) (found:Bool) : Bool := current && found
+
+theorem no_node_no_strand
+  params (link:Bool)
+  conclude (woven false link) = false
+  proof bool_cases link
+end
+
+theorem no_edge_no_strand
+  params (present:Bool)
+  conclude (woven present false) = false
+  proof bool_cases present
+end
+
+theorem strand_present
+  conclude (woven true true) = true
+  proof refl
+end
+
+theorem stale_prompt_refused
+  params (found:Bool)
+  conclude (selectable false found) = false
+  proof bool_cases found
+end
+
+theorem absent_doi_refused
+  params (current:Bool)
+  conclude (selectable current false) = false
+  proof bool_cases current
+end
+
+theorem matched_prompt
+  conclude (selectable true true) = true
+  proof refl
+end

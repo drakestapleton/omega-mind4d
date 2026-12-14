@@ -1,0 +1,8 @@
+PASS graph and gaps agree on 1249 nodes and 593 papers
+PASS 11 distinct patterns, exact clipboard and read-only override
+PASS 31 conflicts, 289 ordered loops, 35 member sets, filter, node and impact
+PASS path, reset, measured and unmeasured Artisan prompts
+PASS manual copy on absent and denied clipboard
+PASS same prompt via conflict link, conflict list and source node
+PASS archived node has a read-only prompt
+PASS zero unexpected requests or page errors

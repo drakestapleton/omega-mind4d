@@ -23,7 +23,8 @@ text globalwalk "collider-walk\tMatch the snapshot SHA-256 at /api/discovery. Re
 text triplecheck "collider-signs\tReproduce the finite sign-table search in Omega Principia. Check the two witnesses for identical column means and pair products, then compare their triple products. Check the uniform eight-row control. Identify what joint measurement would test the selected analogy or hyperedge. Do not transfer a result from the sign model to a real system without evidence."
 text spine "master-causal-spine\tReplay the displayed chain in order. Verify each timestamp, direction and citation or code dependency against the source. Identify the first unsupported hop and the longest segment that survives without thematic shortcuts."
 text ancestry "weight-surgery-ancestry\tTrace a claimed dependency to a named theorem. For Conductor and Loom, run the pinned proof tests, check the direct proof term references and try an unrelated provider as a negative control. Distinguish imported lemmas from hypotheses about real weights."
-text weave "principia-loom-total-weave\tReconcile /api/gaps with the paper catalog and strand manifest by DOI. Check for missing, duplicated or misassigned papers. Trace one disputed mapping to its receipt. Coverage alone says nothing about behavioral retention."
+text weave "principia-loom-total-weave\tCompare the graph with the current Principia library by version DOI. Check /api/gaps and, when available, /api/publications. Keep catalog entries without a graph node separate from graph nodes without a strand. Check the Loom manifest, source commit and one contrary example. A strand link alone cannot establish learning or retention. Preserve the active slab, published records and DOI history."
+text papercheck "publication\tCheck only the selected version DOI. Match the current graph and catalog checksums from /api/publications. Verify its publication receipt and concept history. Compare the downloaded Zenodo capsule with the repository replay by SHA-256 and omh08 x0. Check the Loom manifest and every proposed graph link. If a node is absent, identify the missing evidence and propose the smallest test of a mapping. If versions differ, replay each at its own identifier and show that swapping identifiers fails. Record a missing identifier as unknown. Keep release, graph membership, strand coverage and retention separate. Do not publish, deposit, train or change any graph."
 text motif "universal-decoupling-motif\tTest the proposed shared mechanism across the displayed domains. State the assumptions for each, find a separating example and identify what genuinely transfers. Distinguish an analogy from a common theorem."
 text cortex "split-brain-cortex\tTrace the supersession chain from the archived Cortex implementation to the current one. Compare the active source, schema and consumer references. Identify a stale reference or show that they agree. Preserve historical records."
 text pause "paused-goldmine-paradox\tCheck the pause decision against the cited papers and their downstream uses. Distinguish reuse of existing results from restarting research. List supported dependencies and preserve the pause."
@@ -114,6 +115,7 @@ row triplecheck false
 row spine true
 row ancestry true
 row weave true
+row papercheck false
 row motif false
 row cortex true
 row pause false

@@ -1,0 +1,14 @@
+dc80fa7a87c4ba9fb20fcedd9f04235959f599854483d174231689a037648701
+0e664d3d3f6fd46e84827787ae446e7ca0c2f436aebf121c8f967574a6057cc8
+EVIDENTIA_FRONTEND_EMIT: PASS defs=2 thms=6 omev_bytes=9240 lean_bytes=1206
+EVIDENTIA_KERNEL_VERIFY: PASS thms=6 inds=2 axioms_mask=0x0000000000000000 used_axioms=NONE kernel_sha256=0e664d3d3f6fd46e84827787ae446e7ca0c2f436aebf121c8f967574a6057cc8 proof_sha256=53911c0084393e97c135a970efb5a56831efb4f5c16162fc415fa7b6e44bb059
+'PublicationScope.no_node_no_strand' does not depend on any axioms
+'PublicationScope.no_edge_no_strand' does not depend on any axioms
+'PublicationScope.strand_present' does not depend on any axioms
+'PublicationScope.stale_prompt_refused' does not depend on any axioms
+'PublicationScope.absent_doi_refused' does not depend on any axioms
+'PublicationScope.matched_prompt' does not depend on any axioms
+EVIDENTIA_FRONTEND_EMIT: PASS defs=2 thms=6 omev_bytes=9240 lean_bytes=1206
+frontend_bad=0
+EVIDENTIA_KERNEL_VERIFY: FAIL rc=76 kernel_sha256=0e664d3d3f6fd46e84827787ae446e7ca0c2f436aebf121c8f967574a6057cc8
+refusal=76

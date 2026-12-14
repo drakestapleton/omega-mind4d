@@ -1,0 +1,11 @@
+PASS: omega-inspector --strict CLEAN on om/mind4d_triage.om (call_cycles=0, reg_over=0)
+PASS: compiled Pure-OM-2 build/mind4d-triage via pinned omc
+PASS: NC-M2-1a: --cpu-port 18097 (TinyStories) refused fail-closed (rc=77)
+PASS: NC-M2-1b: --gpu-port 18097 (TinyStories) refused fail-closed (rc=77)
+PASS: Clean live repo stays Tier-0 (0 GPU wakes, 0 LLM calls, T-002 ocb2:000)
+PASS: NC-M2-2: Active GPU CLAIM in BOARD.md blocks GPU wake fail-closed (rc=75)
+PASS: BOARD.md block logged non-English Omegese T-002 ocb2:075
+PASS: Tiered cascade + fail-closed post-validation PASS (duplicate accepted, missing prov refused, hallucinated supersede rejected, BOARD CLAIM/RELEASE posted)
+PASS: NC-M2-3: HTTP 503 backend error fails closed (LLM_UNREACHABLE, actionable=0, BOARD RELEASE posted)
+
+M2_TRIAGE_SUMMARY: pass=9 fail=0

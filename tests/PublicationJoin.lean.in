@@ -1,0 +1,5 @@
+open PublicationJoin
+-- The first row shares both the printed number and capsule identifier.
+example : find 2 [⟨1,7,8⟩,⟨2,7,8⟩] = some ⟨1,7,8⟩ := by rfl
+-- A strand link alone is insufficient in the absence of a matching node.
+example : linked (fun _ => false) (fun _ => true) ⟨1,7,8⟩ = true := by decide

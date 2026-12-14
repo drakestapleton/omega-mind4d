@@ -3,7 +3,7 @@ note SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 note om4d_httpd.om -- Pure seeded OM-2 HTTP/1.1 server for the Local 4D Visual Explorer
 note Serves ui/index.html and live OM4D01/OM4D02 graph/cone/holonomy/path/impact JSON on 127.0.0.1:18140.
 note Build: /home/drakestapleton/omega-mv/seed/out/omc < om/om4d_httpd.om > build/om4d_httpd
-note Run:   ./build/om4d_httpd [slab_path] [ui_path] [port] [collider_executable]
+note Run:   ./build/om4d_httpd [slab_path] [ui_path] [port] [collider_executable] [principia_library_json]
 
 const MAX_NODES ulong 16384
 const MAX_EDGES ulong 65536
@@ -489,6 +489,52 @@ global g_path_n uint 16385
 global g_path_e uint 16385
 
 note ======== Low-level byte & integer helpers ========
+
+text p_pubs "/api/publications"
+text pc_off "{\"error\":\"publication_catalog_not_configured\"}"
+text pc_err "{\"error\":\"publication_catalog_unavailable_or_ambiguous\"}"
+text pc_start "{\"schema\":\"OM4D02_PUBLICATIONS_V1\""
+text pc_cr ",\"catalog_crc32c\":\""
+text pc_rows "\",\"papers\":["
+text pc_others "],\"graph_only_nodes\":["
+text pc_ct "],\"catalog_papers\":"
+text pc_gp ",\"graph_papers\":"
+text pc_linked ",\"matched\":"
+text pc_present ",\"matched_woven\":"
+text pc_missing ",\"missing_nodes\":"
+text pc_changed ",\"separate_releases\":"
+text pc_unbound ",\"graph_without_x0\":"
+text pc_diff ",\"graph_x0_mismatches\":"
+text pc_author "{\"library\":"
+text pc_gen ",\"generator\":"
+text pc_total ",\"total_papers\":"
+text pc_latest ",\"latest_paper_number\":"
+text pc_lean ",\"total_lean_theorems\":"
+text pc_controls ",\"total_negative_controls\":"
+text pc_nodes ",\"verified_nodes\":"
+text pc_papers ",\"papers\":["
+text pc_next ","
+text pc_id "{\"id\":\"paper"
+text pc_doi ",\"doi\":\"10.5281/zenodo."
+text pc_url ",\"zenodo_url\":\"https://zenodo.org/records/"
+text pc_alpha ",\"alphaxiv_url\":"
+text pc_count ",\"lean_theorems\":"
+text pc_pubx ",\"zenodo_omh08_x0\":\"0x"
+text pc_x ",\"omh08_x0\":\"0x"
+text pc_finish "]}"
+text pc_quote "\""
+text pc_end "}"
+text pc_pfx "doi:10.5281/zenodo."
+text pc_src "|omh08:0x"
+text pc_node ",\"node\":"
+text pc_woven ",\"woven\":"
+text pc_gx ",\"graph_omh08_x0\":\"0x"
+global pc_path uchar 1024
+global pc_state ulong 14
+global pc_keys ulong 32768
+global pc_match ulong 32768
+global pc_seen uchar 32768
+global pc_hits uchar 16385
 
 fn min_u a ulong b ulong to ulong
 if lt a b
@@ -4660,6 +4706,491 @@ end
 send_json_buf fd st_200
 end
 
+note Read only the file named on the command line. The forked request has its own buffers.
+note State: size, cursor, invalid, graph papers, matched, woven, separate releases, no graph x0, changed graph x0.
+fn pc_load to bool
+if lt argcnt 6
+ret false
+end
+k = argread 5 pc_path 0 1024
+if or le k 0 ge k 1024
+ret false
+end
+f = fopen pc_path 0 ulong k 0 0
+if lt f 0
+ret false
+end
+n = ulong 0
+while lt n MAX_UI bound 10000
+r = read int f g_ui n sub MAX_UI n
+if le r 0
+if lt r 0
+n = 0
+end
+break
+end
+n = add n ulong r
+end
+c = fclose int f
+if or eq n 0 ge n MAX_UI
+ret false
+end
+put pc_state 0 n
+ret true
+end
+
+note Parse the bounded scalar fields of the canonical Principia export in their emitted order.
+note Whitespace is ignored outside strings. Unexpected fields or duplicate DOI keys reject the entire join.
+fn pc_skip to void
+p = get pc_state 1
+for i ulong 128
+if ge p get pc_state 0
+break
+end
+c = get g_ui p
+if not or or eq c 32 eq c 9 or eq c 10 eq c 13
+break
+end
+p = add p 1
+end
+put pc_state 1 p
+end
+
+fn pc_take s view uchar * to bool
+start = get pc_state 1
+quoted = false
+for i ulong len s bound 128
+if not quoted
+pc_skip
+end
+p = get pc_state 1
+if ge p get pc_state 0
+put pc_state 1 start
+ret false
+end
+if ne get g_ui p get s i
+put pc_state 1 start
+ret false
+end
+if eq get s i 34
+quoted = not quoted
+end
+put pc_state 1 add p 1
+end
+ret true
+end
+
+fn pc_need s view uchar * to void
+if not pc_take s
+put pc_state 2 1
+end
+end
+
+fn pc_quoted to void
+pc_need pc_quote
+p = get pc_state 1
+for i ulong 1024
+if ge p get pc_state 0
+break
+end
+c = get g_ui p
+p = add p 1
+if eq c 34
+put pc_state 1 p
+ret
+end
+if or eq c 92 or lt c 32 gt c 126
+break
+end
+end
+put pc_state 2 1
+end
+
+fn pc_nat to ulong
+start = get pc_state 1
+p = start
+v = ulong 0
+for i ulong 12
+if ge p get pc_state 0
+break
+end
+c = get g_ui p
+if or lt c 48 gt c 57
+break
+end
+if and gt i 0 eq v 0
+put pc_state 2 1
+end
+v = add mul v 10 ulong sub c 48
+p = add p 1
+end
+if eq p start
+put pc_state 2 1
+end
+put pc_state 1 p
+ret v
+end
+
+fn pc_number key view uchar * to ulong
+pc_need key
+pc_skip
+ret pc_nat
+end
+
+fn pc_close to void
+p = get pc_state 1
+if ge p get pc_state 0
+put pc_state 2 1
+ret
+end
+if ne get g_ui p 34
+put pc_state 2 1
+end
+put pc_state 1 add p 1
+end
+
+fn pc_hex to ulong
+p = get pc_state 1
+if gt add p 17 get pc_state 0
+put pc_state 2 1
+ret 0
+end
+v = ulong 0
+for i ulong 16
+c = get g_ui add p i
+if not lower_hex c
+put pc_state 2 1
+ret 0
+end
+v = add shl v 4 hex_val c
+end
+put pc_state 1 add p 16
+pc_close
+ret v
+end
+
+fn pc_rb_hex v ulong to void
+for i ulong 16
+rb_ch get dc_digits and shr v mul 4 sub 15 i 15
+end
+rb_ch 34
+end
+
+fn pc_slot doi ulong to ulong
+b = rem doi 32768
+for i ulong 32768
+k = rem add b i 32768
+v = get pc_keys k
+if eq v 0
+put pc_keys k doi
+ret k
+end
+if eq v doi
+ret k
+end
+end
+put pc_state 2 1
+ret 0
+end
+
+fn pc_graph_doi nid ulong to ulong
+o = ulong get g_nsrc_o nid
+l = ulong get g_nsrc_l nid
+if not pool_starts_with_txt o l pc_pfx
+ret 0
+end
+base = add get g_meta 6 o
+v = ulong 0
+for i ulong 13
+j = add len pc_pfx i
+if eq j l
+ret v
+end
+c = get g_slab add base j
+if eq c 124
+ret v
+end
+if or or lt c 48 gt c 57 and eq i 0 eq c 48
+ret 0
+end
+v = add mul v 10 ulong sub c 48
+end
+ret 0
+end
+
+fn pc_graph_x nid ulong to ulong
+o = ulong get g_nsrc_o nid
+l = ulong get g_nsrc_l nid
+n = add len pc_src 16
+if lt l n
+ret 0
+end
+if not pool_starts_with_txt add o sub l n n pc_src
+ret 0
+end
+base = add get g_meta 6 add o sub l 16
+x = ulong 0
+for i ulong 16
+c = get g_slab add base i
+if not lower_hex c
+ret 0
+end
+x = add shl x 4 hex_val c
+end
+ret x
+end
+
+fn pc_inc i ulong to void
+put pc_state i add get pc_state i 1
+end
+
+fn pc_index to bool
+gap_scan_marks
+for i ulong get g_meta 1 bound 16384
+nid = add i 1
+if eq get g_nkind nid 2
+pc_inc 3
+doi = pc_graph_doi nid
+if ne doi 0
+s = pc_slot doi
+if ne get pc_match s 0
+ret false
+end
+put pc_match s nid
+end
+end
+end
+ret true
+end
+
+fn pc_emit id0 ulong p ulong doi ulong s ulong x ulong archived ulong to void
+nid = get pc_match s
+rb_txt pc_id
+for i ulong sub p id0 bound 195
+rb_ch get g_ui add id0 i
+end
+rb_ch 34
+rb_txt pc_doi
+rb_u64 doi
+rb_ch 34
+rb_txt pc_x
+pc_rb_hex x
+if ne archived 0
+rb_txt pc_pubx
+pc_rb_hex archived
+if ne x archived
+pc_inc 6
+end
+end
+rb_txt pc_node
+rb_u64 nid
+woven = ulong 0
+if ne nid 0
+put pc_hits nid 1
+pc_inc 4
+if ne and get g_mark nid uint 4 uint 0
+woven = 1
+pc_inc 5
+end
+gx = pc_graph_x nid
+if eq gx 0
+pc_inc 7
+else
+rb_txt pc_gx
+pc_rb_hex gx
+if ne gx x
+pc_inc 8
+end
+end
+end
+rb_txt pc_woven
+rb_u64 woven
+rb_ch 125
+end
+
+fn pc_row latest ulong to bool
+pc_need pc_id
+id0 = get pc_state 1
+p = id0
+num = ulong 0
+suffix = false
+for i ulong 195
+if ge p get pc_state 0
+ret false
+end
+c = get g_ui p
+if eq c 34
+break
+end
+digit = and ge c 48 le c 57
+if not suffix
+if eq c 95
+if or eq num 0 gt num latest
+ret false
+end
+suffix = true
+else
+if or not digit gt i 8
+ret false
+end
+num = add mul num 10 ulong sub c 48
+end
+else
+alpha = or and ge c 65 le c 90 and ge c 97 le c 122
+if not or or digit alpha or eq c 45 eq c 95
+ret false
+end
+end
+p = add p 1
+end
+if not suffix
+ret false
+end
+if eq get g_ui sub p 1 95
+ret false
+end
+put pc_state 1 p
+pc_close
+pc_need pc_doi
+doi = pc_nat
+pc_close
+pc_need pc_url
+url = pc_nat
+pc_close
+if or eq doi 0 ne doi url
+ret false
+end
+s = pc_slot doi
+if ne get pc_seen s 0
+ret false
+end
+put pc_seen s 1
+pc_need pc_alpha
+pc_quoted
+thms = pc_number pc_count
+archived = ulong 0
+if pc_take pc_pubx
+archived = pc_hex
+if eq archived 0
+ret false
+end
+end
+pc_need pc_x
+x = pc_hex
+pc_need pc_end
+if or eq x 0 ne get pc_state 2 0
+ret false
+end
+pc_emit id0 p doi s x archived
+ret true
+end
+
+fn pc_crc to uint
+c = uint 0xffffffff
+for i ulong get pc_state 0 bound 1048576
+b = uint get g_ui i
+idx = ulong and xor c b 255
+c = xor shr c 8 get g_crctab idx
+end
+ret xor c 0xffffffff
+end
+
+fn pc_unmatched to void
+rb_txt pc_others
+first = true
+for j ulong get g_meta 1 bound 16384
+nid = add j 1
+if and eq get g_nkind nid 2 eq get pc_hits nid 0
+if not first
+rb_ch 44
+end
+rb_u64 nid
+first = false
+end
+end
+end
+
+fn pc_report to bool
+pc_need pc_author
+pc_quoted
+pc_need pc_gen
+pc_quoted
+total = pc_number pc_total
+latest = pc_number pc_latest
+thms = pc_number pc_lean
+thms = pc_number pc_controls
+thms = pc_number pc_nodes
+pc_need pc_papers
+if or ne get pc_state 2 0 or eq total 0 gt total 4096
+ret false
+end
+if not pc_index
+ret false
+end
+rb_reset
+rb_txt pc_start
+dc_graph_id
+rb_txt pc_cr
+dc_server_hex 0 pc_crc
+for j ulong 8
+rb_ch get g_dcid j
+end
+rb_txt pc_rows
+for i ulong total bound 4096
+if ne i 0
+pc_need pc_next
+rb_ch 44
+end
+if not pc_row latest
+ret false
+end
+end
+pc_need pc_finish
+pc_skip
+if or ne get pc_state 2 0 ne get pc_state 1 get pc_state 0
+ret false
+end
+pc_unmatched
+rb_txt pc_ct
+rb_u64 total
+rb_txt pc_gp
+rb_u64 get pc_state 3
+rb_txt pc_linked
+rb_u64 get pc_state 4
+rb_txt pc_present
+rb_u64 get pc_state 5
+rb_txt pc_missing
+rb_u64 sub total get pc_state 4
+rb_txt pc_changed
+rb_u64 get pc_state 6
+rb_txt pc_unbound
+rb_u64 get pc_state 7
+rb_txt pc_diff
+rb_u64 get pc_state 8
+rb_ch 125
+ret lt get g_meta 9 MAX_RESP
+end
+
+fn serve_publications fd int to void
+if ne get g_meta 34 2
+send_json_lit fd st_409 dc_legacy
+ret
+end
+if lt argcnt 6
+send_json_lit fd dc_unavail pc_off
+ret
+end
+if not pc_load
+send_json_lit fd dc_unavail pc_err
+ret
+end
+if not pc_report
+send_json_lit fd st_409 pc_err
+ret
+end
+send_json_buf fd st_200
+end
+
 fn dispatch_api fd int po ulong pl ulong to void
 if eq get g_meta 8 0
 send_json_lit fd st_500 j_err_slab
@@ -4677,6 +5208,10 @@ ret
 end
 if req_eq po pl p_discovery
 serve_discovery fd
+ret
+end
+if req_eq po pl p_pubs
+serve_publications fd
 ret
 end
 if req_eq po pl p_graph

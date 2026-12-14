@@ -1,0 +1,137 @@
+PASS: GET http://127.0.0.1:18152/health returned HTTP 200
+PASS: GET http://127.0.0.1:18152/ returned HTTP 200
+PASS: GET http://127.0.0.1:18152/api/graph returned HTTP 200
+PASS: GET http://127.0.0.1:18152/api/holonomy returned HTTP 200
+PASS: live /health matches OM4D02 graph/holonomy (1249 nodes, 3137 edges, 289 loops)
+PASS: served HTML omits stale literal: standalone 954
+PASS: served HTML omits stale literal: 533 leaf papers
+PASS: served HTML omits stale literal: 3 stale omc PINs
+PASS: served HTML omits stale literal: raw TS array edit
+PASS: served HTML omits stale literal: 2,482 LESSONS
+PASS: served HTML omits stale literal: LOOP 1 POLICY (5 CLASHES)
+PASS: served HTML omits stale literal: ADR 0047 vs OM_WAIST_V1
+PASS: served HTML omits stale literal: Local open-source math model on our own engine
+PASS: served HTML omits stale literal: Inertial Alignment
+PASS: served HTML omits stale literal: from 2026-12-12
+PASS: served HTML omits stale literal: 7 Zenodo DOIs
+PASS: served HTML omits stale literal: 651 Dynamic Ideas
+PASS: served HTML omits stale literal: 262.8 GB
+PASS: served HTML omits stale literal: hardcoded cortex-rs on :18080
+PASS: served HTML omits stale literal: LIVE COLLISION POINT (:18080)
+PASS: served HTML omits stale literal: STALE LESSON POLLUTION
+PASS: served HTML contains inline <script>
+PASS: loop partition sums exactly to 289 (got 289)
+PASS: live OM4D02 partition: 0 active open tension loops (2 active tension edges), 121 superseded history, 168 pure supersedes evolution, 0 other
+PASS: computeGraphIntelligence() lensSets['tensions'] contains strictly the 4 active open tension nodes (got 4)
+PASS: renderConflictsTab() prioritizes SUPERSEDED_HISTORY (0 active open loops) loops first in #holo-loops-list
+PASS: Conflicts tab & pill report active counts (2 open / 2 open · 29 sup · 0/289 Z4)
+PASS: Pattern 1 (leverage-hitting-set) present
+PASS: Pattern 1 limits its zero result to the short scan (sev=sev-teal, evidenceIds=0 hubs)
+PASS: Pattern 1 hitting set covers 100% of 0 activeTensionLoops (uncovered=0)
+PASS: Pattern 1 uses Z_4 / INVESTIGATION_CANDIDATE terminology instead of conflated Contradiction Loops
+PASS: Pattern 1 reports exact live counts (0 active, 2 active tension edges, 121 superseded, 168 pure supersedes)
+PASS: Pattern 1 contains zero stale hardcoded action strings
+PASS: Pattern 1 buildScene() renders cleanly (2 cards, 0 links)
+PASS: Pattern 1 live hitting set no longer includes collapsed hub repo:omega-mv
+PASS: Pattern 1 live hitting set no longer includes collapsed hub mm:2026-10-21-35b-4-bit-experts-not-accurate-enough-yet
+PASS: Pattern 1 live hitting set no longer includes collapsed hub cortex:m1-xor-interference
+PASS: Pattern 1 live hitting set no longer includes collapsed hub principia:paused-67-69
+PASS: Pattern 1 live hitting set no longer includes collapsed hub principia:pillar-foundations
+PASS: Pattern 4 (split-brain-cortex) present
+PASS: Pattern 4 reflects unified healthy state (sev=sev-teal)
+PASS: Pattern 4 text and buildScene() omit stale :18080 cortex-rs / 2,482 LESSONS / error labels
+PASS: Pattern 4 buildScene() has zero #ef4444 error-red cards on unified live slab
+PASS: Pattern 2B (weight-surgery-ancestry) present
+PASS: Pattern 2B (weight-surgery-ancestry) promotes all 6 downstream edges + hyperedge to solid Lean 4 CODE-PROOF (sev=sev-teal, metric=6/6 imports · 0 downstream thematic)
+PASS: all six exact import pairs represented
+PASS: removing 399 to 977 breaks the import group
+PASS: removing 976 to 978 breaks the import group
+PASS: removing 351 to 980 breaks the import group
+PASS: removing 731 to 981 breaks the import group
+PASS: removing 399 to 983 breaks the import group
+PASS: removing 977 to 983 breaks the import group
+PASS: the import group needs explicit, complete evidence for disposition
+PASS: the import group needs explicit, complete evidence for members
+PASS: the import group needs explicit, complete evidence for metric
+PASS: the import group needs explicit, complete evidence for epistemic_state
+PASS: the first proof link must supply epistemic_state
+PASS: the first proof link must supply prov
+PASS: the first proof link must supply disposition
+PASS: M9 attempts are a subset of the archive. Artisan milestones are counted separately
+PASS: retention evidence includes cap:m9_cycle1_mobius_zeta_unit
+PASS: M9 needs cap:m9_cycle1_mobius_zeta_unit field metric
+PASS: M9 needs cap:m9_cycle1_mobius_zeta_unit field disposition
+PASS: M9 needs cap:m9_cycle1_mobius_zeta_unit field epistemic_state
+PASS: retention evidence includes cap:m9_cycle2_composed_mz_case270
+PASS: M9 needs cap:m9_cycle2_composed_mz_case270 field metric
+PASS: M9 needs cap:m9_cycle2_composed_mz_case270 field disposition
+PASS: M9 needs cap:m9_cycle2_composed_mz_case270 field epistemic_state
+PASS: retention evidence includes guard:m9-external
+PASS: M9 needs guard:m9-external field metric
+PASS: M9 needs guard:m9-external field disposition
+PASS: M9 needs guard:m9-external field epistemic_state
+PASS: retention evidence includes fail:m9_attempt0_obs_drop
+PASS: M9 needs fail:m9_attempt0_obs_drop field metric
+PASS: M9 needs fail:m9_attempt0_obs_drop field disposition
+PASS: M9 needs fail:m9_attempt0_obs_drop field epistemic_state
+PASS: retention evidence includes fail:m9_attempt1_nonexact_fold
+PASS: M9 needs fail:m9_attempt1_nonexact_fold field metric
+PASS: M9 needs fail:m9_attempt1_nonexact_fold field disposition
+PASS: M9 needs fail:m9_attempt1_nonexact_fold field epistemic_state
+PASS: M9 needs CYCLE1_ADMITTED
+PASS: M9 needs CYCLE2_IMPORTS_CYCLE1
+PASS: M9 needs BREAKER_RC_73
+PASS: M9 needs BREAKER_RC_76
+PASS: M9 needs individual=MANDATORY|source=EXTERNAL
+PASS: M9 requires the measured external transcript
+PASS: local results require the independent transcript even when the gap response is stale
+PASS: consistent links still require the published hash and actual delta
+PASS: reject coherent substitutions for a suffix count or evidence digest
+PASS: duplicate replay records cannot close a second queue entry
+PASS: each local replay needs its own checked guard link
+PASS: the local replay supplement preserves the citation and rejection inventory
+PASS: a stale citation edge count fails even when the paper totals agree
+PASS: citation counts cover both endpoints and exclude thematic neighbors
+PASS: a changed paper identity fails even with a matching count
+PASS: repeating a zero-citation paper cannot conceal another paper
+PASS: gap API and radar agree
+PASS: the two guarded replays and capsule have actionable evidence
+PASS: suffix rejections stay visible beside the two local results
+PASS: a suffix rejection needs its own finding, source and badge for transfer:01_physics_ym_council7_w025
+PASS: detached transfer data stays unresolved for transfer:01_physics_ym_council7_w025
+PASS: a suffix rejection needs its own finding, source and badge for transfer:02_math_nt_primary_w025
+PASS: detached transfer data stays unresolved for transfer:02_math_nt_primary_w025
+PASS: an empty or stale suffix response cannot authorize promotion
+PASS: without the verified gap list the queue stays visible
+PASS: unverified or stale gaps cannot close either queue item
+PASS: unverified or stale gaps cannot close either queue item
+PASS: unverified or stale gaps cannot close either queue item
+PASS: unverified or stale gaps cannot close either queue item
+PASS: stale API with missing edge cannot close crystal:01_physics_ym_council7_w025
+PASS: stale API with missing edge cannot close crystal:02_math_nt_primary_w025
+PASS: a superseded external marker without its binding remains open
+PASS: Pattern 5 (paused-goldmine-paradox) present
+PASS: Pattern 5 handles dirConflicts === 0 cleanly without "0 direct contradictions" / "0 clashes" / "5 CLASHES"
+PASS: Pattern 5 uses consistent live state.pillarLeafMap counts (113/64/48) across finding and buildScene()
+PASS: Pattern 5 renders principia:cortex-supply-math + Core 5 dynamically (14 linked supply papers, gate_cortex_supply_math.sh)
+PASS: Pattern 6 (today-session-convergence) present
+PASS: Pattern 6 omits hardcoded stale narrative phrases (from 2026-12-12 / Bazinga OMZA01, Omega Halo M2 + OM_WAIST_V1 / ADR 0047 vs OM_WAIST_V1 / 651 Dynamic Ideas / 262.8 GB)
+PASS: Pattern 6 buildScene() renders live session convergence (12 cards, 13 links)
+PASS: Pattern 6 reflects 0 active session collisions after live Spark ops closures (metric=20 active · 0 clash)
+PASS: Pattern 7 (hidden-missing-links) present
+PASS: Pattern 7 reports live paper count (593) dynamically
+PASS: Pattern 7 reports 0 orphan ideas with zero hardcoded stale orphan titles or "OM4D01 shards"
+PASS: Pattern 7 closes isolated nodes (0) and filters 5 audited lexical homonyms (unreviewed gold ai-match links=0)
+PASS: NC1: custom gauge=1 supports loop without rel==="supersedes" is NOT classified as PURE_SUPERSEDES_EVOLUTION
+PASS: NC2: high-degree SUPERSEDED node excluded from Pattern 1 hitting set (selected=2,4,6)
+PASS: NC3: 0 active open tension loops (>0 superseded/pure-supersedes) yields zero NaN/undefined/errors
+PASS: NC3-P4: !srvNode && activeCortexTensions===0 does NOT emit sev-crit, "0 Active Tensions", or "unresolved: ." (sev=sev-teal)
+PASS: NC4: injected active contradiction on cortex:srv-18080 surfaces active alert in Pattern 4
+PASS: NC5-P6: synthetic fixture without those node titles never injects 2026-12-12 / 7 Zenodo DOIs / ADR 0047 vs OM_WAIST_V1 / 651 Dynamic Ideas / 262.8 GB
+PASS: NC5-P7: synthetic 3-paper fixture reports 3 papers dynamically and NOT hardcoded 590
+PASS: NC6-P7a: unreviewed TF-IDF candidate surfaces as 1 gold dashed ai-match link when not audited
+PASS: NC6-P7b: audited lexical homonym receipt suppresses gold dashed ai-match link and reports 1 audited rejection
+PASS: REG1: focusLoop(150) under keystones lens (outsideKeystones=true) preserves state.focusedLoopIdx=150
+PASS: REG2: Pattern 1 buildScene() emits link(s) for 0-direct-tension hub even when covered loop endpoints are already in rightNodes (links=2)
+SUMMARY: PASS=131 FAIL=0
+ALL CHECKS PASSED (curl=4, node runner ok)

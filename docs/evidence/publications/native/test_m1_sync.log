@@ -1,0 +1,14 @@
+PASS: omega-inspector --strict CLEAN on om/mind4d_sync.om (call_cycles=0, reg_over=0)
+PASS: compiled Pure-OM-2 build/mind4d-sync via pinned omc
+PASS: mind4d-sync fingerprint deterministic (MIND4D_SYNC_FP state_fnv=be26fc6e80a3282c shards_fnv=27616d85a3f6c48f repos_tracked=58 repos_stale=13 board_bytes=92360 lib_bytes=160168 mindmap_files=203 gpu_board=CLAIMED)
+PASS: mind4d-sync scan clean (exact DISC-YYYYMMDD-NNN IDs, no /logs leakage)
+PASS: mind4d-sync sync-repos updates stale heads, preserves :subpath pins, and is bit-exact idempotent
+PASS: NC-M1-1: missing args refused (rc=2)
+PASS: NC-M1-2: nonexistent repo_root refused (rc=2)
+PASS: NC-M1-3: malformed nodes_repos.tsv header refused fail-closed (rc=64)
+PASS: Zero-Lean PATH=/usr/bin:/bin confirmed (lean binary absent)
+PASS: Zero-Lean Evidentia OMEV01 bit-exact replay PASS (19/19 thms, used_axioms=NONE)
+PASS: NC-M1-4: Evidentia kernel refuses broken supersede-fork theorem (rc=76)
+PASS: NC-M1-5: Evidentia kernel refuses 1-bit tampered OMEV01 proof (rc=74)
+
+M1_SYNC_SUMMARY: pass=12 fail=0

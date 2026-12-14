@@ -1,0 +1,8 @@
+PublicationJoin.hit
+PublicationJoin.skip
+PublicationJoin.result_doi
+PublicationJoin.same_number_different_records
+PublicationJoin.partition
+PublicationJoin.linked_le_attached
+PublicationJoin.duplicate_printed_is_not_a_key
+PublicationJoin.linked_does_not_cover_library

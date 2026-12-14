@@ -1,0 +1,9 @@
+PASS: all 12 principia:* policy notes have z_evid=2 (MEASURED)
+PASS: all 60 DIRECTION.md#L* shard anchors verified exact against live DIRECTION.md
+PASS: paper:paper300 parented under principia:pillar-number-theory and woven into strand:cpu15m_sci_math.sp2
+PASS: all 6 self-numbering caption-typo citation edges absent (0/6)
+PASS: pillar-number-theory cone includes paper300 + cortex-supply-math and excludes leaked paper465/paper535
+PASS: NC-1: stale DIRECTION.md#L37 rejected (table header only)
+PASS: NC-2: z_evid=2 claiming FORMALLY_PROVED rejected fail-closed (rc=73)
+PASS: NC-3: synthetic self-numbering typo citation edge detected fail-closed (hits=1)
+SUMMARY pass=8 fail=0

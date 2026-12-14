@@ -1,5 +1,9 @@
 # OM4D02 agent prompts
 
+The [14 December publication checks](../publications/RECEIPT.md) cover the paper selector, the updated pattern task and the 1,249-node snapshot. They also retest the previous prompt controls.
+
+## Initial snapshot
+
 Verified on 2026-12-13 against base `7b79c57380bf3026dfdf3f555c57bba60f437cdf`. The OM-2 generator emits the fixed instructions. The existing browser UI supplies the selected records and local URLs when the user clicks. Copy and preview require no new service or network request.
 
 ## Checks

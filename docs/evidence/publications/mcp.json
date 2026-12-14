@@ -1,0 +1,176 @@
+{
+  "httpd": {
+    "ok": true,
+    "binary_bytes": 151340,
+    "sha256": "d59f9cdc58add466a3ef557603fade6b7b5379d9ff897e80e0ea8e4b639aacd2",
+    "compiler_sha256": "34d611ca0415eab1728d3234911d90e74af17ba9ab0c581d559f48274d7ca6d3",
+    "isolation": "bwrap+prlimit: no network, no host files, cleared environment, cpu/as/fsize/nproc limits, server wall clock"
+  },
+  "prompt": {
+    "compiler": {
+      "ok": true,
+      "binary_bytes": 11152,
+      "sha256": "936285b2a8f4cc8f5e22b79cefb56f06820bbc4382dc36a8909f2b3805c73334",
+      "compiler_sha256": "34d611ca0415eab1728d3234911d90e74af17ba9ab0c581d559f48274d7ca6d3",
+      "isolation": "bwrap+prlimit: no network, no host files, cleared environment, cpu/as/fsize/nproc limits, server wall clock"
+    },
+    "exit": {
+      "kind": "normal",
+      "code": 0
+    },
+    "bytes": 9243,
+    "exact_sha256": "de0cb5c8c62b45fc9df641ed50fbad95152d905be7c360bdf40f73f096a1210b"
+  },
+  "malformed_prompt": {
+    "compiler": {
+      "ok": true,
+      "binary_bytes": 11152,
+      "sha256": "5d80748aa84d1745671dd797a97856a85c90544acc2b503b74842b6cefa56ef4",
+      "compiler_sha256": "34d611ca0415eab1728d3234911d90e74af17ba9ab0c581d559f48274d7ca6d3",
+      "isolation": "bwrap+prlimit: no network, no host files, cleared environment, cpu/as/fsize/nproc limits, server wall clock"
+    },
+    "exit": {
+      "kind": "normal",
+      "code": 65
+    },
+    "bytes": 3935
+  },
+  "lean": {
+    "success": true,
+    "timed_out": false,
+    "diagnostics": [
+      {
+        "severity": "info",
+        "message": "'PublicationJoin.hit' depends on axioms: [propext, Classical.choice, Quot.sound]",
+        "line": 63,
+        "column": 1,
+        "category": "diagnostic"
+      },
+      {
+        "severity": "info",
+        "message": "'PublicationJoin.skip' depends on axioms: [propext, Quot.sound]",
+        "line": 64,
+        "column": 1,
+        "category": "diagnostic"
+      },
+      {
+        "severity": "info",
+        "message": "'PublicationJoin.result_doi' depends on axioms: [propext, Classical.choice, Quot.sound]",
+        "line": 65,
+        "column": 1,
+        "category": "diagnostic"
+      },
+      {
+        "severity": "info",
+        "message": "'PublicationJoin.same_number_different_records' depends on axioms: [propext, Classical.choice, Quot.sound]",
+        "line": 66,
+        "column": 1,
+        "category": "diagnostic"
+      },
+      {
+        "severity": "info",
+        "message": "'PublicationJoin.partition' depends on axioms: [propext, Quot.sound]",
+        "line": 67,
+        "column": 1,
+        "category": "diagnostic"
+      },
+      {
+        "severity": "info",
+        "message": "'PublicationJoin.linked_le_attached' depends on axioms: [propext, Quot.sound]",
+        "line": 68,
+        "column": 1,
+        "category": "diagnostic"
+      },
+      {
+        "severity": "info",
+        "message": "'PublicationJoin.duplicate_printed_is_not_a_key' does not depend on any axioms",
+        "line": 69,
+        "column": 1,
+        "category": "diagnostic"
+      },
+      {
+        "severity": "info",
+        "message": "'PublicationJoin.linked_does_not_cover_library' does not depend on any axioms",
+        "line": 70,
+        "column": 1,
+        "category": "diagnostic"
+      }
+    ]
+  },
+  "broken": {
+    "success": false,
+    "timed_out": false,
+    "diagnostics": [
+      {
+        "severity": "info",
+        "message": "'PublicationJoin.hit' depends on axioms: [propext, Classical.choice, Quot.sound]",
+        "line": 63,
+        "column": 1,
+        "category": "diagnostic"
+      },
+      {
+        "severity": "info",
+        "message": "'PublicationJoin.skip' depends on axioms: [propext, Quot.sound]",
+        "line": 64,
+        "column": 1,
+        "category": "diagnostic"
+      },
+      {
+        "severity": "info",
+        "message": "'PublicationJoin.result_doi' depends on axioms: [propext, Classical.choice, Quot.sound]",
+        "line": 65,
+        "column": 1,
+        "category": "diagnostic"
+      },
+      {
+        "severity": "info",
+        "message": "'PublicationJoin.same_number_different_records' depends on axioms: [propext, Classical.choice, Quot.sound]",
+        "line": 66,
+        "column": 1,
+        "category": "diagnostic"
+      },
+      {
+        "severity": "info",
+        "message": "'PublicationJoin.partition' depends on axioms: [propext, Quot.sound]",
+        "line": 67,
+        "column": 1,
+        "category": "diagnostic"
+      },
+      {
+        "severity": "info",
+        "message": "'PublicationJoin.linked_le_attached' depends on axioms: [propext, Quot.sound]",
+        "line": 68,
+        "column": 1,
+        "category": "diagnostic"
+      },
+      {
+        "severity": "info",
+        "message": "'PublicationJoin.duplicate_printed_is_not_a_key' does not depend on any axioms",
+        "line": 69,
+        "column": 1,
+        "category": "diagnostic"
+      },
+      {
+        "severity": "info",
+        "message": "'PublicationJoin.linked_does_not_cover_library' does not depend on any axioms",
+        "line": 70,
+        "column": 1,
+        "category": "diagnostic"
+      },
+      {
+        "severity": "error",
+        "message": "Tactic `rfl` failed: The left-hand side\n  find 2 [{ doi := 1, printed := 7, capsule := 8 }, { doi := 2, printed := 7, capsule := 8 }]\nis not definitionally equal to the right-hand side\n  some { doi := 1, printed := 7, capsule := 8 }\n\n⊢ find 2 [{ doi := 1, printed := 7, capsule := 8 }, { doi := 2, printed := 7, capsule := 8 }] =\n    some { doi := 1, printed := 7, capsule := 8 }",
+        "line": 74,
+        "column": 57,
+        "category": "diagnostic"
+      },
+      {
+        "severity": "error",
+        "message": "Tactic `decide` proved that the proposition\n  linked (fun x => false) (fun x => true) { doi := 1, printed := 7, capsule := 8 } = true\nis false",
+        "line": 76,
+        "column": 72,
+        "category": "diagnostic"
+      }
+    ]
+  }
+}

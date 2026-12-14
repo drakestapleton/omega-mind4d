@@ -1,0 +1,18 @@
+'PublicationJoin.hit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PublicationJoin.skip' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PublicationJoin.result_doi' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PublicationJoin.same_number_different_records' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PublicationJoin.partition' depends on axioms: [propext, Quot.sound]
+'PublicationJoin.linked_le_attached' depends on axioms: [propext, Quot.sound]
+'PublicationJoin.duplicate_printed_is_not_a_key' does not depend on any axioms
+'PublicationJoin.linked_does_not_cover_library' does not depend on any axioms
+build/pub/wrong.lean:74:56: error: Tactic `rfl` failed: The left-hand side
+  find 2 [{ doi := 1, printed := 7, capsule := 8 }, { doi := 2, printed := 7, capsule := 8 }]
+is not definitionally equal to the right-hand side
+  some { doi := 1, printed := 7, capsule := 8 }
+
+⊢ find 2 [{ doi := 1, printed := 7, capsule := 8 }, { doi := 2, printed := 7, capsule := 8 }] =
+    some { doi := 1, printed := 7, capsule := 8 }
+build/pub/wrong.lean:76:71: error: Tactic `decide` proved that the proposition
+  linked (fun x => false) (fun x => true) { doi := 1, printed := 7, capsule := 8 } = true
+is false

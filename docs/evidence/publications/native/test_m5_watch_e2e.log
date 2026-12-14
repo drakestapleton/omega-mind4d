@@ -1,0 +1,11 @@
+PASS: T1: omega-inspector --strict CLEAN on om/mind4d_watch_droid.om (call_cycles=0, reg_over=0)
+PASS: T2: compiled Pure-OM-2 build/mind4d-triage-droid via pinned omc
+PASS: NC-M5-1: TinyStories --gpu-port 18097 refused fail-closed (rc=77, T-002 ocb2:077)
+PASS: NC-M5-2: BOARD.md GPU CLAIM defers fail-closed (rc=75, 0 LLM hits, last_state.fnv untouched)
+PASS: T3: Zero-Lean E2E cycle resolved injected Z_4 duplicate edge (WATCH_OK status=APPLIED actionable=1 state_fnv=be26fc6e80a3282c, llm_hits=2)
+PASS: T4: main branch untouched (8844b2d77d9d13f11f0e49b647f2352f309d2365) and verified fix staged on droid/mind4d-triage-watch_1797228769
+PASS: T5: OMBTJ01 journal (watch_1797228769.ombtj) + zero-Lean OMEC01 certificate verified
+PASS: T6: Second poll is Tier-0 IDLE with 0 additional LLM/GPU wakes (hits=2)
+PASS: T7: OMBTJ01 rollback restored shards & slab 100% bit-exact
+PASS: T8: Live aien-supervise mind4d-triage service is running & healthy=1
+M5_WATCH_E2E_SUMMARY: pass=10 fail=0

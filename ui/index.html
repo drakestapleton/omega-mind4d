@@ -480,6 +480,14 @@ input[type="range"]::-webkit-slider-thumb {
 .tab-panel.active { display: flex; }
 
 /* Copy stays separate from navigation and the live droid controls. */
+#pb-publications { margin: 9px 0; padding: 10px; background: rgba(5, 12, 18, .72); border: 1px solid var(--border); border-radius: 7px; }
+#pb-publications[hidden], #pb-prompt[hidden] { display: none; }
+#pb-paper { display: block; width: 100%; min-width: 0; margin: 6px 0 7px; color: #edf6fa; font-size: 12px; padding: 7px; background: #0d1b27; border-color: #3d5768; }
+#pb-paper:focus-visible, #pb-publications a:focus-visible { outline: 2px solid #7dd3fc; outline-offset: 2px; }
+#pb-publications .pub-links { display: flex; flex-wrap: wrap; gap: 4px 12px; margin: 3px 0; }
+#pb-publications a { color: #94dbff; text-decoration: underline; text-underline-offset: 3px; }
+#pb-publications .pub-status { font-weight: 600; color: var(--gold); }
+#pb-publications .pub-id { font-family: var(--mono, monospace); font-size: 11px; overflow-wrap: anywhere; color: #bfced9; }
 .prompt-actions { display: flex; gap: 6px; align-items: center; }
 .prompt-actions button { padding: 6px 10px; font-weight: 600; }
 .prompt-copy {
@@ -1029,6 +1037,7 @@ input[type="range"]::-webkit-slider-thumb {
         <div class="card gold-card">
           <div class="badge-row" id="pb-badges"></div>
           <div class="card-title" id="pb-title">Computing Patterns...</div>
+          <div id="pb-publications" hidden></div>
           <div id="pb-prompt"></div>
           <div class="brief-box">
             <div class="brief-lbl">What The AI Found (<span id="pb-finding-lbl">Live From Slab</span>)</div>
@@ -1310,7 +1319,8 @@ input[type="range"]::-webkit-slider-thumb {
 <p id="task-collider-signs" data-scope="review">Reproduce the finite sign-table search in Omega Principia. Check the two witnesses for identical column means and pair products, then compare their triple products. Check the uniform eight-row control. Identify what joint measurement would test the selected analogy or hyperedge. Do not transfer a result from the sign model to a real system without evidence.</p>
 <p id="task-master-causal-spine" data-scope="act">Replay the displayed chain in order. Verify each timestamp, direction and citation or code dependency against the source. Identify the first unsupported hop and the longest segment that survives without thematic shortcuts.</p>
 <p id="task-weight-surgery-ancestry" data-scope="act">Trace a claimed dependency to a named theorem. For Conductor and Loom, run the pinned proof tests, check the direct proof term references and try an unrelated provider as a negative control. Distinguish imported lemmas from hypotheses about real weights.</p>
-<p id="task-principia-loom-total-weave" data-scope="act">Reconcile /api/gaps with the paper catalog and strand manifest by DOI. Check for missing, duplicated or misassigned papers. Trace one disputed mapping to its receipt. Coverage alone says nothing about behavioral retention.</p>
+<p id="task-principia-loom-total-weave" data-scope="act">Compare the graph with the current Principia library by version DOI. Check /api/gaps and, when available, /api/publications. Keep catalog entries without a graph node separate from graph nodes without a strand. Check the Loom manifest, source commit and one contrary example. A strand link alone cannot establish learning or retention. Preserve the active slab, published records and DOI history.</p>
+<p id="task-publication" data-scope="review">Check only the selected version DOI. Match the current graph and catalog checksums from /api/publications. Verify its publication receipt and concept history. Compare the downloaded Zenodo capsule with the repository replay by SHA-256 and omh08 x0. Check the Loom manifest and every proposed graph link. If a node is absent, identify the missing evidence and propose the smallest test of a mapping. If versions differ, replay each at its own identifier and show that swapping identifiers fails. Record a missing identifier as unknown. Keep release, graph membership, strand coverage and retention separate. Do not publish, deposit, train or change any graph.</p>
 <p id="task-universal-decoupling-motif" data-scope="review">Test the proposed shared mechanism across the displayed domains. State the assumptions for each, find a separating example and identify what genuinely transfers. Distinguish an analogy from a common theorem.</p>
 <p id="task-split-brain-cortex" data-scope="act">Trace the supersession chain from the archived Cortex implementation to the current one. Compare the active source, schema and consumer references. Identify a stale reference or show that they agree. Preserve historical records.</p>
 <p id="task-paused-goldmine-paradox" data-scope="review">Check the pause decision against the cited papers and their downstream uses. Distinguish reuse of existing results from restarting research. List supported dependencies and preserve the pause.</p>
@@ -1432,6 +1442,7 @@ input[type="range"]::-webkit-slider-thumb {
 
     // AI-mined live patterns
     patterns: [],
+    publications: null,
     activePatternIdx: 0,
     patternScene: null, // { banners, cards, links, bounds }
     gaps: null,
@@ -1836,14 +1847,124 @@ input[type="range"]::-webkit-slider-thumb {
     }
   }
 
+  // Join results come from the native server. A graph reload can race the other GET.
+  function publicationSnapshot(graph, report) {
+    if (!report || report.schema !== 'OM4D02_PUBLICATIONS_V1' ||
+        !graph.snapshot_crc32c || graph.snapshot_crc32c !== report.snapshot_crc32c ||
+        !/^[0-9a-f]{8}$/.test(report.catalog_crc32c) ||
+        !Array.isArray(report.papers) || report.papers.length !== report.catalog_papers ||
+        !Array.isArray(report.graph_only_nodes)) return null;
+    return report;
+  }
+  function publicationScope(row) {
+    if (!row.node) return 'Outside this graph';
+    if (!row.woven) return 'No strand link';
+    if (row.zenodo_omh08_x0 && row.zenodo_omh08_x0 !== row.omh08_x0) return 'Separate Zenodo and replay IDs';
+    if (!row.graph_omh08_x0) return 'No ID in graph source';
+    if (row.graph_omh08_x0 !== row.omh08_x0) return 'Check graph ID';
+    return 'Linked in graph';
+  }
+  function publicationRoute(pat, row) {
+    return '/?pattern=' + encodeURIComponent(pat.id) + '&paper=' + encodeURIComponent(row.doi.split('.').pop());
+  }
+  function publicationSelector(pat, requested) {
+    const panel = document.getElementById('pb-publications');
+    const buttons = document.getElementById('pb-prompt');
+    panel.textContent = '';
+    panel.hidden = true;
+    buttons.hidden = false;
+    if (pat.id !== 'principia-loom-total-weave') return;
+    panel.hidden = false;
+    const report = pat.catalog;
+    if (!report) {
+      buttons.hidden = !!requested;
+      collElement(panel, 'div', 'Graph only. No matching Principia catalog is available for this snapshot.', 'brief-txt');
+      return;
+    }
+    const label = collElement(panel, 'label', 'Choose a paper for the agent', 'brief-lbl');
+    label.htmlFor = 'pb-paper';
+    const sel = collElement(panel, 'select');
+    sel.id = 'pb-paper';
+    collElement(sel, 'option', 'Whole catalog · ' + report.catalog_papers + ' papers').value = '';
+    const groups = new Map();
+    const rows = new Map();
+    for (const paper of report.papers) {
+      const scope = publicationScope(paper);
+      if (!groups.has(scope)) groups.set(scope, []);
+      groups.get(scope).push(paper);
+    }
+    for (const scope of ['Outside this graph', 'No strand link', 'Separate Zenodo and replay IDs',
+        'Check graph ID', 'No ID in graph source', 'Linked in graph']) {
+      if (!groups.has(scope)) continue;
+      const group = collElement(sel, 'optgroup');
+      group.label = scope;
+      for (const row of groups.get(scope).slice().reverse()) {
+        const id = row.doi.split('.').pop();
+        rows.set(id, row);
+        const name = row.id.replace(/^paper/, '#').replaceAll('_', ' ');
+        collElement(group, 'option', name + ' · ' + id).value = id;
+      }
+    }
+    const detail = collElement(panel, 'div', null, 'brief-txt');
+    function display(key) {
+      resetCopyLabel();
+      pat.paper = rows.get(key);
+      detail.textContent = '';
+      buttons.hidden = !!key && !pat.paper;
+      if (buttons.hidden) {
+        sel.selectedIndex = -1;
+        detail.textContent = 'This DOI is absent from the current catalog. Choose a paper to make a prompt.';
+        return;
+      }
+      sel.value = key;
+      if (!pat.paper) {
+        detail.textContent = report.missing_nodes + ' outside the graph · ' + report.separate_releases +
+          ' separate release IDs · ' + report.graph_without_x0 + ' graph sources without an ID';
+        return;
+      }
+      const row = pat.paper;
+      collElement(detail, 'div', publicationScope(row), 'pub-status');
+      const links = collElement(detail, 'div', null, 'pub-links');
+      collElement(links, 'span', row.doi);
+      collElement(links, 'a', 'Link to prompt').href = publicationRoute(pat, row);
+      const item = (name, value) => collElement(detail, 'div', name + '  ' + value, 'pub-id');
+      item('Replay', row.omh08_x0);
+      if (row.zenodo_omh08_x0) item('Zenodo', row.zenodo_omh08_x0);
+      if (row.node) item('Node #' + row.node, row.graph_omh08_x0 || 'ID absent in source');
+    }
+    sel.onchange = () => display(sel.value);
+    display(requested || '');
+  }
+
   function patternBrief(pat) {
+    if (pat.paper && pat.catalog) {
+      const row = pat.paper;
+      return {
+        task: 'publication', title: row.id + ' · ' + publicationScope(row),
+        urls: [publicationRoute(pat, row), '/api/publications', '/api/gaps', '/api/graph'],
+        records: {
+          selection: row, graph_node: row.node ? nodeRef(row.node) : null,
+          graph_crc32c: pat.catalog.snapshot_crc32c, catalog_crc32c: pat.catalog.catalog_crc32c,
+          zenodo_record: row.doi,
+          repository: 'drakestapleton/omega-principia',
+          catalog: 'omega-principia/docs/library.json',
+          scope: publicationScope(row)
+        }
+      };
+    }
+    const summary = pat.catalog ? {
+      graph_crc32c: pat.catalog.snapshot_crc32c, catalog_crc32c: pat.catalog.catalog_crc32c,
+      missing_node_dois: pat.catalog.papers.filter(r => !r.node).map(r => r.doi),
+      graph_only_nodes: pat.catalog.graph_only_nodes,
+      release_id_changes: pat.catalog.papers.filter(r => r.zenodo_omh08_x0 && r.zenodo_omh08_x0 !== r.omh08_x0)
+    } : undefined;
     const refs = [...new Set(pat.evidenceIds)].map(nodeRef);
     return {
       task: pat.id, title: pat.title,
       urls: ['/?pattern=' + encodeURIComponent(pat.id), '/api/graph', ...(pat.sources || [])],
       records: {pattern: pat.id, metric: pat.metric, finding: pat.finding,
         suggested_action: pat.action, evidence: refs, candidate_pairs: pat.candidatePairs,
-        open_edges: pat.openEdges}
+        open_edges: pat.openEdges, catalog_check: summary}
     };
   }
   function isLoomRegression(e) {
@@ -2503,7 +2624,7 @@ input[type="range"]::-webkit-slider-thumb {
       });
     }
 
-    // --- PATTERN 2C: Principia Total Weave (593/593 Papers Woven Into Omega Loom) ---
+    // The graph and the release catalog can move independently.
     const loomStrandNodes = state.nodes.filter(n => (n.slug || '').startsWith('strand:cpu15m_'));
     const allPaperNodes = state.nodes.filter(n => n.kind === 'paper');
     const strandIdSet = new Set(loomStrandNodes.map(n => n.id));
@@ -2530,23 +2651,35 @@ input[type="range"]::-webkit-slider-thumb {
       const breakdown = loomStrandNodes
         .map(s => `${(s.slug || '').replace('strand:cpu15m_', '').replace('.sp2', '')}=${strandPaperCounts.get(s.id) || 0}`)
         .join(', ');
+      const catalog = state.publications;
+      const coverage = catalog
+        ? catalog.matched_woven + '/' + catalog.catalog_papers + ' catalog papers linked'
+        : wovenPaperIds.size + '/' + allPaperNodes.length + ' graph papers linked';
       patterns.push({
-        id: 'principia-loom-total-weave',
-        sources: ['/api/gaps'],
-        tag: 'TOTAL WEAVE',
-        sev: 'sev-emerald',
-        metric: `${wovenPaperIds.size}/${allPaperNodes.length} woven · ${unwovenCount} unwoven`,
-        title: `Principia Total Weave: ${wovenPaperIds.size}/${allPaperNodes.length} Live Papers Woven Into 8 Omega Loom Strands`,
-        subtitle: `${loomStrandNodes.length} active CPU_15.8M strands, ${citationEdgeCount} verified .tex citations, ${weaveHes.length} |S|>=3 constellation hyperedges.`,
-        finding: `Live OM4D02 verification confirms ${wovenPaperIds.size}/${allPaperNodes.length} live Zenodo papers (${unwovenCount} unwoven) are linked into the 8 registered active Omega Loom strands (${breakdown}), alongside ${citationEdgeCount} real inter-paper .tex citation links and ${weaveHes.length} constellation hyperedges.`,
-        unlock: `Every Principia paper is now traceable in one 4D graph from its 672-byte OMSC01 proof capsule and LaTeX citations straight into its active Loom strand and live neural evaluation receipt, with thematic routing kept strictly INFERRED (z=1).`,
-        action: `Keep new Principia publications wired through loom_principia_weave so 100% paper-to-strand coverage (0 unwoven) holds automatically on every release.`,
+        id: 'principia-loom-total-weave', catalog,
+        sources: catalog ? ['/api/gaps', '/api/publications'] : ['/api/gaps'],
+        tag: 'PAPER COVERAGE',
+        sev: catalog && catalog.missing_nodes ? 'sev-gold' : 'sev-emerald',
+        metric: coverage,
+        title: 'Principia papers and Loom strands',
+        subtitle: catalog ? catalog.missing_nodes + ' papers outside this graph · ' + loomStrandNodes.length + ' strands'
+          : 'Graph snapshot only · ' + loomStrandNodes.length + ' strands',
+        finding: 'Of the ' + allPaperNodes.length + ' papers in this graph, ' + wovenPaperIds.size +
+          ' link to Loom strands and ' + unwovenCount + ' lack a link. ' + (catalog
+            ? 'I matched ' + catalog.matched + ' of ' + catalog.catalog_papers +
+              ' catalog entries by version DOI. ' + catalog.missing_nodes + ' have no graph node. ' +
+              catalog.graph_only_nodes.length + ' graph papers lack a catalog match.'
+            : 'Coverage of the current Principia catalog is unknown.'),
+        unlock: 'A strand link records a mapping. Use a separate evaluation to check retention. This snapshot contains ' +
+          citationEdgeCount + ' citation edges and ' + weaveHes.length + ' constellation hyperedges. Strand counts are ' + breakdown + '.',
+        action: catalog ? 'Choose one paper. Check its version DOI, capsule and strand receipt before proposing a change.'
+          : 'Compare the catalog and the Loom manifest by version DOI before claiming full coverage.',
         evidenceIds: topWeaveNodes.map(n => n.id),
         mapLens: 'all',
         buildScene() {
           const banners = [
             { x: -340, y: -320, text: 'FROZEN SPINE & WEAVER', color: '#38bdf8' },
-            { x: 180, y: -320, text: '8 ACTIVE LOOM STRANDS (593/593)', color: '#34d399' }
+            { x: 180, y: -320, text: loomStrandNodes.length + ' STRANDS · ' + wovenPaperIds.size + '/' + allPaperNodes.length + ' GRAPH PAPERS', color: '#34d399' }
           ];
           const cards = [], links = [];
           const present = new Set();
@@ -3553,7 +3686,7 @@ input[type="range"]::-webkit-slider-thumb {
     });
   }
 
-  function selectPattern(idx, switchToPatternView = true) {
+  function selectPattern(idx, switchToPatternView = true, paperId = null) {
     const pat = state.patterns[idx];
     if (!pat) return;
     state.activePatternIdx = idx;
@@ -3585,6 +3718,7 @@ input[type="range"]::-webkit-slider-thumb {
       <span class="pill human" style="color:#e0f2fe;border-color:rgba(56,189,248,0.45);">${escHtml(pat.metric)}</span>
     `;
     document.getElementById('pb-title').textContent = pat.title;
+    publicationSelector(pat, paperId);
     showPromptButtons('pb-prompt', () => patternBrief(pat));
     colliderButton(document.getElementById('pb-prompt'), {pattern: pat});
     document.getElementById('panel-node').scrollTop = 0;
@@ -5798,7 +5932,7 @@ input[type="range"]::-webkit-slider-thumb {
 
   async function reloadGraphAndUI() {
     await fetch('/api/droid/reload', { method: 'POST' }).catch(() => {});
-    const [g, h, gp] = await Promise.all([apiJson('/api/graph'), apiJson('/api/holonomy'), apiJson('/api/gaps').catch(() => null)]);
+    const [g, h, gp, pub] = await Promise.all([apiJson('/api/graph'), apiJson('/api/holonomy'), apiJson('/api/gaps').catch(() => null), apiJson('/api/publications').catch(() => null)]);
     clearPath();
     const dialog = document.getElementById('prompt-dialog');
     if (dialog.open) dialog.close();
@@ -5806,6 +5940,7 @@ input[type="range"]::-webkit-slider-thumb {
     if (collider.open) collider.close();
     state.snapshotCRC = g.snapshot_crc32c;
     state.gaps = gp;
+    state.publications = publicationSnapshot(g, pub);
     state.format = g.format || (g.version === 2 ? 'OM4D02' : 'OM4D01');
     state.version = g.version || (state.format === 'OM4D02' ? 2 : 1);
     state.nodes = g.nodes || []; state.edges = g.edges || []; state.hyperedges = g.hyperedges || [];
@@ -5890,9 +6025,10 @@ input[type="range"]::-webkit-slider-thumb {
   async function boot() {
     setupInteractions();
     try {
-      const [g, h, gp] = await Promise.all([apiJson('/api/graph'), apiJson('/api/holonomy'), apiJson('/api/gaps').catch(() => null)]);
+      const [g, h, gp, pub] = await Promise.all([apiJson('/api/graph'), apiJson('/api/holonomy'), apiJson('/api/gaps').catch(() => null), apiJson('/api/publications').catch(() => null)]);
       state.snapshotCRC = g.snapshot_crc32c;
       state.gaps = gp;
+      state.publications = publicationSnapshot(g, pub);
       state.format = g.format || (g.version === 2 ? 'OM4D02' : 'OM4D01');
       state.version = g.version || (state.format === 'OM4D02' ? 2 : 1);
       state.nodes = g.nodes || []; state.edges = g.edges || []; state.hyperedges = g.hyperedges || [];
@@ -5969,7 +6105,7 @@ input[type="range"]::-webkit-slider-thumb {
       if (qPat != null) {
         const pIdx = /^\d+$/.test(qPat) ? Number(qPat) : state.patterns.findIndex(p => p.id === qPat);
         if (pIdx >= 0 && pIdx < state.patterns.length) {
-          selectPattern(pIdx, true);
+          selectPattern(pIdx, true, params.get('paper'));
           state.cam2.x = state.cam2.tx; state.cam2.y = state.cam2.ty; state.cam2.zoom = state.cam2.tzoom;
         }
       }
