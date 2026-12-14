@@ -336,7 +336,7 @@ const partSum = liveRef.activeLoops.length + liveRef.supLoops.length + liveRef.p
 assert(partSum === liveHolo.loops.length, `loop partition sums exactly to ${liveHolo.loops.length} (got ${partSum})`);
 assert(
   liveRef.activeLoops.length === 0 &&
-  liveRef.activeEdges.length === 6 &&
+  liveRef.activeEdges.length === 4 &&
   liveRef.otherLoops.length === 0 &&
   liveRef.supLoops.length > 0 &&
   liveRef.pureSupLoops.length > 0,
@@ -536,6 +536,10 @@ if (p6) {
   assert(
     s6.cards.length > 0 && s6.links.length >= 0,
     `Pattern 6 buildScene() renders live session convergence (${s6.cards.length} cards, ${s6.links.length} links)`
+  );
+  assert(
+    p6.metric.includes('0 clash') && /0 active session collisions remain/i.test(p6Txt),
+    `Pattern 6 reflects 0 active session collisions after live Spark ops closures (metric=${p6.metric})`
   );
 }
 
