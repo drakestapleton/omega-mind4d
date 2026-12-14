@@ -1304,12 +1304,12 @@ input[type="range"]::-webkit-slider-thumb {
 <p id="task-review" data-scope="review">Investigate read-only. Give the smallest next step and a check that would disprove your conclusion. Do not change files, graph state, services or models.</p>
 <p id="task-report" data-scope="review">Return the verdict, exact source references, checks and observed results, any diff, and what remains unverified.</p>
 <p id="task-loom-om4d02-observatory" data-scope="act">Trace one displayed claim from its proof or receipt through the strand and its complete hyperedge. Check for a counterexample. Flag the first unsupported step, keeping evidence type, claim disposition and operational status separate.</p>
-<p id="task-om3-om4-gap-radar" data-scope="act">Check /api/gaps against the current papers, capsules and queue receipts. Take one missing capsule first, otherwise one regressing queue entry. Verify it in the owning project and test the smallest remedy against individual retention checks. If neither remains, verify the evidence that closed the gap.</p>
+<p id="task-om3-om4-gap-radar" data-scope="act">Check /api/gaps. For a transfer rejection, trace one LOST row in Loom receipts/M13_TRANSFER_CHANGES.tsv through the suffix replay. Compare that token with the frozen and parent winners. Keep promotion blocked on any individual loss, even if totals improve. Otherwise verify an open capsule or queue entry, or audit the receipts that closed it.</p>
 <p id="task-leverage-hitting-set" data-scope="review">Recompute coverage of the displayed length 2 to 4 loops from /api/holonomy. Check longer cycles with /api/discovery before calling the active graph consistent. Keep explicit tensions distinct from gauge conflicts.</p>
 <p id="task-collider-walk" data-scope="review">Match the snapshot SHA-256 at /api/discovery. Replay the selected Z_4 scope in Omega Principia with sh run_collider.sh --om4d02 and the local slab path. Verify each signed edge against the ordered /api/graph edges, reverse the gain on negative IDs and check the sum modulo four. Compare the full, active and evidence-only results. Independently test the listed single-edge omissions in memory. A nonzero walk is an INVESTIGATION_CANDIDATE. Never alter the graph or infer which assertion is false.</p>
 <p id="task-collider-signs" data-scope="review">Reproduce the finite sign-table search in Omega Principia. Check the two witnesses for identical column means and pair products, then compare their triple products. Check the uniform eight-row control. Identify what joint measurement would test the selected analogy or hyperedge. Do not transfer a result from the sign model to a real system without evidence.</p>
 <p id="task-master-causal-spine" data-scope="act">Replay the displayed chain in order. Verify each timestamp, direction and citation or code dependency against the source. Identify the first unsupported hop and the longest segment that survives without thematic shortcuts.</p>
-<p id="task-weight-surgery-ancestry" data-scope="act">Trace a claimed proof dependency from the cited Principia paper to the actual Cortex, Conductor or Loom implementation. Show the exact import or usage. Keep analogies thematic unless a direct dependency is demonstrated.</p>
+<p id="task-weight-surgery-ancestry" data-scope="act">Trace a claimed dependency to a named theorem. For Conductor and Loom, run the pinned proof tests, check the direct proof term references and try an unrelated provider as a negative control. Distinguish imported lemmas from hypotheses about real weights.</p>
 <p id="task-principia-loom-total-weave" data-scope="act">Reconcile /api/gaps with the paper catalog and strand manifest by DOI. Check for missing, duplicated or misassigned papers. Trace one disputed mapping to its receipt. Coverage alone says nothing about behavioral retention.</p>
 <p id="task-universal-decoupling-motif" data-scope="review">Test the proposed shared mechanism across the displayed domains. State the assumptions for each, find a separating example and identify what genuinely transfers. Distinguish an analogy from a common theorem.</p>
 <p id="task-split-brain-cortex" data-scope="act">Trace the supersession chain from the archived Cortex implementation to the current one. Compare the active source, schema and consumer references. Identify a stale reference or show that they agree. Preserve historical records.</p>
@@ -2421,33 +2421,53 @@ input[type="range"]::-webkit-slider-thumb {
     }
     if (wsPresent.length >= 4) {
       const wsEdges = state.edges.filter(e => wsNodeSet.has(e.src) && wsNodeSet.has(e.dst));
-      const wsCodeProof = wsEdges.filter(e => edgeBasis(e) === 'code-proof' || edgeBasis(e) === 'citation').length;
-      const wsThematic = wsEdges.filter(e => edgeBasis(e) === 'thematic').length;
-      const wsHes = (state.hyperedges || []).filter(he => (he.members || []).some(mid => wsNodeSet.has(mid)));
-      const wsCondNode = state.nodeBySlug.get('conductor:proofs-lean4');
-      const wsLoomNode = state.nodeBySlug.get('loom:m3-q28-farkas-lean4');
-      const wsCondTag = wsCondNode && wsCondNode.metric ? wsCondNode.metric : 'Lean 4';
-      const wsLoomTag = wsLoomNode && wsLoomNode.metric ? wsLoomNode.metric : 'Lean 4';
+      const wsCodeProof = wsEdges.filter(e => edgeBasis(e) === 'code-proof').length;
+      // A missing edge is not a successful import. Require each named pair and
+      // the checked reference list for its consumer, even on filtered slabs.
+      const conductorLinks = 'f5cd5dbc899e52bc343685a9aee9bf895aa01d4454e85bb8bd493ca6bbd1d50b';
+      const loomLinks = '31362db4419f0b0122f28f251a05118f0cc1c34a799f20e3b751bf6c2352ff99';
+      const imports = [
+        ['paper:paper588', 'conductor:rank1-row1178', 'WeightMargins.solved_row', 'Astra.gap', conductorLinks],
+        ['cortex:m1-interference-lean', 'conductor:proofs-lean4', 'WeightMargins.restore_slice', 'cpatch_rollback_involution', conductorLinks],
+        ['paper:paper64', 'loom:m1-m2-superposition', 'LoomWeightBridges.welch_for_loom', 'IntegerWelchSuperpositionLaw.welch_off_diag_sum_bound', loomLinks],
+        ['paper:paper300', 'loom:m3-q28-farkas-lean4', 'LoomWeightBridges.q28_residue_gate', 'OmegaRnsFp64OnBf16Hmma.crt_signed_unique_list', loomLinks],
+        ['paper:paper588', 'loom:m10-rank1-crystallize', 'LoomWeightBridges.two_key_crystal', 'Astra.silence', loomLinks],
+        ['conductor:rank1-row1178', 'loom:m10-rank1-crystallize', 'LoomWeightBridges.two_key_crystal', 'WeightMargins.solved_row', loomLinks]
+      ];
+      const unverified = imports.filter(([from, to, consumer, provider, digest]) => {
+        const src = state.nodeBySlug.get(from), dst = state.nodeBySlug.get(to);
+        return !src || !dst || !wsEdges.some(e => e.src === src.id && e.dst === dst.id &&
+          e.rel === 'supports' && e.epistemic_state === 'FORMALLY_PROVED' && e.disposition === 'ACTIVE' &&
+          e.metric === `basis=code-proof;consumer=${consumer};provider=${provider};model=conditional` &&
+          (e.prov || '').split('|').includes('links-sha256:' + digest));
+      });
+      const group = (state.hyperedges || []).find(h => h.slug === 'he:weight-surgery-ancestry-bridge');
+      const grouped = !!group && group.epistemic_state === 'FORMALLY_PROVED' && group.disposition === 'ACTIVE' &&
+        group.metric === 'basis=code-proof;group=6;scope=conditional_imports;conductor_refs=12;loom_refs=14' &&
+        Array.isArray(group.members) && group.members.length === 5 &&
+        ['paper:paper64', 'paper:paper300', 'paper:paper588', 'conductor:proofs-lean4', 'loom:m3-q28-farkas-lean4']
+          .every(sl => state.nodeBySlug.has(sl) && group.members.includes(state.nodeBySlug.get(sl).id));
       const wsDownstreamSet = new Set(wsCols[2].slugs);
       const wsDownstreamThematic = wsEdges.filter(e => {
         if (edgeBasis(e) !== 'thematic') return false;
         const sn = state.nodeById.get(e.src), dn = state.nodeById.get(e.dst);
         return (sn && wsDownstreamSet.has(sn.slug)) || (dn && wsDownstreamSet.has(dn.slug));
       }).length;
+      const linked = grouped && !unverified.length && wsDownstreamThematic === 0;
       patterns.push({
         id: 'weight-surgery-ancestry',
         tag: 'PROOF ANCESTRY',
-        sev: wsDownstreamThematic === 0 ? 'sev-teal' : 'sev-violet',
-        metric: `${wsCodeProof} code-proof · ${wsDownstreamThematic} downstream thematic`,
-        title: `Weight-Surgery Proof Ancestry: Principia #64/#300/#588 -> Cortex M1, Conductor & Loom`,
-        subtitle: `${wsPresent.length} nodes, ${wsCodeProof} direct code/proof edges, ${wsDownstreamThematic} downstream thematic bridges, and ${wsHes.length} |S|>=3 hyperedges.`,
-        finding: wsDownstreamThematic === 0
-          ? `All downstream Conductor and Loom Weight-Surgery bridges are solid kernel-checked Lean 4 CODE-PROOF edges (${wsCodeProof} code-proof edges total; ${wsThematic} inter-paper thematic note preserved), formally linking Principia #1/#64/#300/#588 into Cortex M1, omega-conductor (${wsCondTag}), and omega-loom (${wsLoomTag}).`
-          : `Live edges separate ${wsCodeProof} direct CODE-PROOF bridges (Paper #64 -> Welch co-trigger & prime-code.md, Paper #300 -> 17-prime RNS Interference.lean, Paper #588 -> Cortex M1 TS, Paper #1 OMSC01 -> Loom M11 capsule) from ${wsDownstreamThematic} downstream THEMATIC methodological links (dashed) connecting #64/#300/#588 into omega-conductor (${wsCondTag}) and omega-loom (${wsLoomTag}).`,
-        unlock: `Shows at a glance which weight-engineering milestones already inherit kernel-checked Lean 4 proofs vs which share methodological ancestry awaiting direct formal imports.`,
-        action: wsDownstreamThematic === 0
-          ? `All downstream Conductor and Loom ancestry bridges are Lean 4 CODE-PROOF verified (0 sorry, 0 native_decide, standard core axioms); preserve honest inter-paper thematic tags where papers do not directly import each other.`
-          : `Promote the remaining ${wsDownstreamThematic} dashed downstream THEMATIC bridge${wsDownstreamThematic === 1 ? '' : 's'} into solid CODE-PROOF edges by importing shared Lean 4 margin/RNS lemmas directly into Conductor and Loom proof suites.`,
+        sev: linked ? 'sev-teal' : 'sev-violet',
+        metric: `${imports.length - unverified.length}/${imports.length} imports · ${wsDownstreamThematic} downstream thematic`,
+        title: 'Weight engineering proofs in Conductor and Loom',
+        subtitle: `${wsPresent.length} nodes and ${wsCodeProof} code-proof edges. ${linked ? 'The six downstream imports share one group.' : 'The import group needs verification.'}`,
+        finding: linked
+          ? 'All downstream Conductor and Loom links in this group have checked Lean dependencies. Paper 64 supplies the Welch bound, Paper 300 supplies signed residue uniqueness and Paper 588 supplies the solved margin and protected key identities. The M1 rollback argument and Conductor projection are imported directly.'
+          : `${unverified.length} expected imports lack a matching reference here. The group record is ${grouped ? 'present' : 'incomplete'}. Downstream thematic links remaining on this view total ${wsDownstreamThematic}.`,
+        unlock: 'Each edge names the theorem and its dependency. The hypotheses concern exact arithmetic. Actual token retention requires a separate replay.',
+        action: linked
+          ? 'Rebuild both proof suites at their pinned revisions. Compare the 12 Conductor and 14 Loom references with the checked lists, then test any proposed weight change against every protected position.'
+          : 'Check the six source and destination pairs on the full graph. Restore missing proof evidence before marking the group complete.',
         evidenceIds: wsPresent.map(n => n.id),
         mapLens: 'cortex-xor',
         buildScene() {
@@ -3251,9 +3271,18 @@ input[type="range"]::-webkit-slider-thumb {
     {
       const rTruncIds = new Set();
       const citedPaperIds = new Set();
+      const volume = state.nodeBySlug.get('paper:ym-volume-25136494');
+      const capsule = state.nodeBySlug.get('capsule:ym-volume-25136494');
+      const measured = n => n?.epistemic_state === 'MEASURED' && n.disposition === 'ACTIVE';
+      const capsuleReady = volume && capsule && measured(capsule) && capsule.kind === 'receipt' &&
+        capsule.metric === 'OMSC01|bytes=672|root=0xda3af53bf31c55b1|x0=0x7da50fca8faee0d9' &&
+        capsule.source === 'sha256:70203b16a17869489070cb60cfa77e70f78263b5294f28ef7637f24a89eb33ca' &&
+        state.edges.some(e => e.src === volume.id && e.dst === capsule.id && e.rel === 'supports' &&
+          measured(e) && e.metric === 'purpose=provenance_only|local=1' && e.prov === capsule.source);
       for (const e of state.edges) {
         const hay = `${e.prov || ''} ${e.metric || ''}`;
-        if (hay.includes('R_trunc=1')) rTruncIds.add(e.dst);
+        if (hay.includes('R_trunc=1') &&
+            !(e.disposition === 'SUPERSEDED' && capsuleReady && e.dst === volume.id)) rTruncIds.add(e.dst);
         if (hay.includes('basis=citation')) {
           const sn = state.nodeById.get(e.src), dn = state.nodeById.get(e.dst);
           if (sn && sn.kind === 'paper') citedPaperIds.add(sn.id);
@@ -3266,34 +3295,119 @@ input[type="range"]::-webkit-slider-thumb {
       }
       const unencapsPapers = allPaperNodes.filter(p => rTruncIds.has(p.id));
       const zeroCitePapers = allPaperNodes.filter(p => !citedPaperIds.has(p.id));
-      const queueNodes = state.nodes.filter(n => (n.slug || '').startsWith('queue:'));
+      const gp = state.gaps;
+      const external = state.nodeBySlug.get('guard:m9-external');
+      const queueGuard = state.nodeBySlug.get('guard:m13-external');
+      const depends = (from, to, rel, metric, active) => !!from && !!to && state.edges.some(e =>
+        e.src === from.id && e.dst === to.id && e.rel === rel && e.metric === metric && active(e));
+      const externalReady = queueGuard?.metric === 'retained=3138/3138|positions=8192|swap=rc73|tie=rc74|route=LOCAL' &&
+        measured(external) && measured(queueGuard) && external.kind === 'receipt' && queueGuard.kind === 'receipt' &&
+        external.source === 'sha256:0935f821de64703df3e8993c329b27abbec5dc2d1af7b5faaee680815d7f7da9' &&
+        external.metric === 'c1=6/6|c2=6/6|dep=0x4d39c1a100000001|rejected=2|controls=2' &&
+        depends(queueGuard, external, 'depends-on', 'individual=MANDATORY|source=EXTERNAL',
+          e => measured(e) && e.prov === external.source);
+      // Bind the reported outcomes to the published M13 files. Check both
+      // sides independently when a stale /api/gaps response agrees with itself.
+      const transferSource = 'sha256:32392d075e5f5b3c5aed638fa6629d44c27e1474bdccd9f7dd8b03c513943b0f';
+      const m13 = new Map([
+        ['crystal:01_physics_ym_council7_w025', {
+          source: 'sha256:32ef1969ec06e3d6d134165de5801a7835551282a2333c9ba3176ec4825b7e6a',
+          metric: 'ce_delta=-0.000959|windows=32/32|lost=0|promotion=NONE',
+          support: 'frozen=3138|lost=0|gained=4',
+          transfer: 'scope=SUFFIX|blocks=212|lost=5|promotion=BLOCKED'
+        }],
+        ['crystal:02_math_nt_primary_w025', {
+          source: 'sha256:3c05fd7a02a8c8f47d1aa83e2cde5b8f7342ec3d446387debfb9c8bc3b6547d8',
+          metric: 'ce_delta=-0.000618|windows=32/32|lost=0|promotion=NONE',
+          support: 'frozen=3138|lost=0|gained=5',
+          transfer: 'scope=SUFFIX|blocks=212|lost=13|promotion=BLOCKED'
+        }]
+      ]);
+      const supportsReplay = n => {
+        const pin = m13.get(n.slug);
+        return externalReady && pin && pin.source === n.source && pin.metric === n.metric &&
+          depends(queueGuard, n, 'supports', pin.support, e => measured(e) && e.prov === pin.source);
+      };
+      const declaredReplays = gp?.crc_ok === true && gp.summary?.total_nodes === state.nodes.length &&
+        Array.isArray(gp.local_replays) && gp.local_replays.length === gp.summary.local_replays
+        ? gp.local_replays : [];
+      const replays = declaredReplays.filter(r => {
+        if (!measured(r) || !r.slug?.startsWith('crystal:')) return false;
+        const n = state.nodeBySlug.get(r.slug), q = state.nodeBySlug.get('queue:' + r.slug.slice(8));
+        return n && q && supportsReplay(n) && q.disposition === 'SUPERSEDED' && q.epistemic_state === 'MEASURED' &&
+          q.kind === 'receipt' && measured(n) && n.kind === 'receipt' && n.id === r.id && n.source === r.source &&
+          n.metric === r.metric && declaredReplays.filter(x => x.id === r.id).length === 1 &&
+          state.edges.some(e => e.src === q.id && e.dst === n.id && e.rel === 'supersedes' && measured(e) &&
+            e.prov === n.source && e.metric === 'external=PASS|lost=0|ce=LOWER|scope=LOCAL');
+      });
+      const rejectedTransfers = [];
+      if (gp?.crc_ok === true && gp.summary?.total_nodes === state.nodes.length &&
+          Array.isArray(gp.transfer_rejections) && gp.transfer_rejections.length === gp.summary.transfer_rejections) {
+        for (const r of gp.transfer_rejections) {
+          if (!measured(r) || !r.slug?.startsWith('transfer:')) continue;
+          const n = state.nodeBySlug.get(r.slug), copy = state.nodeBySlug.get('crystal:' + r.slug.slice(9));
+          const pin = m13.get(copy?.slug);
+          if (!pin || pin.transfer !== n?.metric || !measured(n) || !measured(copy) ||
+              n.kind !== 'receipt' || copy.kind !== 'receipt' || n.id !== r.id || n.source !== r.source ||
+              n.metric !== r.metric || n.source !== transferSource ||
+              rejectedTransfers.some(v => v.id === n.id)) continue;
+          if (state.edges.some(e => e.src === n.id && e.dst === copy.id && e.rel === 'depends-on' &&
+              measured(e) && e.prov === n.source && e.metric === 'external=REJECT_INDIVIDUAL|scope=SUFFIX')) {
+            rejectedTransfers.push(n);
+          }
+        }
+      }
+      const unknownTransfer = replays.some(r => !rejectedTransfers.some(t => t.slug.slice(9) === r.slug.slice(8)));
+      const closed = new Set(replays.map(n => n.slug.replace(/^crystal:/, 'queue:')));
+      const queueNodes = state.nodes.filter(n => (n.slug || '').startsWith('queue:') &&
+        !(n.disposition === 'SUPERSEDED' && closed.has(n.slug)));
       const wireNodes = state.nodes.filter(n => (n.slug || '').startsWith('wire:'));
       const msNodes = state.nodes.filter(n => (n.slug || '').startsWith('ms:'));
       const capNodes = state.nodes.filter(n => (n.slug || '').startsWith('cap:m9_') || (n.slug || '').startsWith('om4c01:'));
       const cycleNodes = state.nodes.filter(n => (n.slug || '').startsWith('cap:m9_cycle'));
-      const rejectedM9 = state.nodes.filter(n => (n.slug || '').startsWith('fail:m9_') || (n.disposition === 'REJECTED_ARCHIVE' && epOf(n) === 'CONTRADICTED'));
+      const archived = n => n.disposition === 'REJECTED_ARCHIVE' && n.epistemic_state === 'CONTRADICTED';
+      const archive = state.nodes.filter(n => n.disposition === 'REJECTED_ARCHIVE');
+      const rejectedM9 = archive.filter(n => archived(n) && n.slug?.startsWith('fail:m9_'));
+      const omSteps = msNodes.filter(n => /^ms:om[34]_m[0-9]+$/.test(n.slug));
+      const artisanSteps = msNodes.filter(n => n.slug.startsWith('ms:artisan_'));
       const om34All = state.nodes.filter(n => {
         const sl = n.slug || '';
         const txt = `${n.title || ''} ${n.metric || ''}`;
         return sl.startsWith('wire:') || sl.startsWith('ms:') || sl.startsWith('cap:') || sl.startsWith('om4c01:') || sl.startsWith('tool:om3_om4') || sl.startsWith('tool:loom_om4') || txt.includes('OMWN01') || txt.includes('OMWD01') || txt.includes('OM3C01') || txt.includes('OM4C01');
       });
 
-      if (om34All.length > 0 || queueNodes.length > 0 || unencapsPapers.length > 0) {
+      if (om34All.length || queueNodes.length || unencapsPapers.length || replays.length || rejectedTransfers.length) {
         const unencapsList = unencapsPapers.map(n => n.slug).join(', ') || 'none';
         const queueList = queueNodes.map(n => `${n.slug.replace('queue:', '')} (${n.metric || 'queued'})`).join(', ') || 'none';
         const wireLabels = wireNodes.map(n => n.slug.replace('wire:', '').toUpperCase()).join('/') || 'OMWN01/OMWD01/OM3C01/OM4C01';
         const cyc1 = state.nodeBySlug.get('cap:m9_cycle1_mobius_zeta_unit');
         const cyc2 = state.nodeBySlug.get('cap:m9_cycle2_composed_mz_case270');
-        const retentionLine = (cyc1 && cyc2)
-          ? `Cycle 1 (${cyc1.metric || 'indiv=6/6'}) -> Cycle 2 (${cyc2.metric || 'dep=cycle1'}) strictly enforced individual retention with ${rejectedM9.length} rejected attempt${rejectedM9.length === 1 ? '' : 's'} preserved in REJECTED_ARCHIVE`
-          : `${cycleNodes.length} accepted self-improvement cycle node${cycleNodes.length === 1 ? '' : 's'} with ${rejectedM9.length} preserved REJECTED_ARCHIVE breaker witness${rejectedM9.length === 1 ? '' : 'es'}`;
+        const historicM9 = state.nodeBySlug.get('ms:om4_m9');
+        const formal = n => n?.epistemic_state === 'FORMALLY_PROVED' && n.disposition === 'ACTIVE';
+        const preserved = (slug, rc) => rejectedM9.some(n => n.slug === slug && n.kind === 'receipt' &&
+          n.metric === `breaker_rc=${rc}|preserved=1` &&
+          depends(historicM9, n, 'contradicts', 'BREAKER_RC_' + rc, archived));
+        const cycleEvidence = formal(historicM9) && formal(cyc1) && formal(cyc2) &&
+          cyc1.metric === 'digest=0x4d39c1a100000001|indiv=6/6' &&
+          cyc2.metric === 'digest=0x4d39c2b200000002|dep=cycle1' &&
+          depends(historicM9, cyc1, 'proves', 'CYCLE1_ADMITTED', formal) &&
+          depends(cyc1, cyc2, 'supports', 'CYCLE2_IMPORTS_CYCLE1', formal) &&
+          externalReady &&
+          preserved('fail:m9_attempt0_obs_drop', 73) && preserved('fail:m9_attempt1_nonexact_fold', 76);
+        const retentionLine = cycleEvidence
+          ? 'The external breaker retained 6/6 cases in each of Cycles 1 and 2. Cycle 2 required Cycle 1. The breaker rejected two M9 attempts and refused both negative controls.'
+          : 'The evidence for individual retention in Cycles 1 and 2 is incomplete on this view.';
+        const archiveLine = `The graph contains ${archive.length} archived rejection records, including ${rejectedM9.length} M9 attempts.`;
         const radarEvIds = [
           ...wireNodes.map(n => n.id),
           ...cycleNodes.map(n => n.id),
           ...unencapsPapers.map(n => n.id),
           ...queueNodes.map(n => n.id),
-          ...rejectedM9.map(n => n.id),
-          ...msNodes.slice(-4).map(n => n.id)
+          ...replays.map(n => n.id),
+          ...rejectedTransfers.map(n => n.id),
+          ...(capsuleReady ? [capsule.id] : []),
+          ...archive.map(n => n.id),
+          ...[external, queueGuard, historicM9].filter(Boolean).map(n => n.id)
         ];
         const uniqueRadarEv = [...new Set(radarEvIds)];
 
@@ -3301,20 +3415,37 @@ input[type="range"]::-webkit-slider-thumb {
           id: 'om3-om4-gap-radar',
           sources: ['/api/gaps'],
           tag: 'OM-3/OM-4 GAP RADAR',
-          sev: (unencapsPapers.length > 0 || queueNodes.length > 0) ? 'sev-gold' : 'sev-teal',
-          metric: `${om34All.length} OM3/4 · ${unencapsPapers.length} R_trunc · ${queueNodes.length} queue`,
-          title: `OM-3/OM-4 Gap Radar: ${msNodes.length} Milestones, ${unencapsPapers.length} R_trunc=1 Alert, ${queueNodes.length} Queue Items`,
-          subtitle: `${wireLabels}, Cycle 1 + Cycle 2 lineage, ${zeroCitePapers.length}/${allPaperNodes.length} 0-citation papers, strict individual retention.`,
-          finding: `Federated OM4D02 slab indexes ${om34All.length} OM-3/OM-4 milestone, wire (${wireLabels}), and capability/cert nodes (${msNodes.length} M0..M9 milestones, ${capNodes.length} OM4C01/M9 capabilities). Self-improvement audit: ${retentionLine}. Research gap scan: ${unencapsPapers.length} unencapsulated R_trunc=1 paper (${unencapsList}), ${zeroCitePapers.length}/${allPaperNodes.length} papers with 0 verified .tex citations (${citedPaperIds.size} cited), and ${queueNodes.length} Crystallization Queue targets (${queueList}).`,
-          unlock: `Surfaces every certified OM-3/OM-4 capability and Cycle 1 + Cycle 2 self-improvement proof alongside exact remaining gaps (external R_trunc=1 encapsulation, 0-citation paper backlog, and regressing Crystallization Queue strands) with zero individual-retention regressions hidden.`,
-          action: `Encapsulate ${unencapsList} into a local 672-byte OMSC01 capsule, crystallize ${queueNodes.map(n => n.slug.replace('queue:', '')).join(' and ') || 'queued strands'}, and keep external breaker individual retention mandatory on every future cycle.`,
+          sev: (unencapsPapers.length || queueNodes.length || rejectedTransfers.length || unknownTransfer || !cycleEvidence) ? 'sev-gold' : 'sev-teal',
+          metric: `${om34All.length} related · ${queueNodes.length} open · ${replays.length} local replays · ${rejectedTransfers.length} transfer failure${rejectedTransfers.length === 1 ? '' : 's'}`,
+          title: 'OM-3 and OM-4 evidence and remaining gaps',
+          subtitle: `${omSteps.length} OM milestones, ${artisanSteps.length} Artisan milestones and ${capNodes.length} capabilities across ${wireLabels}. ${zeroCitePapers.length} of ${allPaperNodes.length} papers have no verified .tex citation.`,
+          finding: [
+            capsuleReady ? 'Volume 25136494 has a local 672-byte OMSC01 envelope.' : '',
+            unencapsPapers.length ? `Open capsule records include ${unencapsList}.` : 'No unresolved R_trunc=1 records remain on this view.',
+            queueNodes.length ? `Open queue entries include ${queueList}.` : 'No local replay is pending on this view.',
+            ...replays.map(n => `${n.title}. CE change ${n.metric.split('|')[0].split('=')[1]} nats.`),
+            ...rejectedTransfers.map(n => n.title + '.'),
+            unknownTransfer ? 'Transfer evidence is missing or inconsistent. Keep the copies local.' : '',
+            retentionLine, archiveLine
+          ].filter(Boolean).join(' '),
+          unlock: rejectedTransfers.length
+            ? 'The suffix check found individual losses on later parts of the same files. A local replay cannot authorize a routing change.'
+            : 'Local replay records preserve the original CE regressions. They provide no approval to change a live route.',
+          action: [
+            rejectedTransfers.length ? 'Keep promotion blocked. Inspect the lost predictions in the suffix receipt before testing another copy.' : '',
+            unencapsPapers.length ? `Encapsulate ${unencapsList} and check the witness.` : '',
+            queueNodes.length ? `Recheck ${queueList} on the original windows.` : '',
+            !unencapsPapers.length && !queueNodes.length && zeroCitePapers.length ? 'Review the uncited papers against source text. Add an edge only for a verified reference.' : '',
+            cycleEvidence ? '' : 'Check the cycle digests, external transcript, predecessor edge and rejection records.',
+            'Require the external breaker to retain each frozen and parent success on every future cycle.'
+          ].filter(Boolean).join(' '),
           evidenceIds: uniqueRadarEv,
           mapLens: 'all',
           buildScene() {
             const banners = [
-              { x: -390, y: -280, text: `OM-3/OM-4 WIRE & CYCLE 1+2 (${om34All.length})`, color: '#34d399' },
-              { x: 0,    y: -280, text: `R_trunc=1 (${unencapsPapers.length}) & QUEUE (${queueNodes.length})`, color: '#f5b841' },
-              { x: 390,  y: -280, text: `RETENTION LEDGER (${rejectedM9.length} REJECTED)`, color: '#ef4444' }
+              { x: -390, y: -280, text: `OM-3/OM-4 WIRES AND CYCLES`, color: '#34d399' },
+              { x: 0,    y: -280, text: `CAPSULE GAPS ${unencapsPapers.length} · QUEUE ${queueNodes.length} · LOCAL ${replays.length}`, color: '#f5b841' },
+              { x: 390,  y: -280, text: `M9 REJECTIONS ${rejectedM9.length} · ARCHIVE ${archive.length}`, color: '#ef4444' }
             ];
             const cards = [], links = [];
             const present = new Set();
@@ -3334,18 +3465,20 @@ input[type="range"]::-webkit-slider-thumb {
               });
             };
             const leftNodes = [
-              state.nodeBySlug.get('tool:om3_om4_program'),
-              ...wireNodes.slice(0, 4),
-              ...cycleNodes.slice(0, 2)
+              ...wireNodes.slice(0, 4), cyc1, cyc2
             ].filter(Boolean).slice(0, 6);
             const midNodes = [
               ...unencapsPapers.slice(0, 2),
               ...queueNodes.slice(0, 3),
+              ...replays,
+              ...rejectedTransfers,
+              ...(capsuleReady ? [capsule] : []),
+              state.nodeBySlug.get('guard:m13-external'),
               state.nodeBySlug.get('tool:loom_om4_weave')
             ].filter(Boolean).slice(0, 6);
             const rightNodes = [
-              state.nodeBySlug.get('ms:om4_m9'),
-              ...rejectedM9.slice(0, 3),
+              historicM9, external,
+              ...rejectedM9.slice(0, 2),
               ...state.nodes.filter(n => (n.slug || '').startsWith('om4c01:')).slice(0, 2)
             ].filter(Boolean).slice(0, 6);
 
@@ -3353,9 +3486,15 @@ input[type="range"]::-webkit-slider-thumb {
             placeCol(midNodes, 0, '#f5b841', n => {
               if (rTruncIds.has(n.id)) return `R_TRUNC=1 ALERT · UNCAPSULATED`;
               if ((n.slug || '').startsWith('queue:')) return `QUEUE · ${(n.metric || 'CE DELTA').toUpperCase()}`;
+              if ((n.slug || '').startsWith('crystal:')) return 'LOCAL · ' + n.metric.split('|')[0];
+              if ((n.slug || '').startsWith('transfer:')) return 'TRANSFER BLOCKED · ' + n.metric.split('|')[2];
+              if (n === capsule) return 'OMSC01 · 672 BYTES';
+              if (n.slug === 'guard:m13-external') return 'EXTERNAL · PER TOKEN';
               return `WEAVE · 0-CITE=${zeroCitePapers.length}/${allPaperNodes.length}`;
             });
-            placeCol(rightNodes, 390, '#a78bfa', (n, em) => `${em.short} · ${n.disposition || 'ACTIVE'}`);
+            placeCol(rightNodes, 390, '#a78bfa', (n, em) => n === external
+              ? (cycleEvidence ? 'EXTERNAL · BOTH 6/6' : 'M9 · CHECK EVIDENCE')
+              : `${em.short} · ${n.disposition || 'ACTIVE'}`);
             for (const e of state.edges) {
               if (present.has(e.src) && present.has(e.dst)) {
                 links.push({ src: e.src, dst: e.dst, rel: e.rel, basis: edgeBasis(e), customLabel: relStyle(e.rel).label });

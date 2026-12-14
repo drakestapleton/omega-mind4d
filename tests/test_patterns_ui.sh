@@ -55,6 +55,8 @@ else
   bad "GET $BASE_URL/api/holonomy failed"
 fi
 
+curl --noproxy '*' -sf "$BASE_URL/api/gaps" > "$TMPD/gaps.json"
+
 # 2. Check served HTML and run live + synthetic pattern discovery & regression checks in Node
 cat <<'EOF' > "$TMPD/runner.js"
 'use strict';
@@ -68,6 +70,7 @@ const health = JSON.parse(fs.readFileSync(path.join(tmpd, 'health.json'), 'utf8'
 const html = fs.readFileSync(path.join(tmpd, 'index.html'), 'utf8');
 const liveGraph = JSON.parse(fs.readFileSync(path.join(tmpd, 'graph.json'), 'utf8'));
 const liveHolo = JSON.parse(fs.readFileSync(path.join(tmpd, 'holonomy.json'), 'utf8'));
+const liveGaps = JSON.parse(fs.readFileSync(path.join(tmpd, 'gaps.json'), 'utf8'));
 
 let pass = 0;
 let fail = 0;
@@ -240,7 +243,9 @@ function loadSlab(api, g, h) {
   const s = api.state;
   s.format = g.format || (g.version === 2 ? 'OM4D02' : 'OM4D01');
   s.version = g.version || (s.format === 'OM4D02' ? 2 : 1);
-  s.nodes = g.nodes || [];
+  // Layout writes _deg and coordinates. Fault injections must not change the
+  // previously loaded graph or a later control's isolated-node count.
+  s.nodes = (g.nodes || []).map(n => ({...n}));
   s.edges = g.edges || [];
   s.hyperedges = g.hyperedges || [];
   s.holonomy = h || { loops: [], tensions: [] };
@@ -328,6 +333,7 @@ function patText(p) {
 
 // --- D. Live OM4D02 Slab Verification ---
 const { api: liveApi, document: liveDoc } = createMockHarness();
+liveApi.state.gaps = liveGaps;
 const liveState = loadSlab(liveApi, liveGraph, liveHolo);
 const liveRef = analyzeSlab(liveGraph, liveHolo);
 
@@ -336,7 +342,11 @@ const partSum = liveRef.activeLoops.length + liveRef.supLoops.length + liveRef.p
 assert(partSum === liveHolo.loops.length, `loop partition sums exactly to ${liveHolo.loops.length} (got ${partSum})`);
 assert(
   liveRef.activeLoops.length === 0 &&
-  liveRef.activeEdges.length === 4 &&
+  liveRef.activeEdges.length === 2 &&
+  liveRef.supEdges.filter(e => e.metric === 'POSITIVE_CE_DELTA' &&
+    e.disposition === 'SUPERSEDED' && liveState.nodeById.get(e.src)?.slug === 'tool:loom_om4_weave' &&
+    liveState.nodeById.get(e.dst)?.slug.startsWith('queue:')).length === 2 &&
+  liveRef.activeEdges.every(e => e.metric !== 'POSITIVE_CE_DELTA') &&
   liveRef.otherLoops.length === 0 &&
   liveRef.supLoops.length > 0 &&
   liveRef.pureSupLoops.length > 0,
@@ -473,6 +483,172 @@ if (pWs) {
     `Pattern 2B (weight-surgery-ancestry) promotes all 6 downstream edges + hyperedge to solid Lean 4 CODE-PROOF (sev=${pWs.sev}, metric=${pWs.metric})`
   );
 }
+
+// Losing a reference must not turn an empty set of dashed edges into a pass.
+const bridges = liveGraph.edges.filter(e => (e.metric || '').includes(';consumer='));
+assert(bridges.length === 6 && pWs.metric.includes('6/6 imports'), 'all six exact import pairs represented');
+for (const edge of bridges) {
+  const fixture = createMockHarness().api;
+  const subset = { ...liveGraph, edges: liveGraph.edges.filter(e => e !== edge) };
+  const pat = loadSlab(fixture, subset, liveHolo).patterns.find(p => p.id === 'weight-surgery-ancestry');
+  assert(pat && pat.sev !== 'sev-teal' && pat.metric.includes('5/6 imports'),
+    'removing ' + edge.src + ' to ' + edge.dst + ' breaks the import group');
+}
+const radar = liveState.patterns.find(p => p.id === 'om3-om4-gap-radar');
+function modifiedPattern(g, id, gaps = liveGaps) {
+  const view = createMockHarness().api;
+  view.state.gaps = gaps;
+  return loadSlab(view, g, liveHolo).patterns.find(p => p.id === id);
+}
+for (const patch of [{ disposition: 'SUPERSEDED' }, { members: [] }, { metric: '' },
+                     { epistemic_state: null, z: 3 }]) {
+  const altered = liveGraph.hyperedges.map(h => h.slug === 'he:weight-surgery-ancestry-bridge'
+    ? {...h, ...patch} : h);
+  assert(modifiedPattern({...liveGraph, hyperedges: altered}, 'weight-surgery-ancestry').sev !== 'sev-teal',
+    'the import group needs explicit, complete evidence for ' + Object.keys(patch)[0]);
+}
+for (const patch of [{epistemic_state: null, z: 3}, {prov: 'basis=code-proof'}, {disposition: 'SUPERSEDED'}]) {
+  const altered = liveGraph.edges.map(e => e === bridges[0] ? {...e, ...patch} : e);
+  assert(modifiedPattern({...liveGraph, edges: altered}, 'weight-surgery-ancestry').metric.includes('5/6 imports'),
+    'the first proof link must supply ' + Object.keys(patch)[0]);
+}
+const cycleSlugs = ['cap:m9_cycle1_mobius_zeta_unit', 'cap:m9_cycle2_composed_mz_case270'];
+const hasRetention = p => p.finding.includes('retained 6/6 cases in each');
+assert(hasRetention(radar) && radar.finding.includes('6 archived rejection records, including 2 M9 attempts') &&
+  radar.subtitle.includes('10 OM milestones, 11 Artisan milestones and 10 capabilities'),
+  'M9 attempts are a subset of the archive. Artisan milestones are counted separately');
+for (const slug of [...cycleSlugs, 'guard:m9-external', 'fail:m9_attempt0_obs_drop', 'fail:m9_attempt1_nonexact_fold']) {
+  const node = liveGraph.nodes.find(n => n.slug === slug);
+  assert(node && radar.evidenceIds.includes(node.id) && radar.buildScene().cards.some(c => c.id === node.id),
+    'retention evidence includes ' + slug);
+  for (const patch of [{metric: ''}, {disposition: 'SUPERSEDED'}, {epistemic_state: null}]) {
+    const changed = liveGraph.nodes.map(n => n === node ? {...n, ...patch} : n);
+    const partial = modifiedPattern({...liveGraph, nodes: changed}, radar.id);
+    assert(!hasRetention(partial) && partial.finding.includes('individual retention in Cycles 1 and 2 is incomplete'),
+      'M9 needs ' + slug + ' field ' + Object.keys(patch)[0]);
+  }
+}
+for (const tag of ['CYCLE1_ADMITTED', 'CYCLE2_IMPORTS_CYCLE1', 'BREAKER_RC_73', 'BREAKER_RC_76',
+                   'individual=MANDATORY|source=EXTERNAL']) {
+  const edges = liveGraph.edges.filter(e => e.metric !== tag);
+  const partial = modifiedPattern({...liveGraph, edges}, radar.id);
+  assert(!hasRetention(partial) && partial.action.includes('external transcript'), 'M9 needs ' + tag);
+}
+const missingReceipt = liveGraph.nodes.map(n => n.slug === 'guard:m9-external' ? {...n, source: ''} : n);
+assert(!hasRetention(modifiedPattern({...liveGraph, nodes: missingReceipt}, radar.id)),
+  'M9 requires the measured external transcript');
+const missingGuard = modifiedPattern({...liveGraph, nodes: missingReceipt}, radar.id);
+assert(missingGuard.metric.includes('2 open') && missingGuard.metric.includes('0 local replays') &&
+  missingGuard.metric.includes('2 transfer failures'), 'local results require the independent transcript even when the gap response is stale');
+// Keep the node, the HTTP response and all local links consistent while
+// substituting a plausible number or one entire (wrong) SHA-256.
+function substituteReplay(slug, key, altered) {
+  const item = liveGraph.nodes.find(n => n.slug === slug);
+  const field = slug.startsWith('transfer:') ? 'transfer_rejections' : 'local_replays';
+  const replaceItem = n => n.slug === slug ? {...n, [key]: altered} : n;
+  const edges = liveGraph.edges.map(e => key === 'source' && e.prov === item.source &&
+    (e.dst === item.id || e.src === item.id) ? {...e, prov: altered} : e);
+  const gaps = {...liveGaps, [field]: liveGaps[field].map(replaceItem)};
+  return modifiedPattern({...liveGraph, edges, nodes: liveGraph.nodes.map(replaceItem)}, radar.id, gaps);
+}
+const pcopy = 'crystal:01_physics_ym_council7_w025';
+const ptail = 'transfer:01_physics_ym_council7_w025';
+const bogusHash = 'sha256:' + 'b'.repeat(64);
+assert(substituteReplay(pcopy, 'source', bogusHash).metric.includes('1 open') &&
+  substituteReplay(pcopy, 'metric', 'ce_delta=-0.000958|windows=32/32|lost=0|promotion=NONE').metric.includes('1 open'),
+  'consistent links still require the published hash and actual delta');
+assert(substituteReplay(ptail, 'source', bogusHash).metric.includes('1 transfer failure') &&
+  substituteReplay(ptail, 'metric', 'scope=SUFFIX|blocks=212|lost=4|promotion=BLOCKED').metric.includes('1 transfer failure'),
+  'reject coherent substitutions for a suffix count or evidence digest');
+const repeated = {...liveGaps, local_replays: [liveGaps.local_replays[0], liveGaps.local_replays[0]]};
+assert(modifiedPattern(liveGraph, radar.id, repeated).metric.includes('0 local replays'),
+  'duplicate replay records cannot close a second queue entry');
+const orphanedReplay = liveGraph.edges.filter(e => e.metric !== 'frozen=3138|lost=0|gained=4');
+const unsupported = modifiedPattern({...liveGraph, edges: orphanedReplay}, radar.id);
+assert(unsupported.metric.includes('1 open') && unsupported.metric.includes('1 local replays') &&
+  unsupported.metric.includes('2 transfer failures'), 'each local replay needs its own checked guard link');
+// Rebuild the paper set from the graph delivered with this response. A
+// citation covers either endpoint if the endpoint is a paper. The audited
+// Principia weave can change independently of these M13 records.
+function matchesCitationInventory(graph, gaps) {
+  const cites = graph.edges.filter(e =>
+    [e.prov, e.metric].some(s => (s || '').split('|').includes('basis=citation')));
+  const endpoints = new Set(cites.flatMap(e => [e.src, e.dst]));
+  const papers = graph.nodes.filter(n => n.kind === 'paper');
+  const cited = papers.filter(n => endpoints.has(n.id));
+  const missing = new Map(papers.filter(n => !endpoints.has(n.id)).map(n => [n.id, n.slug]));
+  const summary = gaps.summary;
+  return cites.length > 0 && cited.length > 0 && papers.length === summary.total_papers &&
+    cites.length === summary.citation_edges && cited.length === summary.cited_papers &&
+    missing.size === summary.zero_citation_papers && missing.size === gaps.zero_citation_papers.length &&
+    gaps.zero_citation_papers.every(p => missing.has(p.id) && missing.get(p.id) === p.slug && missing.delete(p.id)) &&
+    missing.size === 0;
+}
+assert(liveGaps.summary.local_replays === 2 && liveGaps.summary.rejected_archive_nodes === 6 &&
+  liveGaps.summary.unencapsulated_papers === 0 && liveGaps.summary.crystallization_queue === 0 &&
+  matchesCitationInventory(liveGraph, liveGaps),
+  'the local replay supplement preserves the citation and rejection inventory');
+const staleCitations = {...liveGaps.summary, citation_edges: liveGaps.summary.citation_edges + 1};
+assert(!matchesCitationInventory(liveGraph, {...liveGaps, summary: staleCitations}),
+  'a stale citation edge count fails even when the paper totals agree');
+// Keep exercising identity checks even if every live paper acquires a citation.
+const samplePapers = [1, 2, 3, 4].map(id => ({id, slug: 'paper:sample' + id, kind: 'paper'}));
+const exampleGraph = {nodes: samplePapers, edges: [
+  {src: 1, dst: 2, prov: 'basis=citation|source=fixture'},
+  {src: 3, dst: 4, prov: 'basis=thematic'}
+]};
+const sampleGaps = {
+  summary: {total_papers: 4, cited_papers: 2, zero_citation_papers: 2, citation_edges: 1},
+  zero_citation_papers: samplePapers.slice(2)
+};
+assert(matchesCitationInventory(exampleGraph, sampleGaps),
+  'citation counts cover both endpoints and exclude thematic neighbors');
+const wrongPapers = [{...samplePapers[2], slug: 'paper:wrong'}, samplePapers[3]];
+assert(!matchesCitationInventory(exampleGraph, {...sampleGaps, zero_citation_papers: wrongPapers}),
+  'a changed paper identity fails even with a matching count');
+const duplicatePaper = [samplePapers[2], samplePapers[2]];
+assert(!matchesCitationInventory(exampleGraph, {...sampleGaps, zero_citation_papers: duplicatePaper}),
+  'repeating a zero-citation paper cannot conceal another paper');
+assert(liveGaps.crc_ok && liveGaps.local_replays.length === liveGaps.summary.local_replays &&
+  liveGaps.crystallization_queue.length === liveGaps.summary.crystallization_queue &&
+  radar.metric.includes(liveGaps.local_replays.length + ' local replays') &&
+  radar.metric.includes(liveGaps.crystallization_queue.length + ' open'), 'gap API and radar agree');
+assert(radar.finding.includes('672-byte OMSC01') && radar.finding.includes('-0.000959') &&
+  radar.finding.includes('-0.000618') && radar.action.includes('external breaker') &&
+  !/Encapsulate none|crystallize queued strands/.test(radar.action), 'the two guarded replays and capsule have actionable evidence');
+assert(liveGaps.summary.transfer_rejections === 2 && liveGaps.transfer_rejections.length === 2 &&
+  radar.metric.includes('2 transfer failures') && radar.sev === 'sev-gold' && radar.action.includes('Keep promotion blocked'),
+  'suffix rejections stay visible beside the two local results');
+for (const record of liveGaps.transfer_rejections) {
+  assert(radar.evidenceIds.includes(record.id) && radar.finding.includes(record.title) &&
+    radar.buildScene().cards.some(c => c.id === record.id && c.badge.includes('TRANSFER BLOCKED')),
+    'a suffix rejection needs its own finding, source and badge for ' + record.slug);
+  const noLink = liveGraph.edges.filter(e => !(e.src === record.id && e.rel === 'depends-on'));
+  const filtered = modifiedPattern({...liveGraph, edges: noLink}, radar.id);
+  assert(filtered.sev === 'sev-gold' && filtered.metric.includes('1 transfer failure') &&
+    filtered.finding.includes('missing or inconsistent'), 'detached transfer data stays unresolved for ' + record.slug);
+}
+const staleTransfer = modifiedPattern(liveGraph, radar.id, {...liveGaps, transfer_rejections: []});
+assert(staleTransfer.sev === 'sev-gold' && staleTransfer.finding.includes('missing or inconsistent'),
+  'an empty or stale suffix response cannot authorize promotion');
+const noGaps = loadSlab(createMockHarness().api, liveGraph, liveHolo).patterns.find(p => p.id === 'om3-om4-gap-radar');
+assert(noGaps.metric.includes(liveGraph.nodes.filter(n => n.slug.startsWith('queue:')).length + ' open'),
+  'without the verified gap list the queue stays visible');
+for (const stale of [{...liveGaps, crc_ok: false}, {...liveGaps, local_replays: null},
+    {...liveGaps, local_replays: liveGaps.local_replays.slice(0, 1)},
+    {...liveGaps, summary: {...liveGaps.summary, total_nodes: 1}}]) {
+  assert(modifiedPattern(liveGraph, radar.id, stale).metric.includes('2 open'),
+    'unverified or stale gaps cannot close either queue item');
+}
+for (const record of liveGaps.local_replays) {
+  const altered = liveGraph.edges.filter(e => !(e.rel === 'supersedes' && e.dst === record.id));
+  assert(modifiedPattern({...liveGraph, edges: altered}, radar.id).metric.includes('1 open'),
+    'stale API with missing edge cannot close ' + record.slug);
+}
+const noCapsuleLink = liveGraph.edges.filter(e => e.metric !== 'purpose=provenance_only|local=1');
+const missingEnvelope = modifiedPattern({...liveGraph, edges: noCapsuleLink}, radar.id);
+assert(missingEnvelope.sev === 'sev-gold' && missingEnvelope.action.includes('paper:ym-volume-25136494'),
+  'a superseded external marker without its binding remains open');
 
 // D4. Pattern 5 (paused-goldmine-paradox)
 const p5 = liveState.patterns.find(p => p.id === 'paused-goldmine-paradox');

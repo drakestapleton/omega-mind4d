@@ -291,6 +291,36 @@ text gp_rtrunc "R_trunc=1"
 text gp_cite "basis=citation"
 text gp_strand "strand:"
 text gp_queue "queue:"
+text gp_crystal "crystal:"
+text gp_paper "paper:"
+text gp_capsule "capsule:"
+text gp_omsc "OMSC01|bytes=672|root=0x"
+text gp_seed "|x0=0x"
+text gp_local "purpose=provenance_only|local=1"
+text gp_pass "external=PASS|lost=0|ce=LOWER|scope=LOCAL"
+text gp_transfer "transfer:"
+text gp_reject "external=REJECT_INDIVIDUAL|scope=SUFFIX"
+text gp_hash "sha256:"
+text gp_ym_copy "crystal:01_physics_ym_council7_w025"
+text gp_nt_copy "crystal:02_math_nt_primary_w025"
+text gp_ym_hash "sha256:32ef1969ec06e3d6d134165de5801a7835551282a2333c9ba3176ec4825b7e6a"
+text gp_nt_hash "sha256:3c05fd7a02a8c8f47d1aa83e2cde5b8f7342ec3d446387debfb9c8bc3b6547d8"
+text gp_ym_result "ce_delta=-0.000959|windows=32/32|lost=0|promotion=NONE"
+text gp_nt_result "ce_delta=-0.000618|windows=32/32|lost=0|promotion=NONE"
+text gp_ym_hits "frozen=3138|lost=0|gained=4"
+text gp_nt_hits "frozen=3138|lost=0|gained=5"
+text gp_transfer_sha "sha256:32392d075e5f5b3c5aed638fa6629d44c27e1474bdccd9f7dd8b03c513943b0f"
+text gp_ym_loss "scope=SUFFIX|blocks=212|lost=5|promotion=BLOCKED"
+text gp_nt_loss "scope=SUFFIX|blocks=212|lost=13|promotion=BLOCKED"
+text gp_m9_slug "guard:m9-external"
+text gp_m13 "guard:m13-external"
+text gp_m9_record "c1=6/6|c2=6/6|dep=0x4d39c1a100000001|rejected=2|controls=2"
+text gp_m9_hash "sha256:0935f821de64703df3e8993c329b27abbec5dc2d1af7b5faaee680815d7f7da9"
+text gp_m13_record "retained=3138/3138|positions=8192|swap=rc73|tie=rc74|route=LOCAL"
+text gp_guard "individual=MANDATORY|source=EXTERNAL"
+text gp_volume "paper:ym-volume-25136494"
+text gp_volume_metadata "OMSC01|bytes=672|root=0xda3af53bf31c55b1|x0=0x7da50fca8faee0d9"
+text gp_volume_hash "sha256:70203b16a17869489070cb60cfa77e70f78263b5294f28ef7637f24a89eb33ca"
 text gp_om4c "om4c01:"
 text gp_om3c "om3c01:"
 text gp_omwn "omwn01:"
@@ -324,6 +354,10 @@ text j_gp11 ",\"cited_papers\":"
 text j_gp12 ",\"zero_citation_papers\":"
 text j_gp13 ",\"unencapsulated_papers\":"
 text j_gp14 ",\"crystallization_queue\":"
+text j_gp_local ",\"local_replays\":"
+text j_gp_replays "],\"local_replays\":["
+text j_gp_blocked ",\"transfer_rejections\":"
+text j_gp_failures "],\"transfer_rejections\":["
 text j_gp15 ",\"om3_om4_nodes\":"
 text j_gp16 ",\"rejected_archive_nodes\":"
 text j_gp17 "},\"unencapsulated_papers\":["
@@ -2919,11 +2953,12 @@ note ======== Live Gap Radar & OM-3/OM-4 Observatory: /api/gaps ========
 
 fn pool_starts_with_txt off ulong slen ulong pat view uchar * to bool
 pl = len pat
-if lt slen pl
+note A sha256 receipt has 71 characters including its prefix.
+if or lt slen pl gt pl 128
 ret false
 end
 base = add get g_meta 6 off
-for i ulong pl bound 64
+for i ulong pl bound 128
 if ne get g_slab add base i get pat i
 ret false
 end
@@ -3072,40 +3107,402 @@ ml = ulong get g_emet_l e
 ret or pool_has_substr_txt po pl token pool_has_substr_txt mo ml token
 end
 
-fn gap_scan_marks to void
-nn = get g_meta 1
-ee = get g_meta 2
-for i ulong add nn 1 bound 16385
-put g_mark i 0
+fn slug_suffix_eq sp ulong dp ulong n ulong to bool
+for j ulong n bound 128
+if ne get g_slab add sp j get g_slab add dp j
+ret false
 end
-cite_e = ulong 0
+end
+ret true
+end
+
+fn paired_slug s ulong d ulong a view uchar * b view uchar * to bool
+so = ulong get g_nslug_o s
+sl = ulong get g_nslug_l s
+doff = ulong get g_nslug_o d
+dl = ulong get g_nslug_l d
+if not pool_starts_with_txt so sl a
+ret false
+end
+if not pool_starts_with_txt doff dl b
+ret false
+end
+n = sub sl len a
+if or eq n 0 gt n 128
+ret false
+end
+if ne dl add n len b
+ret false
+end
+sp = add get g_meta 6 add so len a
+dp = add get g_meta 6 add doff len b
+ret slug_suffix_eq sp dp n
+end
+
+fn lower_hex c uchar to bool
+ret or and ge c 48 le c 57 and ge c 97 le c 102
+end
+
+fn paired_receipt e ulong d ulong to bool
+eo = ulong get g_epro_o e
+el = ulong get g_epro_l e
+ro = ulong get g_nsrc_o d
+rl = ulong get g_nsrc_l d
+if or ne el rl ne rl add len gp_hash 64
+ret false
+end
+if not pool_starts_with_txt ro rl gp_hash
+ret false
+end
+for j ulong rl bound 71
+a = get g_slab add get g_meta 6 add eo j
+b = get g_slab add get g_meta 6 add ro j
+if ne a b
+ret false
+end
+if ge j len gp_hash
+if not lower_hex a
+ret false
+end
+end
+end
+ret true
+end
+
+note A superseded external marker survives in the historical graph. Only
+note a matching measured local envelope can close it. Any active marker
+note still counts as open, even if there is a different old capsule.
+fn capsule_fields d ulong to bool
+off = ulong get g_nmet_o d
+size = ulong get g_nmet_l d
+if ne size add add len gp_omsc len gp_seed 32
+ret false
+end
+if not pool_starts_with_txt off size gp_omsc
+ret false
+end
+root = add off len gp_omsc
+if not pool_starts_with_txt add root 16 len gp_seed gp_seed
+ret false
+end
+seed = add add root 16 len gp_seed
+base = get g_meta 6
+for j ulong 16
+if not lower_hex get g_slab add base add root j
+ret false
+end
+if not lower_hex get g_slab add base add seed j
+ret false
+end
+end
+ret true
+end
+
+fn gap_slug n ulong name view uchar * to bool
+if ne ulong get g_nslug_l n len name
+ret false
+end
+ret pool_starts_with_txt ulong get g_nslug_o n len name name
+end
+
+fn gap_metric n ulong m view uchar * to bool
+if ne ulong get g_nmet_l n len m
+ret false
+end
+ret pool_starts_with_txt ulong get g_nmet_o n len m m
+end
+
+fn gap_source n ulong source view uchar * to bool
+if ne ulong get g_nsrc_l n len source
+ret false
+end
+ret pool_starts_with_txt ulong get g_nsrc_o n len source source
+end
+
+fn local_capsule_edge e ulong s ulong d ulong to bool
+if ne get g_erel e 0
+ret false
+end
+if or ne get g_nkind s 2 ne get g_nkind d 5
+ret false
+end
+if or ne get g_edisp e 1 ne get g_eep e 2
+ret false
+end
+if or ne get g_ndisp d 1 ne get g_nep d 2
+ret false
+end
+if not paired_slug s d gp_paper gp_capsule
+ret false
+end
+ml = ulong get g_emet_l e
+if ne ml len gp_local
+ret false
+end
+if not pool_starts_with_txt ulong get g_emet_o e ml gp_local
+ret false
+end
+if not capsule_fields d
+ret false
+end
+if gap_slug s gp_volume
+if not and gap_metric d gp_volume_metadata gap_source d gp_volume_hash
+ret false
+end
+end
+ret paired_receipt e d
+end
+
+note These two receipts name immutable experiments. Check each digest and
+note outcome together. Equal self-reported hashes alone prove no result.
+fn pinned_replay n ulong to bool
+if gap_slug n gp_ym_copy
+ret and gap_metric n gp_ym_result gap_source n gp_ym_hash
+end
+if gap_slug n gp_nt_copy
+ret and gap_metric n gp_nt_result gap_source n gp_nt_hash
+end
+ret false
+end
+
+fn pinned_rejection s ulong d ulong to bool
+if not gap_source s gp_transfer_sha
+ret false
+end
+if gap_slug d gp_ym_copy
+ret gap_metric s gp_ym_loss
+end
+if gap_slug d gp_nt_copy
+ret gap_metric s gp_nt_loss
+end
+ret false
+end
+
+fn gap_edge_metric e ulong target view uchar * to bool
+if ne ulong get g_emet_l e len target
+ret false
+end
+ret pool_starts_with_txt ulong get g_emet_o e len target target
+end
+
+fn local_replay_edge e ulong s ulong d ulong to bool
+if ne get g_erel e 3
+ret false
+end
+if ne get g_edisp e 1
+ret false
+end
+if ne get g_eep e 2
+ret false
+end
+if ne get g_ndisp s 5
+ret false
+end
+if ne get g_ndisp d 1
+ret false
+end
+if ne get g_nep d 2
+ret false
+end
+if ne get g_nkind d 5
+ret false
+end
+if ne get g_nkind s 5
+ret false
+end
+if ne get g_nep s 2
+ret false
+end
+if not paired_slug s d gp_queue gp_crystal
+ret false
+end
+mo = ulong get g_emet_o e
+ml = ulong get g_emet_l e
+if ne ml len gp_pass
+ret false
+end
+if not pool_starts_with_txt mo ml gp_pass
+ret false
+end
+if not pinned_replay d
+ret false
+end
+ret paired_receipt e d
+end
+
+note A suffix failure is a separate observation about a named copy.
+note One measured loss blocks promotion even if the mean score fell.
+fn is_replay_receipt n ulong to bool
+if ne get g_nkind n 5
+ret false
+end
+if ne get g_nep n 2
+ret false
+end
+ret eq get g_ndisp n 1
+end
+
+fn rejected_transfer e ulong s ulong d ulong to bool
+if ne get g_erel e 2
+ret false
+end
+if or ne get g_edisp e 1 ne get g_eep e 2
+ret false
+end
+if not is_replay_receipt s
+ret false
+end
+if not is_replay_receipt d
+ret false
+end
+if not paired_slug s d gp_transfer gp_crystal
+ret false
+end
+ml = ulong get g_emet_l e
+if ne ml len gp_reject
+ret false
+end
+if not pool_starts_with_txt ulong get g_emet_o e ml gp_reject
+ret false
+end
+if not pinned_rejection s d
+ret false
+end
+ret paired_receipt e s
+end
+
+note Mark a guard only after observing the independent decision transcript.
+note Process support in a second pass so shard record order is immaterial.
+fn external_guard e ulong s ulong d ulong to bool
+if ne get g_erel e 2
+ret false
+end
+if or ne get g_edisp e 1 ne get g_eep e 2
+ret false
+end
+if not and is_replay_receipt s is_replay_receipt d
+ret false
+end
+if not and gap_slug s gp_m13 gap_slug d gp_m9_slug
+ret false
+end
+if not and gap_metric s gp_m13_record gap_metric d gp_m9_record
+ret false
+end
+if not gap_source d gp_m9_hash
+ret false
+end
+if ne ulong get g_emet_l e len gp_guard
+ret false
+end
+if not pool_starts_with_txt ulong get g_emet_o e len gp_guard gp_guard
+ret false
+end
+ret paired_receipt e d
+end
+
+fn support_record e ulong d ulong to bool
+if ne get g_erel e 0
+ret false
+end
+if or ne get g_edisp e 1 ne get g_eep e 2
+ret false
+end
+if not is_replay_receipt d
+ret false
+end
+if not paired_receipt e d
+ret false
+end
+if gap_slug d gp_ym_copy
+ret gap_edge_metric e gp_ym_hits
+end
+if gap_slug d gp_nt_copy
+ret gap_edge_metric e gp_nt_hits
+end
+ret false
+end
+
+fn mark_guarded_replays ee ulong to void
 for e ulong ee bound 65536
 s = ulong get g_esrc e
+if external_guard e s ulong get g_edst e
+put g_mark s or get g_mark s uint 2048
+end
+end
+for e ulong ee bound 65536
+s = ulong get g_esrc e
+if ne and get g_mark s uint 2048 uint 0
 d = ulong get g_edst e
+if support_record e d
+put g_mark d or get g_mark d uint 4096
+end
+end
+end
+end
+
+fn mark_gap_edge e ulong to ulong
+cite_e = ulong 0
+s = ulong get g_esrc e
+d = ulong get g_edst e
+if local_capsule_edge e s d
+put g_mark s or get g_mark s uint 512
+end
+if rejected_transfer e s d
+put g_mark s or get g_mark s uint 1024
+end
+if ne and get g_mark d uint 4096 uint 0
+if local_replay_edge e s d
+put g_mark s or get g_mark s uint 64
+put g_mark d or get g_mark d uint 128
+end
+end
 if edge_mentions e gp_cite
 cite_e = add cite_e 1
 put g_mark s or get g_mark s uint 1
 put g_mark d or get g_mark d uint 1
 end
 if edge_mentions e gp_rtrunc
+if eq get g_edisp e 5
+put g_mark d or get g_mark d uint 256
+else
 put g_mark d or get g_mark d uint 2
+end
 end
 if eq get g_nkind s 2
 if pool_starts_with_txt ulong get g_nslug_o d ulong get g_nslug_l d gp_strand
 put g_mark s or get g_mark s uint 4
 end
 end
+ret cite_e
+end
+
+fn gap_scan_marks to void
+nn = get g_meta 1
+ee = get g_meta 2
+for i ulong add nn 1 bound 16385
+put g_mark i 0
+end
+mark_guarded_replays ee
+cite_e = ulong 0
+for e ulong ee bound 65536
+cite_e = add cite_e mark_gap_edge e
 end
 put g_gapc 3 cite_e
 end
 
 fn classify_gap nid ulong so ulong sl ulong to uint
 mk = get g_mark nid
+if eq and mk uint 768 uint 256
+mk = or mk uint 2
+end
 if or pool_has_substr_txt ulong get g_nmet_o nid ulong get g_nmet_l nid gp_rtrunc pool_has_substr_txt ulong get g_nsrc_o nid ulong get g_nsrc_l nid gp_rtrunc
 mk = or mk uint 2
 end
 if pool_starts_with_txt so sl gp_queue
+if eq and mk uint 64 uint 0
 mk = or mk uint 8
+end
 end
 if is_om3_om4_node nid
 mk = or mk uint 16
@@ -3119,6 +3516,8 @@ end
 
 fn gap_classify_nodes to void
 nn = get g_meta 1
+put g_gapc 12 0
+put g_gapc 13 0
 for i ulong 10
 if ne i 3
 put g_gapc i 0
@@ -3167,6 +3566,12 @@ end
 if keep
 if ne and mk uint 8 uint 0
 put g_gapc 7 add get g_gapc 7 1
+end
+if ne and mk uint 128 uint 0
+put g_gapc 12 add get g_gapc 12 1
+end
+if ne and mk uint 1024 uint 0
+put g_gapc 13 add get g_gapc 13 1
 end
 if ne and mk uint 16 uint 0
 put g_gapc 8 add get g_gapc 8 1
@@ -3230,6 +3635,34 @@ for i ulong nn bound 16384
 nid = add i 1
 if eq get g_nkeep nid 1
 if ne and get g_mark nid uint 8 uint 0
+if not first
+rb_ch 44
+end
+first = false
+emit_node nid
+end
+end
+end
+rb_txt j_gp_replays
+first = true
+for i ulong nn bound 16384
+nid = add i 1
+if eq get g_nkeep nid 1
+if ne and get g_mark nid uint 128 uint 0
+if not first
+rb_ch 44
+end
+first = false
+emit_node nid
+end
+end
+end
+rb_txt j_gp_failures
+first = true
+for i ulong nn bound 16384
+nid = add i 1
+if eq get g_nkeep nid 1
+if ne and get g_mark nid uint 1024 uint 0
 if not first
 rb_ch 44
 end
@@ -3336,6 +3769,10 @@ rb_txt j_gp13
 rb_u64 get g_gapc 6
 rb_txt j_gp14
 rb_u64 get g_gapc 7
+rb_txt j_gp_local
+rb_u64 get g_gapc 12
+rb_txt j_gp_blocked
+rb_u64 get g_gapc 13
 rb_txt j_gp15
 rb_u64 get g_gapc 8
 rb_txt j_gp16

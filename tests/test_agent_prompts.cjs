@@ -79,7 +79,17 @@ async function exercise(browser) {
     assert(value.includes(JSON.stringify(await el('#pb-title').textContent())));
     assert(value.includes(JSON.stringify(await el('#pb-finding').textContent())));
     assert(value.includes(JSON.stringify(await el('#pb-action').textContent())));
-    prompts.add(value.split('\n')[1]);
+    const instruction = value.split('\n')[1];
+    if (value.includes('pattern = "om3-om4-gap-radar"')) {
+      assert(instruction.includes('M13_TRANSFER_CHANGES.tsv') &&
+        instruction.includes('frozen and parent') && instruction.includes('Keep promotion blocked'),
+        'gap prompt must preserve the individual transfer gate');
+    }
+    if (value.includes('pattern = "weight-surgery-ancestry"')) {
+      assert(instruction.includes('proof term') && instruction.includes('negative control'),
+        'require direct proof evidence');
+    }
+    prompts.add(instruction);
     captured.patterns.push(value);
   }
   assert(prompts.size > 0 && prompts.size === await patterns.count(), 'each pattern has its own instruction');

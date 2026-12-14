@@ -4,6 +4,12 @@
 
 Everything in the engine, CLI, local HTTP explorer, and exported self-verifying graph units is written in Pure Seeded Omega (`OM-2`) compiled by `/home/drakestapleton/omega-mv/seed/out/omc` (`6ac2b1e7...`, zero C, zero `gcc`, zero Python).
 
+## Trace a weight edit
+
+Open **Pattern 2B** for the six named proof links and the group that binds them. The graph shows which Lean declaration uses each provider. The formal results cover the stated score and arithmetic models. Experimental claims have their own receipts.
+
+Use `GET /api/gaps` to distinguish `crystallization_queue`, `local_replays` and `transfer_rejections`. The physics and math copies preserved the 3,138 original hits on the 32 selection windows. Both lost hits on later passages, so promotion remains blocked. The graph keeps the original regressions and rejected attempts. The [replay receipt](docs/evidence/WEIGHT-REPLAYS-20261214-RECEIPT.md) gives the exact counts, imported lemmas, Yang-Mills capsule and verification commands.
+
 ## Copy a task for your agent
 
 In the local explorer on port `18140`, choose a pattern and click **Copy agent prompt** in its brief. For a single conflict, open **Conflicts**, search by slug, metric, `#node` or `loop #12`, and copy from the matching row. Nodes, hyperedges, path results, impact reports and Artisan selections have the same controls.
@@ -57,7 +63,7 @@ The optional fourth argument selects the trusted local program. The server suppl
 | `ui/index.html` | Self-contained zero-CDN interactive 4D Canvas + Loom Observatory UI with clickable Qwen4 droid controls |
 | `proofs/mind4d_laws.espec` | Native zero-Lean Evidentia specification (`proofs/mind4d_laws.omev`, `19/19` zero-axiom `OMEV01` theorems verified under `PATH=/usr/bin:/bin`) |
 | `shards/*.tsv` | Provenance-backed 4D node/edge shards (`basis=citation\|`, `basis=code-proof\|`, `basis=thematic\|`) plus unified `OM4D02` ancestry shards |
-| `tests/test_*.sh` | 8 POSIX positive + negative control suites (`202/202` checks across `OM4D01`, zero-Lean `OM4D02`, UI patterns, and M1-M5 autonomous droid) |
+| `tests/test_*.sh` | Core and droid suites, UI pattern checks, M13 HTTP controls and direct proof references |
 | `docs/evidence/` | Verification receipts and `SHA256SUMS.txt` |
 
 ## Build and Verify (`om4d` & `om4d_httpd`)
@@ -89,6 +95,12 @@ sh tests/test_m2_triage.sh
 sh tests/test_m3_apply.sh
 sh tests/test_m4_droid_api.sh
 sh tests/test_m5_watch_e2e.sh
+
+# 5. Replay the local M13 HTTP controls. Link tests need sibling repositories with the pinned objects.
+bash tests/test_weight_replays.sh
+"$HOME/omega-mv/seed/out/omc" <om/agent_prompts.om >build/agent-prompts
+chmod +x build/agent-prompts
+bash tests/test_weight_links.sh
 ```
 
 ## CLI Reference (`build/om4d`)

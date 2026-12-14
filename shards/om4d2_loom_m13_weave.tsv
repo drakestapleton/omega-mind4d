@@ -1,11 +1,11 @@
 record_type	slug_or_src	kind_or_dst	rel_or_title	x_or_weight	y_or_gauge	z_evid	t_causal	epistemic_state	disposition	sha256_or_metric	provenance
 NODE	tool:loom_om4_weave	repo	Pure OM-2 M13 Dynamic Principia Weave 3-Layer Lineage and OM4C01 Packager	100	-300	2	13	MEASURED	ACTIVE	live_papers=592	file:src/loom_om4_weave.om|unwoven=0|neg_ctrls:71,73,61,76
-NODE	paper:ym-volume-25136494	paper	External Yang-Mills Zenodo Volume 25136494 (Uncapsulated R_trunc=1)	180	-240	1	13	MEASURED	ACTIVE	R_trunc=1|doi:10.5281/zenodo.25136494	R_trunc=1|UNCAPSULATED_EXTERNAL_ZENODO
+NODE	paper:ym-volume-25136494	paper	SU(3) Wilson Thermal Volume Bound for All Positive Couplings (408 Certified Thresholds)	180	-240	1	13	MEASURED	ACTIVE	capsule=OMSC01|bytes=672	doi:10.5281/zenodo.25136494
 NODE	lineage:layer1_tex_citations	receipt	Layer 1 Machine Lineage: Live LaTeX Citation Scan Over omega-principia/paper	220	-180	2	13	MEASURED	ACTIVE	tex=607|zenodo=1063|pnum=1178|bib=972|cite=426	basis=citation|dir:omega-principia/paper
 NODE	lineage:layer2_lean_proofs	discovery	Layer 2 Machine Lineage: Real Lean 4 Proof Modules Across Principia and Loom	220	-120	3	13	FORMALLY_PROVED	ACTIVE	prin_lean=741|loom_lean=9	basis=code-proof|dirs:omega-principia/proofs+omega-loom/proofs
 NODE	lineage:layer3_om_primitives	receipt	Layer 3 Machine Lineage: Shared Pure-OM-2 Wire Primitives OMSC01 OMWN01 OM4C01	220	-60	2	13	MEASURED	ACTIVE	OMSC01=3|OMWN01=2|OM4C01=1	basis=code-proof|dir:omega-loom/src
-NODE	queue:01_physics_ym_council7_w025	receipt	Empirical Crystallization Queue Item for Regressing CE Delta	280	0	2	13	MEASURED	ACTIVE	ce_delta=+0.026980	receipt:receipts/M13_CRYSTALLIZATION_QUEUE.tsv|mode=council7_w025
-NODE	queue:02_math_nt_primary_w025	receipt	Empirical Crystallization Queue Item for Regressing CE Delta	280	40	2	13	MEASURED	ACTIVE	ce_delta=+0.003199	receipt:receipts/M13_CRYSTALLIZATION_QUEUE.tsv|mode=primary_w025
+NODE	queue:01_physics_ym_council7_w025	receipt	Original physics council regression at quarter gain	280	0	2	13	MEASURED	SUPERSEDED	ce_delta=+0.026980	receipt:receipts/M13_CRYSTALLIZATION_QUEUE.tsv|mode=council7_w025
+NODE	queue:02_math_nt_primary_w025	receipt	Original number theory regression at quarter gain	280	40	2	13	MEASURED	SUPERSEDED	ce_delta=+0.003199	receipt:receipts/M13_CRYSTALLIZATION_QUEUE.tsv|mode=primary_w025
 NODE	om4c01:sci_physics	cortex-circuit	Canonical 128-Byte OM4C01 Capability Capsule for Active CPU_15.8M Strand	340	0	2	13	MEASURED	ACTIVE	fnv64=0xc133f61eee5265d6	receipt:receipts/M13_OM4C01_STRANDS.tsv|sid=101
 NODE	om4c01:sci_math	cortex-circuit	Canonical 128-Byte OM4C01 Capability Capsule for Active CPU_15.8M Strand	340	30	2	13	MEASURED	ACTIVE	fnv64=0xca189855bba6fc49	receipt:receipts/M13_OM4C01_STRANDS.tsv|sid=102
 NODE	om4c01:sci_verify	cortex-circuit	Canonical 128-Byte OM4C01 Capability Capsule for Active CPU_15.8M Strand	340	60	2	13	MEASURED	ACTIVE	fnv64=0xa488bacf7c70d677	receipt:receipts/M13_OM4C01_STRANDS.tsv|sid=103
@@ -14,12 +14,12 @@ NODE	om4c01:sci_evidentia	cortex-circuit	Canonical 128-Byte OM4C01 Capability Ca
 NODE	om4c01:sci_adversary	cortex-circuit	Canonical 128-Byte OM4C01 Capability Capsule for Active CPU_15.8M Strand	340	150	2	13	MEASURED	ACTIVE	fnv64=0x6b6917a2ba19747d	receipt:receipts/M13_OM4C01_STRANDS.tsv|sid=106
 NODE	om4c01:zero_id	cortex-circuit	Canonical 128-Byte OM4C01 Capability Capsule for Active CPU_15.8M Strand	340	180	2	13	MEASURED	ACTIVE	fnv64=0x3bc4d092579ae1c4	receipt:receipts/M13_OM4C01_STRANDS.tsv|sid=107
 NODE	om4c01:sci_comb	cortex-circuit	Canonical 128-Byte OM4C01 Capability Capsule for Active CPU_15.8M Strand	340	210	2	13	MEASURED	ACTIVE	fnv64=0x70e8b6cab9d7e19b	receipt:receipts/M13_OM4C01_STRANDS.tsv|sid=108
-EDGE	tool:loom_om4_weave	paper:ym-volume-25136494	supports	1000	0	1	13	MEASURED	ACTIVE	R_trunc=1	R_trunc=1|UNCAPSULATED_EXTERNAL_ZENODO
+EDGE	tool:loom_om4_weave	paper:ym-volume-25136494	supports	1000	0	1	13	MEASURED	SUPERSEDED	R_trunc=1	R_trunc=1|UNCAPSULATED_EXTERNAL_ZENODO
 EDGE	tool:loom_om4_weave	lineage:layer1_tex_citations	supports	1000	0	2	13	MEASURED	ACTIVE	LAYER1_TEX_SCAN	basis=citation|dir:omega-principia/paper
 EDGE	tool:loom_om4_weave	lineage:layer2_lean_proofs	supports	1000	0	2	13	MEASURED	ACTIVE	LAYER2_LEAN_SCAN	basis=code-proof|proof:proofs/LoomOm4Weave.lean
 EDGE	tool:loom_om4_weave	lineage:layer3_om_primitives	supports	1000	0	2	13	MEASURED	ACTIVE	LAYER3_OM_PRIMITIVES	basis=code-proof|OMSC01+OMWN01+OM4C01
-EDGE	tool:loom_om4_weave	queue:01_physics_ym_council7_w025	contradicts	1000	0	2	13	MEASURED	ACTIVE	POSITIVE_CE_DELTA	receipt:receipts/M13_CRYSTALLIZATION_QUEUE.tsv
-EDGE	tool:loom_om4_weave	queue:02_math_nt_primary_w025	contradicts	1000	0	2	13	MEASURED	ACTIVE	POSITIVE_CE_DELTA	receipt:receipts/M13_CRYSTALLIZATION_QUEUE.tsv
+EDGE	tool:loom_om4_weave	queue:01_physics_ym_council7_w025	contradicts	1000	0	2	13	MEASURED	SUPERSEDED	POSITIVE_CE_DELTA	receipt:receipts/M13_CRYSTALLIZATION_QUEUE.tsv
+EDGE	tool:loom_om4_weave	queue:02_math_nt_primary_w025	contradicts	1000	0	2	13	MEASURED	SUPERSEDED	POSITIVE_CE_DELTA	receipt:receipts/M13_CRYSTALLIZATION_QUEUE.tsv
 EDGE	tool:loom_om4_weave	om4c01:sci_physics	supports	1000	0	2	13	MEASURED	ACTIVE	OM4C01_128B_VERIFIED	receipt:receipts/M13_OM4C01_STRANDS.tsv
 EDGE	tool:loom_om4_weave	om4c01:sci_math	supports	1000	0	2	13	MEASURED	ACTIVE	OM4C01_128B_VERIFIED	receipt:receipts/M13_OM4C01_STRANDS.tsv
 EDGE	tool:loom_om4_weave	om4c01:sci_verify	supports	1000	0	2	13	MEASURED	ACTIVE	OM4C01_128B_VERIFIED	receipt:receipts/M13_OM4C01_STRANDS.tsv
@@ -28,3 +28,22 @@ EDGE	tool:loom_om4_weave	om4c01:sci_evidentia	supports	1000	0	2	13	MEASURED	ACTI
 EDGE	tool:loom_om4_weave	om4c01:sci_adversary	supports	1000	0	2	13	MEASURED	ACTIVE	OM4C01_128B_VERIFIED	receipt:receipts/M13_OM4C01_STRANDS.tsv
 EDGE	tool:loom_om4_weave	om4c01:zero_id	supports	1000	0	2	13	MEASURED	ACTIVE	OM4C01_128B_VERIFIED	receipt:receipts/M13_OM4C01_STRANDS.tsv
 EDGE	tool:loom_om4_weave	om4c01:sci_comb	supports	1000	0	2	13	MEASURED	ACTIVE	OM4C01_128B_VERIFIED	receipt:receipts/M13_OM4C01_STRANDS.tsv
+# Local replay supplement. Federated rebuilds append this section after Chronicle to preserve IDs.
+# External policy and scalar model only. Loom 5ab461b receipts/M13_QUEUE_REPLAY.md.
+# Lean 4.36.0 sorry_count: 0 native_decide_count: 0 axioms: [propext, Classical.choice, Quot.sound]
+# broken_model_controls: 6/6 refuted (QueuePolicy and QueuePair). refuted: true
+NODE	capsule:ym-volume-25136494	receipt	Principia paper 597, Wilson thermal volume, 672 bytes	390	-240	2	14	MEASURED	ACTIVE	OMSC01|bytes=672|root=0xda3af53bf31c55b1|x0=0x7da50fca8faee0d9	sha256:70203b16a17869489070cb60cfa77e70f78263b5294f28ef7637f24a89eb33ca
+NODE	crystal:01_physics_ym_council7_w025	receipt	Physics council local replay, 59 of 59 retained on target	435	0	2	15	MEASURED	ACTIVE	ce_delta=-0.000959|windows=32/32|lost=0|promotion=NONE	sha256:32ef1969ec06e3d6d134165de5801a7835551282a2333c9ba3176ec4825b7e6a
+NODE	crystal:02_math_nt_primary_w025	receipt	Number theory local replay, 81 of 81 retained on target	435	40	2	15	MEASURED	ACTIVE	ce_delta=-0.000618|windows=32/32|lost=0|promotion=NONE	sha256:3c05fd7a02a8c8f47d1aa83e2cde5b8f7342ec3d446387debfb9c8bc3b6547d8
+NODE	guard:m13-external	receipt	External per-token replay, frozen and parent union	390	95	2	14	MEASURED	ACTIVE	retained=3138/3138|positions=8192|swap=rc73|tie=rc74|route=LOCAL	file:omega-loom/tests/test_m13_queue.sh|file:omega-loom/src/queue_breaker.om
+EDGE	paper:ym-volume-25136494	capsule:ym-volume-25136494	supports	1000	0	2	14	MEASURED	ACTIVE	purpose=provenance_only|local=1	sha256:70203b16a17869489070cb60cfa77e70f78263b5294f28ef7637f24a89eb33ca
+EDGE	queue:01_physics_ym_council7_w025	crystal:01_physics_ym_council7_w025	supersedes	1000	0	2	15	MEASURED	ACTIVE	external=PASS|lost=0|ce=LOWER|scope=LOCAL	sha256:32ef1969ec06e3d6d134165de5801a7835551282a2333c9ba3176ec4825b7e6a
+EDGE	queue:02_math_nt_primary_w025	crystal:02_math_nt_primary_w025	supersedes	1000	0	2	15	MEASURED	ACTIVE	external=PASS|lost=0|ce=LOWER|scope=LOCAL	sha256:3c05fd7a02a8c8f47d1aa83e2cde5b8f7342ec3d446387debfb9c8bc3b6547d8
+EDGE	guard:m13-external	crystal:01_physics_ym_council7_w025	supports	1000	0	2	15	MEASURED	ACTIVE	frozen=3138|lost=0|gained=4	sha256:32ef1969ec06e3d6d134165de5801a7835551282a2333c9ba3176ec4825b7e6a
+EDGE	guard:m13-external	crystal:02_math_nt_primary_w025	supports	1000	0	2	15	MEASURED	ACTIVE	frozen=3138|lost=0|gained=5	sha256:3c05fd7a02a8c8f47d1aa83e2cde5b8f7342ec3d446387debfb9c8bc3b6547d8
+NODE	guard:m9-external	receipt	M9 external decisions for cycles 1 and 2	565	95	2	16	MEASURED	ACTIVE	c1=6/6|c2=6/6|dep=0x4d39c1a100000001|rejected=2|controls=2	sha256:0935f821de64703df3e8993c329b27abbec5dc2d1af7b5faaee680815d7f7da9
+EDGE	guard:m13-external	guard:m9-external	depends-on	1000	0	2	16	MEASURED	ACTIVE	individual=MANDATORY|source=EXTERNAL	sha256:0935f821de64703df3e8993c329b27abbec5dc2d1af7b5faaee680815d7f7da9
+NODE	transfer:01_physics_ym_council7_w025	receipt	Physics copy lost 5 frozen predictions on 212 later blocks	565	0	2	14	MEASURED	ACTIVE	scope=SUFFIX|blocks=212|lost=5|promotion=BLOCKED	sha256:32392d075e5f5b3c5aed638fa6629d44c27e1474bdccd9f7dd8b03c513943b0f
+NODE	transfer:02_math_nt_primary_w025	receipt	Math copy lost 13 frozen predictions on 212 later blocks	565	40	2	14	MEASURED	ACTIVE	scope=SUFFIX|blocks=212|lost=13|promotion=BLOCKED	sha256:32392d075e5f5b3c5aed638fa6629d44c27e1474bdccd9f7dd8b03c513943b0f
+EDGE	transfer:01_physics_ym_council7_w025	crystal:01_physics_ym_council7_w025	depends-on	1000	0	2	15	MEASURED	ACTIVE	external=REJECT_INDIVIDUAL|scope=SUFFIX	sha256:32392d075e5f5b3c5aed638fa6629d44c27e1474bdccd9f7dd8b03c513943b0f
+EDGE	transfer:02_math_nt_primary_w025	crystal:02_math_nt_primary_w025	depends-on	1000	0	2	15	MEASURED	ACTIVE	external=REJECT_INDIVIDUAL|scope=SUFFIX	sha256:32392d075e5f5b3c5aed638fa6629d44c27e1474bdccd9f7dd8b03c513943b0f
