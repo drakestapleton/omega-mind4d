@@ -2,7 +2,7 @@ src_slug	dst_slug	rel_type	weight_milli	gauge	provenance
 cortex:m1-c5-baseline	cortex:m1-l11-downproj	depends-on	990	0	basis=code-proof|file:/home/drakestapleton/work/omega-coder-20261211-SIDxkJhV/wsp-bind-64/reports/interference.md#L5
 cortex:m1-c5-baseline	cortex:m1-ts-edit	depends-on	990	0	basis=code-proof|file:/home/drakestapleton/work/omega-coder-20261211-SIDxkJhV/wsp-bind-64/reports/selection.md#L3
 cortex:m1-l11-downproj	cortex:m1-ts-edit	depends-on	990	0	basis=code-proof|file:/home/drakestapleton/work/omega-coder-20261211-SIDxkJhV/wsp-bind-64/reports/interference.md#L5
-paper:paper588	cortex:m1-ts-edit	depends-on	980	0	basis=code-proof|doi:10.5281/zenodo.25129951|file:/home/drakestapleton/workspace/omega-principia/docs/DIRECTION.md#L68
+paper:paper588	cortex:m1-ts-edit	depends-on	980	0	basis=code-proof|doi:10.5281/zenodo.25129951|file:/home/drakestapleton/workspace/omega-principia/docs/DIRECTION.md#L75
 cortex:m1-c5-baseline	cortex:m1-c5-scalar-ops	depends-on	990	0	basis=code-proof|log:/home/drakestapleton/work/helix-cortex-m1/practice_traces/predict_p1_c5_ts.txt#L12
 cortex:m1-ts-edit	cortex:m1-c5-baseline	contradicts	950	2	basis=code-proof|log:/home/drakestapleton/work/helix-cortex-m1/practice_traces/predict_p1_c5_ts.txt#L13
 cortex:m1-l11-downproj	cortex:m1-ret-prefix-cotrig	depends-on	960	0	basis=code-proof|file:/home/drakestapleton/work/omega-coder-20261211-SIDxkJhV/wsp-bind-64/reports/trigger.md#L3

@@ -102,12 +102,10 @@ EDGE	paper:paper137	paper:paper147	depends-on	900	0	2	747	MEASURED	ACTIVE	citati
 EDGE	paper:paper142	paper:paper147	depends-on	900	0	2	747	MEASURED	ACTIVE	citation=tex_verified	basis=citation|source=omega-principia-tex
 EDGE	paper:paper154	paper:paper157	depends-on	900	0	2	757	MEASURED	ACTIVE	citation=tex_verified	basis=citation|source=omega-principia-tex
 EDGE	paper:paper155	paper:paper159	depends-on	900	0	2	759	MEASURED	ACTIVE	citation=tex_verified	basis=citation|source=omega-principia-tex
-EDGE	paper:paper172	paper:paper173	depends-on	900	0	2	773	MEASURED	ACTIVE	citation=tex_verified	basis=citation|source=omega-principia-tex
 EDGE	paper:paper173	paper:paper232	depends-on	900	0	2	832	MEASURED	ACTIVE	citation=tex_verified	basis=citation|source=omega-principia-tex
 EDGE	paper:paper248	paper:paper250	depends-on	900	0	2	850	MEASURED	ACTIVE	citation=tex_verified	basis=citation|source=omega-principia-tex
 EDGE	paper:paper225	paper:paper254	depends-on	900	0	2	854	MEASURED	ACTIVE	citation=tex_verified	basis=citation|source=omega-principia-tex
 EDGE	paper:paper204	paper:paper276	depends-on	900	0	2	876	MEASURED	ACTIVE	citation=tex_verified	basis=citation|source=omega-principia-tex
-EDGE	paper:paper275	paper:paper276	depends-on	900	0	2	876	MEASURED	ACTIVE	citation=tex_verified	basis=citation|source=omega-principia-tex
 EDGE	paper:paper276	paper:paper277	depends-on	900	0	2	877	MEASURED	ACTIVE	citation=tex_verified	basis=citation|source=omega-principia-tex
 EDGE	paper:paper204	paper:paper277	depends-on	900	0	2	877	MEASURED	ACTIVE	citation=tex_verified	basis=citation|source=omega-principia-tex
 EDGE	paper:paper277	paper:paper278	depends-on	900	0	2	878	MEASURED	ACTIVE	citation=tex_verified	basis=citation|source=omega-principia-tex
@@ -690,7 +688,6 @@ EDGE	paper:paper461	paper:paper462	depends-on	900	0	2	1062	MEASURED	ACTIVE	citat
 EDGE	paper:paper460	paper:paper463	depends-on	900	0	2	1063	MEASURED	ACTIVE	citation=tex_verified	basis=citation|source=omega-principia-tex
 EDGE	paper:paper459	paper:paper465	depends-on	900	0	2	1065	MEASURED	ACTIVE	citation=tex_verified	basis=citation|source=omega-principia-tex
 EDGE	paper:paper462	paper:paper465	depends-on	900	0	2	1065	MEASURED	ACTIVE	citation=tex_verified	basis=citation|source=omega-principia-tex
-EDGE	paper:paper464	paper:paper465	depends-on	900	0	2	1065	MEASURED	ACTIVE	citation=tex_verified	basis=citation|source=omega-principia-tex
 EDGE	paper:paper443	paper:paper466	depends-on	900	0	2	1066	MEASURED	ACTIVE	citation=tex_verified	basis=citation|source=omega-principia-tex
 EDGE	paper:paper385	paper:paper466	depends-on	900	0	2	1066	MEASURED	ACTIVE	citation=tex_verified	basis=citation|source=omega-principia-tex
 EDGE	paper:paper392	paper:paper466	depends-on	900	0	2	1066	MEASURED	ACTIVE	citation=tex_verified	basis=citation|source=omega-principia-tex
@@ -821,7 +818,6 @@ EDGE	paper:paper144	paper:paper493	depends-on	900	0	2	1093	MEASURED	ACTIVE	citat
 EDGE	paper:paper295	paper:paper494	depends-on	900	0	2	1094	MEASURED	ACTIVE	citation=tex_verified	basis=citation|source=omega-principia-tex
 EDGE	paper:paper300	paper:paper494	depends-on	900	0	2	1094	MEASURED	ACTIVE	citation=tex_verified	basis=citation|source=omega-principia-tex
 EDGE	paper:paper495	paper:paper496	depends-on	900	0	2	1096	MEASURED	ACTIVE	citation=tex_verified	basis=citation|source=omega-principia-tex
-EDGE	paper:paper508	paper:paper509	depends-on	900	0	2	1109	MEASURED	ACTIVE	citation=tex_verified	basis=citation|source=omega-principia-tex
 EDGE	paper:paper153	paper:paper511	depends-on	900	0	2	1111	MEASURED	ACTIVE	citation=tex_verified	basis=citation|source=omega-principia-tex
 EDGE	paper:paper290	paper:paper511	depends-on	900	0	2	1111	MEASURED	ACTIVE	citation=tex_verified	basis=citation|source=omega-principia-tex
 EDGE	paper:paper372	paper:paper511	depends-on	900	0	2	1111	MEASURED	ACTIVE	citation=tex_verified	basis=citation|source=omega-principia-tex
@@ -834,8 +830,6 @@ EDGE	paper:paper144	paper:paper515	depends-on	900	0	2	1115	MEASURED	ACTIVE	citat
 EDGE	paper:paper525	paper:paper526	depends-on	900	0	2	1126	MEASURED	ACTIVE	citation=tex_verified	basis=citation|source=omega-principia-tex
 EDGE	paper:paper525	paper:paper533	depends-on	900	0	2	1133	MEASURED	ACTIVE	citation=tex_verified	basis=citation|source=omega-principia-tex
 EDGE	paper:paper526	paper:paper533	depends-on	900	0	2	1133	MEASURED	ACTIVE	citation=tex_verified	basis=citation|source=omega-principia-tex
-EDGE	paper:paper534	paper:paper535	depends-on	900	0	2	1135	MEASURED	ACTIVE	citation=tex_verified	basis=citation|source=omega-principia-tex
-EDGE	paper:paper541	paper:paper542	depends-on	900	0	2	1142	MEASURED	ACTIVE	citation=tex_verified	basis=citation|source=omega-principia-tex
 EDGE	paper:paper533	paper:paper565	depends-on	900	0	2	1165	MEASURED	ACTIVE	citation=tex_verified	basis=citation|source=omega-principia-tex
 EDGE	paper:paper525	paper:paper565	depends-on	900	0	2	1165	MEASURED	ACTIVE	citation=tex_verified	basis=citation|source=omega-principia-tex
 EDGE	paper:paper526	paper:paper565	depends-on	900	0	2	1165	MEASURED	ACTIVE	citation=tex_verified	basis=citation|source=omega-principia-tex
@@ -1172,7 +1166,7 @@ EDGE	paper:paper296	strand:cpu15m_sci_adversary.sp2	supports	800	0	1	896	INFERRE
 EDGE	paper:paper297	strand:cpu15m_sci_adversary.sp2	supports	800	0	1	897	INFERRED	ACTIVE	strand_route=1	basis=thematic|pillar=principia:pillar-crypto|epistemic_non_promotion=1
 EDGE	paper:paper298	strand:cpu15m_sci_adversary.sp2	supports	800	0	1	898	INFERRED	ACTIVE	strand_route=1	basis=thematic|pillar=principia:pillar-crypto|epistemic_non_promotion=1
 EDGE	paper:paper299	strand:cpu15m_sci_adversary.sp2	supports	800	0	1	899	INFERRED	ACTIVE	strand_route=1	basis=thematic|pillar=principia:pillar-crypto|epistemic_non_promotion=1
-EDGE	paper:paper300	strand:cpu15m_sci_comb.sp2	supports	800	0	1	900	INFERRED	ACTIVE	strand_route=1	basis=thematic|pillar=principia:pillar-combinatorics|epistemic_non_promotion=1
+EDGE	paper:paper300	strand:cpu15m_sci_math.sp2	supports	800	0	1	900	INFERRED	ACTIVE	strand_route=1	basis=thematic|pillar=principia:pillar-number-theory|epistemic_non_promotion=1
 EDGE	paper:paper301	strand:cpu15m_sci_comb.sp2	supports	800	0	1	901	INFERRED	ACTIVE	strand_route=1	basis=thematic|pillar=principia:pillar-combinatorics|epistemic_non_promotion=1
 EDGE	paper:paper302	strand:cpu15m_sci_physics.sp2	supports	800	0	1	902	INFERRED	ACTIVE	strand_route=1	basis=thematic|pillar=principia:pillar-timeless-hec|epistemic_non_promotion=1
 EDGE	paper:paper303	strand:cpu15m_sci_comb.sp2	supports	800	0	1	903	INFERRED	ACTIVE	strand_route=1	basis=thematic|pillar=principia:pillar-combinatorics|epistemic_non_promotion=1
