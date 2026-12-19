@@ -110,11 +110,17 @@ else
 fi
 
 LIVE_TOT_NODES=$(sed -n 's/.*"total_nodes":\([0-9][0-9]*\).*/\1/p' "$TMPD/live_gaps.json" | head -n 1)
+curl --max-time 10 --noproxy '*' -fsS "$BASE_URL/api/publications" > "$TMPD/live_publications.json"
+catalog=$(sed -n 's/.*"catalog_papers":\([0-9][0-9]*\).*/\1/p' "$TMPD/live_publications.json")
 if grep -q '"crc_ok":true' "$TMPD/live_gaps.json" \
-  && grep -q '"total_papers":593' "$TMPD/live_gaps.json" \
+  && [ "${catalog:-0}" -ge 593 ] \
+  && grep -Eq "\"total_papers\":$catalog[,}]" "$TMPD/live_gaps.json" \
+  && grep -Eq "\"matched_woven\":$catalog[,}]" "$TMPD/live_publications.json" \
+  && grep -Eq '"missing_nodes":0[,}]' "$TMPD/live_publications.json" \
+  && grep -Eq '"graph_x0_mismatches":0[,}]' "$TMPD/live_publications.json" \
   && [ -n "$LIVE_TOT_NODES" ] && [ "$LIVE_TOT_NODES" -ge 1079 ] \
   && grep -q '"rejected_archive_nodes":6' "$TMPD/live_gaps.json"; then
-  ok "live /api/gaps confirms CRC PASS, 593 papers preserved, ${LIVE_TOT_NODES} total nodes (>=1079), 6 rejected archive nodes"
+  ok "live graph CRC PASS, all $catalog catalog papers woven, ${LIVE_TOT_NODES} nodes, 6 rejected archive nodes"
 else
   bad "live /api/gaps check failed: $(head -c 300 "$TMPD/live_gaps.json")"
 fi
