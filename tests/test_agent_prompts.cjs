@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+// SPDX-License-Identifier: MIT
 // Independent Chrome oracle. Uses a fresh headless browser and GETs only.
 // OM4D_PREVIEW=1 substitutes the working page while keeping the real APIs.
 const assert = require('node:assert/strict');

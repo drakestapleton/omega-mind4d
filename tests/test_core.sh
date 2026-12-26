@@ -1,5 +1,5 @@
 #!/usr/bin/env sh
-# SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+# SPDX-License-Identifier: MIT
 # Pure-POSIX test suite for OM4D01 (om4d_core.om + om4d_cli.om -> build/om4d).
 # Zero C, zero gcc, zero Python.
 

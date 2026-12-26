@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+# SPDX-License-Identifier: MIT
 # Compile and test the consumer against the repository's shipped ingestion code.
 SHELL := /bin/bash
 .SHELLFLAGS := -eu -o pipefail -c

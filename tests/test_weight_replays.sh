@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+# SPDX-License-Identifier: MIT
 # Independent HTTP checks against small, private, regenerated OM4D02 slabs.
 # No requests to the live server. The test owns only its temporary child.
 set -euo pipefail

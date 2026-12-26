@@ -142,4 +142,4 @@ OM4D_URL=http://127.0.0.1:18152 OM4D_LIBRARY=../omega-principia/docs/library.jso
 
 ## License
 
-Licensed under Apache-2.0 WITH LLVM-exception. See [LICENSE](LICENSE) and [NOTICE](NOTICE).
+Licensed under the MIT License. See [LICENSE](LICENSE) and [NOTICE](NOTICE).

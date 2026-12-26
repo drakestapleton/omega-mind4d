@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+// SPDX-License-Identifier: MIT
 // Chrome oracle for a configured, read-only catalog. All requests must be same-origin GETs.
 const assert = require('node:assert/strict');
 const fs = require('node:fs');

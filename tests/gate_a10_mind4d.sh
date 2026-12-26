@@ -1,5 +1,5 @@
 #!/bin/sh
-# SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+# SPDX-License-Identifier: MIT
 # Milestone A10 Mind4D Gate (Pure POSIX sh, zero Python/Node):
 # Verifies Pure-OM-2 om/artisan_slab.om, binary OMLS01 -> OM4D02 + artisan_surface.json +
 # Omega Studio bridge manifest, live 127.0.0.1:18140 Mind4D endpoints, existing UI/apply

@@ -1,5 +1,5 @@
 #!/usr/bin/env sh
-# SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+# SPDX-License-Identifier: MIT
 # Pure-POSIX positive + negative control suite for OM4D02 (backward compat + migration +
 # 6 epistemic states + independent claim dispositions + 9-class necessity + |S|>=3 hyperedges +
 # Z_4 holonomy vs contradiction separation + om4d_httpd live smoke + Lean 4 gate).

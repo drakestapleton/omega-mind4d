@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+# SPDX-License-Identifier: MIT
 # Validate the graph against published blobs. The producers check elaborated
 # proof terms and run the external individual breaker in their own test suites.
 set -euo pipefail

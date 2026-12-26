@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+// SPDX-License-Identifier: MIT
 // Independent browser acceptance test. The native CLI owns every calculation.
 const {chromium} = require('playwright');
 const assert = require('node:assert/strict');

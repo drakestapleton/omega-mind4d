@@ -1,5 +1,5 @@
 #!/usr/bin/env sh
-# SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+# SPDX-License-Identifier: MIT
 # Black-box acceptance & regression suite for omega-mind4d live Pattern Discovery UI
 # (POSIX sh + Node.js DOM mock; zero Python/C/gcc).
 

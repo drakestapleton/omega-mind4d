@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+# SPDX-License-Identifier: MIT
 # Black-box checks of a read-only endpoint on private synthetic input.
 set -euo pipefail
 umask 077
