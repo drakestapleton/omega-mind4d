@@ -344,7 +344,7 @@ assert(
   liveRef.activeLoops.length === 0 &&
   liveRef.activeEdges.length === 1 &&
   liveRef.supIds.has(liveState.nodes.find(n => n.slug === 'mm:github-tidy-up')?.id) &&
-  liveRef.supEdges.some(e => liveState.nodeById.get(e.src)?.slug === 'mm:2026-11-11-github-to-interplane-porting-layer-and-verified-op' && liveState.nodeById.get(e.dst)?.slug === 'mm:github-tidy-up' && e.rel === 'contradicts') &&
+  liveRef.supEdges.some(e => liveState.nodeById.get(e.src)?.slug === 'mm:2026-11-11-github-to-forge-porting-layer-and-verified-op' && liveState.nodeById.get(e.dst)?.slug === 'mm:github-tidy-up' && e.rel === 'contradicts') &&
   liveRef.supEdges.filter(e => e.metric === 'POSITIVE_CE_DELTA' &&
     e.disposition === 'SUPERSEDED' && liveState.nodeById.get(e.src)?.slug === 'tool:loom_om4_weave' &&
     liveState.nodeById.get(e.dst)?.slug.startsWith('queue:')).length === 2 &&

@@ -20,12 +20,12 @@ session:agy-e3ef8f04-archive-harvest	paper:paper32	supports	960	0	doi:10.5281/ze
 session:agy-e3ef8f04-archive-harvest	paper:paper33	supports	960	0	doi:10.5281/zenodo.25131062
 session:agy-e3ef8f04-archive-harvest	paper:paper348	supports	960	0	doi:10.5281/zenodo.25131287
 session:agy-e3ef8f04-archive-harvest	paper:paper350	supports	960	0	doi:10.5281/zenodo.25131425
-session:agy-e3ef8f04-dynamic-ideas-651	repo:interplane-forge	supports	960	0	git:/home/drakestapleton/git/interplane-forge.git@e8c7479
-session:agy-e3ef8f04-dynamic-ideas-651	repo:interplane.io	supports	950	0	git:/home/drakestapleton/git/interplane.io.git@0615764
+session:agy-e3ef8f04-dynamic-ideas-651	repo:omega-forge-app	supports	960	0	git:/home/drakestapleton/git/omega-forge-app.git@e8c7479
+session:agy-e3ef8f04-dynamic-ideas-651	repo:forge-site	supports	950	0	git:/home/drakestapleton/git/forge-site.git@0615764
 session:agy-e3ef8f04-dynamic-ideas-651	repo:aienos.com	supports	940	0	git:/home/drakestapleton/git/aienos.com.git@d83ae6da
 session:agy-e3ef8f04-archive-harvest	session:agy-e3ef8f04-dynamic-ideas-651	depends-on	900	0	git:/home/drakestapleton/git/omega-principia.git@68e9f78b
 session:agy-e3ef8f04-dynamic-ideas-651	session:agy-e3ef8f04-forge-ideas-plan	supersedes	880	1	file:/home/drakestapleton/.gemini/antigravity/brain/e3ef8f04-e50c-4696-9c7c-bf40ccdd0c3f/.system_generated/logs/transcript.jsonl#step2966
-session:agy-e3ef8f04-forge-ideas-plan	repo:interplane-forge	supports	850	0	file:/home/drakestapleton/.gemini/antigravity/brain/e3ef8f04-e50c-4696-9c7c-bf40ccdd0c3f/.system_generated/logs/transcript.jsonl#step2966
+session:agy-e3ef8f04-forge-ideas-plan	repo:omega-forge-app	supports	850	0	file:/home/drakestapleton/.gemini/antigravity/brain/e3ef8f04-e50c-4696-9c7c-bf40ccdd0c3f/.system_generated/logs/transcript.jsonl#step2966
 session:agy-b39c2821-physics0-c2s0	repo:omega-mv	supports	970	0	git:/home/drakestapleton/git/omega-mv.git@4e7f334af
 session:agy-b39c2821-turing-verify-v3	repo:turing-verify	supports	990	0	git:/home/drakestapleton/git/turing-verify.git@cadd581
 session:agy-b39c2821-turing-verify-v3	repo:omega-principia	supports	960	0	git:/home/drakestapleton/workspace/omega-principia@ee1582c
@@ -41,7 +41,7 @@ session:agy-0c410144-halo-m1	session:agy-0c410144-halo-m2-swarm	supersedes	970	1
 session:codex-01a26b34-halo-audit	repo:omega-halo	supports	880	0	file:/home/drakestapleton/.codex/sessions/2026/12/12/rollout-2026-12-12T11-02-21-01a26b34-a379-70d2-83f9-b99f21756042.jsonl
 session:codex-01a26b34-halo-audit	session:agy-0c410144-halo-m2-swarm	depends-on	910	0	file:/home/drakestapleton/.gemini/antigravity/brain/0c410144-e4f1-4ebd-bed8-5077858cd88a/omega_halo_master_roadmap.md#L90
 session:agy-0c410144-halo-m2-swarm	repo:omega-halo	supports	990	0	git:/home/drakestapleton/git/omega-halo.git@b2999fb
-session:agy-0c410144-halo-m2-swarm	repo:interplane.io	supports	960	0	git:/home/drakestapleton/git/interplane.io.git@ec88ac0
+session:agy-0c410144-halo-m2-swarm	repo:forge-site	supports	960	0	git:/home/drakestapleton/git/forge-site.git@ec88ac0
 session:agy-0c410144-halo-m2-swarm	receipt:halo-m7-immortal	supersedes	980	1	git:/home/drakestapleton/git/omega-halo.git@c71a573502ce
 session:agy-44097af9-openhumanity-track-a	repo:open-humanity	supports	940	0	git:/home/drakestapleton/git/aien-architecture-mv.git@ad839a6
 session:agy-44097af9-openhumanity-track-a	repo:omega-halo	supports	970	0	git:/home/drakestapleton/git/omega-halo.git@d187a5b
@@ -74,7 +74,7 @@ session:agy-e3ef8f04-dynamic-ideas-651	receipt:aienos-main-converged	depends-on	
 session:claude-c4be5d75-mv-gates-live	receipt:aienos-main-converged	depends-on	950	0	git:/home/drakestapleton/git/aienos.com.git@508905f0
 receipt:aienos-main-converged	repo:aienos.com	supports	990	0	git:/home/drakestapleton/git/aienos.com.git@508905f0
 session:codex-living-sites	repo:aienos.com	supports	960	0	git:/home/drakestapleton/git/aienos.com.git@4dc7d55c
-session:codex-living-sites	repo:interplane.io	supports	950	0	log:/home/drakestapleton/handoffs/BOARD.md#2026-12-12T13:00:49Z
+session:codex-living-sites	repo:forge-site	supports	950	0	log:/home/drakestapleton/handoffs/BOARD.md#2026-12-12T13:00:49Z
 session:claude-3584a7aa-aien-supervise	repo:spark-supervisor	supports	960	0	file:/home/drakestapleton/.claude/projects/-home-drakestapleton/3584a7aa-2271-4f49-8125-3875e5f7c55d.jsonl
 session:claude-3584a7aa-aien-supervise	repo:omega-fleet	supports	920	0	file:/home/drakestapleton/.claude/projects/-home-drakestapleton/3584a7aa-2271-4f49-8125-3875e5f7c55d.jsonl
 note:flint-18310-openai-codex-absent	session:claude-office-aien-econnrefused	interferes-with	900	1	file:/home/drakestapleton/.local/bin/aien-manager#L52-L60
@@ -90,7 +90,7 @@ session:claude-c4be5d75-mv-gates-live	receipt:omega-harness-checkout-synced	depe
 receipt:omega-harness-checkout-synced	repo:omega-harness	supports	990	0	git:/home/drakestapleton/git/omega-harness.git@3ccbaa20c417
 session:agy-e3ef8f04-workspace-hygiene	session:spark-cross-session-drift	contradicts	880	2	file:/home/drakestapleton/.local/state/spark-cleanup/2026-12-12.log
 receipt:halo-m7-immortal	repo:omega-halo	supports	990	0	git:/home/drakestapleton/git/omega-halo.git@c71a573502ce
-receipt:halo-m7-immortal	repo:interplane.io	supports	970	0	git:/home/drakestapleton/git/interplane.io.git@3a302f79c235
+receipt:halo-m7-immortal	repo:forge-site	supports	970	0	git:/home/drakestapleton/git/forge-site.git@3a302f79c235
 receipt:halo-m7-immortal	adr:0047	supports	980	0	file:/home/drakestapleton/workspace/omega-halo/docs/evidence/live_m7_immortal_receipt.txt
 receipt:halo-m7-immortal	repo:aien-architecture-mv	supports	980	0	git:/home/drakestapleton/git/aien-architecture-mv.git@b01638d4b4dc
 receipt:halo-m7-immortal	disc:DISC-20261213-006	supports	990	0	file:/home/drakestapleton/handoffs/DISCOVERY-BOARD.md#L98
@@ -106,18 +106,18 @@ repo:CUDApp	receipt:omega-mv-pure-om-gpu-m12	supersedes	980	1	file:/home/drakest
 drift:cudapp-lock	receipt:omega-mv-pure-om-gpu-m12	supersedes	980	1	file:/home/drakestapleton/.gemini/config/skills/aien-repositories/SKILL.md#L120
 repo:physics-mv	receipt:omega-mv-pure-om-gpu-m12	supersedes	970	1	file:/home/drakestapleton/omega-mv/si/STACK.tsv#L79
 # --- P7 Primary-Source Session Isolation Closure (2026-12-13) ---
-repo:interplane.io	session:codex-omega-pocket-web	depends-on	960	0	file:/home/drakestapleton/handoffs/omega-pocket-web-de479eb8f371/PUBLISHED.de479eb8f371.md#L3
+repo:forge-site	session:codex-omega-pocket-web	depends-on	960	0	file:/home/drakestapleton/handoffs/omega-pocket-web-de479eb8f371/PUBLISHED.de479eb8f371.md#L3
 repo:omega-mv	session:codex-omega-pocket-web	depends-on	940	0	git:/home/drakestapleton/git/omega-pocket-web.git@de479eb8:VERIFY.md#L21
 repo:omega-principia	session:codex-omega-pocket-web	supports	900	0	git:/home/drakestapleton/git/omega-pocket-web.git@de479eb8:README.md#L26
 repo:omega-mv	session:codex-hop-personal	depends-on	950	0	git:/home/drakestapleton/git/hop.git@3d84889:Omega/README.md#L7-L11
 repo:omega-principia	session:codex-hop-personal	supports	900	0	git:/home/drakestapleton/git/hop.git@3d84889:Omega/DESKTOP.md#L29
-note:forge-interplane-git-first	session:agy-a6698b3a-drakestapleton-com	depends-on	940	0	git:/home/drakestapleton/git/drakestapleton.com.git@80eec6a:HANDOFF.md#L8
+note:forge-plain-git-first	session:agy-a6698b3a-drakestapleton-com	depends-on	940	0	git:/home/drakestapleton/git/drakestapleton.com.git@80eec6a:HANDOFF.md#L8
 repo:aienos.com	session:agy-a6698b3a-drakestapleton-com	supports	900	0	git:/home/drakestapleton/git/drakestapleton.com.git@80eec6a:HANDOFF.md#L18
-repo:interplane.io	session:agy-a6698b3a-drakestapleton-com	supports	900	0	git:/home/drakestapleton/git/drakestapleton.com.git@80eec6a:HANDOFF.md#L18
+repo:forge-site	session:agy-a6698b3a-drakestapleton-com	supports	900	0	git:/home/drakestapleton/git/drakestapleton.com.git@80eec6a:HANDOFF.md#L18
 # --- Pattern 6 Live Spark Collision Closures (2026-12-13, verified by @ops-collision-fixer #45) ---
 note:flint-18310-openai-codex-absent	session:p6-aien-manager-router-fix-20261213	supersedes	980	1	file:/home/drakestapleton/.local/bin/aien-manager#L50-L65|file:/home/drakestapleton/.local/state/aien-manager/run.log
 session:claude-office-aien-econnrefused	session:p6-aien-manager-router-fix-20261213	supersedes	980	1	file:/home/drakestapleton/.local/state/aien-manager/run.log|file:/home/drakestapleton/.local/state/aien-manager/aien-manager.bak-20261213
 session:spark-cross-session-drift	session:p6-spark-class8-reclaim-20261213	supersedes	980	1	file:/tmp/hive-verify-rm.log|file:/home/drakestapleton/archive/agent-work/hive-20261213.tar.zst
 session:agy-e3ef8f04-workspace-hygiene	session:p6-spark-class8-reclaim-20261213	supports	960	0	file:/tmp/hive-verify-rm.log|file:/home/drakestapleton/archive/agent-work/hive-20261213.tar.zst
 # --- GitHub aien-dev Retirement & mm:github-tidy-up Supersession (2026-12-14, Drake confirmed only drakestapleton exists) ---
-note:forge-interplane-git-first	receipt:github-aien-dev-retired-20261214	supports	960	0	file:/home/drakestapleton/.gemini/config/skills/aien-repositories/SKILL.md#L14|file:/home/drakestapleton/workspace/omega-harness/rules/CORE_BELIEFS.md#L3
+note:forge-plain-git-first	receipt:github-aien-dev-retired-20261214	supports	960	0	file:/home/drakestapleton/.gemini/config/skills/aien-repositories/SKILL.md#L14|file:/home/drakestapleton/workspace/omega-harness/rules/CORE_BELIEFS.md#L3

@@ -1349,7 +1349,7 @@ input[type="range"]::-webkit-slider-thumb {
     principia:  { id: 'principia',  label: 'Principia Research Pillars',     short: 'Principia Pillars',color: '#2dd4bf', tint: 'rgba(45, 212, 191, 0.07)',  border: 'rgba(45, 212, 191, 0.34)' },
     sessions:   { id: 'sessions',   label: "Today's Sessions -> Vision",     short: "Today's Sessions", color: '#f5b841', tint: 'rgba(245, 184, 65, 0.07)',  border: 'rgba(245, 184, 65, 0.34)' },
     silicon:    { id: 'silicon',    label: 'Omega Compiler, OS & Silicon',   short: 'Omega & Silicon',  color: '#34d399', tint: 'rgba(52, 211, 153, 0.07)',  border: 'rgba(52, 211, 153, 0.34)' },
-    governance: { id: 'governance', label: 'Interplane, Halo & Governance',  short: 'Interplane & ADRs',color: '#818cf8', tint: 'rgba(129, 140, 248, 0.08)', border: 'rgba(129, 140, 248, 0.34)' },
+    governance: { id: 'governance', label: 'Forge, Halo & Governance',  short: 'Forge & ADRs',color: '#818cf8', tint: 'rgba(129, 140, 248, 0.08)', border: 'rgba(129, 140, 248, 0.34)' },
     strategy:   { id: 'strategy',   label: 'Strategy & Mindmap Ideas',       short: 'Strategy & Ideas', color: '#fb923c', tint: 'rgba(251, 146, 60, 0.07)',  border: 'rgba(251, 146, 60, 0.32)' }
   };
   const DOMAIN_ORDER = ['physics4d', 'principia', 'governance', 'cortex', 'sessions', 'silicon', 'strategy'];
@@ -2149,10 +2149,10 @@ input[type="range"]::-webkit-slider-thumb {
       if (t.includes('timeless') || t.includes('holographic') || t.includes('yang-mills') || t.includes('su(3)') || t.includes('su(2)') || t.includes('lightcone') || t.includes('wheeler-dewitt') || t.includes('happy') || t.includes('glueball') || t.includes('plaquette')) return 'physics4d';
       return 'principia';
     }
-    if (sl.startsWith('adr:') || sl.startsWith('note:forge') || t.includes('interplane') || t.includes('omega-halo') || t.includes('openhumanity') || t.includes('hopbot') || sl === 'repo:aienos.com') return 'governance';
+    if (sl.startsWith('adr:') || sl.startsWith('note:forge') || t.includes('forge') || t.includes('omega-halo') || t.includes('openhumanity') || t.includes('hopbot') || sl === 'repo:aienos.com') return 'governance';
     if (sl.startsWith('repo:') || sl.startsWith('pin:') || sl.startsWith('drift:') || sl.startsWith('receipt:')) return 'silicon';
     if (t.includes('cortex') || t.includes('xor') || t.includes('weight') || t.includes('memory') || t.includes('lesson')) return 'cortex';
-    if (t.includes('interplane') || t.includes('github') || t.includes('radicle') || t.includes('halo') || t.includes('governance') || t.includes('constitution') || t.includes('license')) return 'governance';
+    if (t.includes('forge') || t.includes('github') || t.includes('radicle') || t.includes('halo') || t.includes('governance') || t.includes('constitution') || t.includes('license')) return 'governance';
     if (t.includes('timeless') || t.includes('4d') || t.includes('yang-mills') || t.includes('holonomy') || t.includes('quantum') || t.includes('principia')) return 'physics4d';
     if (t.includes('gb10') || t.includes('spark') || t.includes('gpu') || t.includes('vfio') || t.includes('aienux') || t.includes('kernel') || t.includes('omc') || t.includes('compiler') || t.includes('35b') || t.includes('nvfp4') || t.includes('silicon') || t.includes('sm121') || t.includes('l312')) return 'silicon';
     return 'strategy';

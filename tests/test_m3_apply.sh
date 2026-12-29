@@ -60,7 +60,7 @@ printf 'mm:2026-10-21-35b-4-bit-experts-not-accurate-enough-yet\tmm:2026-10-24-c
 
 git -C "$TMPD/repo" init -b main >/dev/null 2>&1
 git -C "$TMPD/repo" config user.name "Test Droid"
-git -C "$TMPD/repo" config user.email "test@interplane.io"
+git -C "$TMPD/repo" config user.email "test@forge-site"
 git -C "$TMPD/repo" add shards proofs >/dev/null 2>&1
 git -C "$TMPD/repo" commit -m "base fixture" >/dev/null 2>&1
 MAIN_PRE="$(git -C "$TMPD/repo" rev-parse main)"
